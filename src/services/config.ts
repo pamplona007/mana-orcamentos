@@ -40,9 +40,17 @@ export function exportarConfig(): string {
   return JSON.stringify(obterConfig(), null, 2)
 }
 
-export function importarConfig(json: string): Config {
-  const parsed: unknown = JSON.parse(json)
-  const config = sanitizarConfig(parsed)
-  writeRaw(config)
-  return config
+export type ResultadoImportacaoConfig =
+  | { ok: true; config: Config }
+  | { ok: false; erro: string }
+
+export function importarConfig(json: string): ResultadoImportacaoConfig {
+  try {
+    const parsed: unknown = JSON.parse(json)
+    const config = sanitizarConfig(parsed)
+    writeRaw(config)
+    return { ok: true, config }
+  } catch {
+    return { ok: false, erro: 'Arquivo de configuração inválido: JSON malformado.' }
+  }
 }

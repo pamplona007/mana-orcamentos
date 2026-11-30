@@ -20,6 +20,7 @@ import {
   obterConfig,
   restaurarConfig,
   salvarConfig,
+  type ResultadoImportacaoConfig,
 } from '@/services/config'
 import { ConfigContext, CONFIG_STORAGE_KEY, type ConfigCtx } from './configContext'
 
@@ -79,10 +80,10 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     setConfig(structuredClone(CONFIG_DEFAULT))
   }, [])
 
-  const importarFn = useCallback((json: string): Config => {
-    const next = importar(json)
-    setConfig(next)
-    return next
+  const importarFn = useCallback((json: string): ResultadoImportacaoConfig => {
+    const resultado = importar(json)
+    if (resultado.ok) setConfig(resultado.config)
+    return resultado
   }, [])
 
   const exportarFn = useCallback(() => exportar(), [config])

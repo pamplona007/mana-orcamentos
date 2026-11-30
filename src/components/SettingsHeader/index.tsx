@@ -23,8 +23,8 @@ export function SettingsHeader() {
     if (!file) return
     try {
       const text = await file.text()
-      importar(text)
-      setImportStatus('ok')
+      const resultado = importar(text)
+      setImportStatus(resultado.ok ? 'ok' : 'error')
       setTimeout(() => setImportStatus('idle'), 2500)
     } catch {
       setImportStatus('error')

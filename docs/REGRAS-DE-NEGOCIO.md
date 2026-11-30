@@ -385,10 +385,10 @@ orçamento e gerar o PDF em 02/11 às 10:00, a capa imprime **"Válido até 04/1
 (`agora + 48h`). No dia 03/11 às 11:00, o Histórico já marca **"Expirado"**, embora o PDF
 entregue ao cliente diga que vale até 04/11. É o mesmo orçamento com duas validades.
 
-`dataValidade(criadoEm, horas)` existe em `src/utils/validade.ts:1-5` (reexportada por
-`src/utils/calculo.ts:15`, com `setHours(getHours() + horas)`) mas **não é chamada por
-nenhum fluxo** — é código morto (só usada em teste). Também tem bug de DST (perde 1h em
-transições de horário de verão). Ver pendência 5.
+`dataValidade(criadoEm, horas)` existe em `src/utils/validade.ts` (reexportada por
+`src/utils/calculo.ts:15`) mas **não é chamada por nenhum fluxo** — é código morto (só
+usada em teste). A aritmética já soma em tempo absoluto desde o PAMP-262 (não perde mais
+1h em transições de DST). Ver pendência 5.
 
 ---
 
@@ -611,8 +611,8 @@ OrcamentoSalvo = Orcamento & { totais: TotaisPorPlano }   // src/services/orcame
 - `listarOrcamentos` ordena por `criadoEm` descendente (`src/services/orcamentos.ts:38-42`).
 - `duplicarOrcamento` cria novo `id`, novo `criadoEm` e sufixo `" (cópia)"` no nome
   (`src/services/orcamentos.ts:65-78`).
-- `removerOrcamento` reescreve o array filtrando o id (`src/services/orcamentos.ts:61-63`)
-  — reescreve mesmo se o id não existir.
+- `removerOrcamento` filtra o array por id e só regrava o `localStorage` quando algo foi
+  removido (`src/services/orcamentos.ts:61-66`) — id inexistente não escreve.
 - Leitura tolerante: `isOrcamentoSalvo` filtra entradas corrompidas
   (`src/services/orcamentos.ts:27-36`); `readAll` engole `JSON.parse` inválido
   (`:9-20`).

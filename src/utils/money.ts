@@ -17,14 +17,21 @@ export function formatBRLCompact(value: number): string {
 }
 
 export function formatCentavos(value: number): string {
-  const inteiro = Math.floor(value)
-  const centavos = Math.round((value - inteiro) * 100)
-  return `${inteiro},${centavos.toString().padStart(2, '0')}`
+  const totalCentavos = Math.round(value * 100)
+  const sinal = totalCentavos < 0 ? '-' : ''
+  const absoluto = Math.abs(totalCentavos)
+  const inteiro = Math.floor(absoluto / 100)
+  const centavos = absoluto % 100
+  return `${sinal}${inteiro},${centavos.toString().padStart(2, '0')}`
 }
 
 export function parseBRL(input: string): number {
-  const cleaned = input.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')
-  const parsed = Number.parseFloat(cleaned)
+  const cleaned = input.replace(/[^\d,.-]/g, '')
+  const pontoDecimal = !cleaned.includes(',') && /^-?\d+\.\d{1,2}$/.test(cleaned)
+  const normalizado = pontoDecimal
+    ? cleaned
+    : cleaned.replace(/\./g, '').replace(',', '.')
+  const parsed = Number.parseFloat(normalizado)
   return Number.isFinite(parsed) ? parsed : 0
 }
 

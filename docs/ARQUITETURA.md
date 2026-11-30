@@ -235,18 +235,18 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 
 10. **Os preços "à vista" da configuração não têm efeito.** `src/utils/calculo.ts` lê apenas `precos[plano].parcelado` (`:46`); `totalAvista` é derivado aplicando `adicionais.descontoAvista` sobre o total (`:80`). Os oito campos "à vista" da tela de Preços são write-only.
 11. **Deslocamento e desconto manual entram nos quatro planos ao mesmo tempo.** O Editor (`src/components/EditorDesconto/index.tsx:27-30`) diz que o desconto é "sobre o total do plano Premium (referência)" e que "aparece no PDF", mas `calcularTotais` aplica a mesma base a qualquer plano e nenhuma página do PDF renderiza linha de desconto.
-12. **`formatCentavos` erra valores negativos.** `src/utils/money.ts:20-24` usa `Math.floor` no inteiro: `-1,5` vira `"-2,50"`.
-13. **`parseBRL` interpreta ponto decimal como separador de milhar.** `src/utils/money.ts:26-30`: `"12.5"` vira `125` (10× maior). Entrada inválida vira `0` silenciosamente.
+12. ✅ **Resolvido no estágio 10 (PAMP-262).** `formatCentavos` trabalha em centavos inteiros com sinal próprio: `-1,5` formata como `"-1,50"`.
+13. ✅ **Resolvido no estágio 10 (PAMP-262).** `parseBRL` trata ponto único com 1–2 casas como decimal (`"12.5"` → `12.5`) e mantém `"1.000"` como milhar. Entrada não numérica continua virando `0`.
 14. **`roundParcela` perde centavos.** `src/utils/money.ts:32-34`: um total de 10 em 3× gera 3,33 por parcela (9,99 no total), sem linha de ajuste no PDF.
-15. **`dataValidade` usa aritmética de hora local.** `src/utils/validade.ts:1-5` (`setHours(getHours() + horas)`) perde 1 hora em transições de horário de verão.
+15. ✅ **Resolvido no estágio 10 (PAMP-262).** `dataValidade` soma em tempo absoluto (`getTime() + horas * 3_600_000`); 48h continuam 48h em transições de DST.
 16. **`validarDeslocamento` é código morto.** `src/utils/calculo.ts:108-123` não é chamado por nada em `src/`; só os testes o usam. `BATE_LIMITE_HORAS` (`src/services/precos.ts:18`) também não tem consumidor.
 
 ### Estado e persistência
 
 17. **A validade tem duas origens.** Preview calcula `agora + validade.horas` (`src/pages/Preview/index.tsx:23-26`); Histórico calcula `criadoEm + validade.horas` (`src/components/HistoryItem/index.tsx:39-42`). O mesmo orçamento pode aparecer válido em uma tela e expirado em outra.
 18. **O estado "Salvo" do Preview fica obsoleto.** `src/pages/Preview/index.tsx:30-35` só invalida o selo quando nome do cliente ou data mudam; alterações de convidados, desconto ou deslocamento mantêm o badge "Salvo" com totais antigos.
-19. **`importarConfig` pode lançar exceção.** `src/services/config.ts:43-47` faz `JSON.parse` sem `try/catch`. A tela de Configurações captura o erro, mas o caminho do provider (`ConfigProvider.importarFn`) o deixa subir para o React.
-20. **`removerOrcamento` reescreve a lista mesmo sem remover nada.** `src/services/orcamentos.ts:61-63` filtra e grava sempre.
+19. ✅ **Resolvido no estágio 10 (PAMP-262).** `importarConfig` devolve `ResultadoImportacaoConfig` (`{ ok: true, config }` ou `{ ok: false, erro }`); JSON malformado não lança, não grava e mantém a config atual. `SettingsHeader` mostra o toast de erro.
+20. ✅ **Resolvido no estágio 10 (PAMP-262).** `removerOrcamento` só grava quando o filtro removeu algum item; id inexistente não toca no `localStorage`.
 21. **`exportarFn` tem dependência desnecessária em `config`.** `src/contexts/ConfigProvider.tsx:88` (avisado pelo oxlint). O export lê do `localStorage`; a dependência só recria a função.
 22. **"Rascunho" é uma janela arbitrária de 5 minutos.** `src/utils/orcamento.ts:10`: qualquer orçamento criado há menos de 5 minutos é "Rascunho", independentemente de validade ou de ter sido salvo.
 23. **A condição de pagamento da mensagem de WhatsApp ainda diverge.** As três telas usam `mensagemWhatsApp` desde o estágio 3, mas Preview (`src/pages/Preview/index.tsx:44-47`) e Histórico (`src/pages/History/index.tsx:65-68`) fixam "15%" e "10x" em vez de derivar da config, e o Histórico acrescenta "total a partir de". A prévia de Configurações (`src/components/SettingsMensagem/index.tsx:16,35-38`) já deriva o percentual.
