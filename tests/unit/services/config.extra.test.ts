@@ -51,24 +51,32 @@ describe('exportarConfig', () => {
 
 describe('importarConfig', () => {
   it('importa um JSON completo', () => {
-    const config = importarConfig(JSON.stringify(CONFIG_DEFAULT))
-    expect(config).toEqual(CONFIG_DEFAULT)
+    const resultado = importarConfig(JSON.stringify(CONFIG_DEFAULT))
+    expect(resultado.ok).toBe(true)
+    if (!resultado.ok) throw new Error(resultado.erro)
+    expect(resultado.config).toEqual(CONFIG_DEFAULT)
     expect(obterConfig()).toEqual(CONFIG_DEFAULT)
   })
 
   it('importa um JSON parcial completando com o default', () => {
-    const config = importarConfig(JSON.stringify({ empresa: { nomeFantasia: 'Importada' } }))
-    expect(config.empresa.nomeFantasia).toBe('Importada')
-    expect(config.validade).toEqual(CONFIG_DEFAULT.validade)
+    const resultado = importarConfig(JSON.stringify({ empresa: { nomeFantasia: 'Importada' } }))
+    expect(resultado.ok).toBe(true)
+    if (!resultado.ok) throw new Error(resultado.erro)
+    expect(resultado.config.empresa.nomeFantasia).toBe('Importada')
+    expect(resultado.config.validade).toEqual(CONFIG_DEFAULT.validade)
   })
 
-  // Bug conhecido (PAMP-232, item 7): importarConfig faz JSON.parse sem
-  // try/catch e lança para JSON malformado; pelo ConfigProvider.importarFn a
-  // exceção sobe para o React. O teste espera erro tratado e fica pendente.
-  it('hoje lança SyntaxError para JSON malformado (bug PAMP-232 #7)', () => {
-    // Caracterização do defeito atual; o `it.todo` abaixo guarda o esperado.
-    expect(() => importarConfig('{')).toThrow(SyntaxError)
-  })
+  // Regressão (PAMP-262 / PAMP-232 item 7): JSON malformado não pode lançar
+  // para o React nem sobrescrever a config atual no storage.
+  it('trata JSON malformado sem lançar e mantém a config atual', () => {
+    salvarConfig(makeConfig({ validade: { horas: 7 } }))
+    const antes = obterConfig()
+    const setItem = vi.spyOn(Storage.prototype, 'setItem')
 
-  it.todo('trata JSON malformado sem lançar, devolvendo erro/mantendo a config atual (bug PAMP-232 #7)')
+    const resultado = importarConfig('{')
+
+    expect(resultado.ok).toBe(false)
+    expect(obterConfig()).toEqual(antes)
+    expect(setItem).not.toHaveBeenCalled()
+  })
 })

@@ -91,9 +91,15 @@ describe('obterConfig', () => {
   })
 })
 
+function importarOk(json: string) {
+  const resultado = importarConfig(json)
+  if (!resultado.ok) throw new Error(resultado.erro)
+  return resultado.config
+}
+
 describe('importarConfig', () => {
   it('sanitiza um JSON parcial antes de gravar', () => {
-    const config = importarConfig(
+    const config = importarOk(
       JSON.stringify({ empresa: { nomeFantasia: 'Importada' } }),
     )
 
@@ -103,7 +109,7 @@ describe('importarConfig', () => {
   })
 
   it('sanitiza campos corrompidos antes de gravar', () => {
-    const config = importarConfig(
+    const config = importarOk(
       JSON.stringify({
         validade: { horas: 'abc' },
         editor: { convidadosPadrao: { adultos: 'muitos' } },

@@ -165,19 +165,16 @@ describe('removerOrcamento', () => {
     expect(() => removerOrcamento('nao-existe')).not.toThrow()
   })
 
-  // Bug conhecido (PAMP-232, item 9): remove um id ausente reescreve o storage
-  // mesmo sem mudança. O teste espera a otimização; fica pendente para o estágio 9.
-  it('hoje reescreve o storage ao remover um id inexistente (bug PAMP-232 #9)', () => {
+  // Regressão (PAMP-262 / PAMP-232 item 9): sem remoção não há escrita.
+  it('não reescreve o localStorage ao remover um id inexistente', () => {
     salvarOrcamento(makeOrcamento({ id: 'a' }), totais)
     const setItem = vi.spyOn(Storage.prototype, 'setItem')
 
     removerOrcamento('nao-existe')
 
-    // Caracterização do defeito: nenhuma remoção ocorreu, mas houve escrita.
-    expect(setItem).toHaveBeenCalled()
+    expect(setItem).not.toHaveBeenCalled()
+    expect(listarOrcamentos().map((o) => o.id)).toEqual(['a'])
   })
-
-  it.todo('não reescreve o localStorage ao remover um id inexistente (bug PAMP-232 #9)')
 })
 
 describe('duplicarOrcamento', () => {
