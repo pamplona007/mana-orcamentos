@@ -636,14 +636,16 @@ Tudo em `Config` (`src/types/config.ts:79-85`), editável em `src/pages/Settings
 | `pdf.capa` | textos do "Sobre" + 3 promessas + rodapé | aparecem na capa |
 | `pdf.cardapio` | listas customizadas de salgados/doces | só no PDF colorido (§17) |
 
-- Merge tolerante de config parcial: `mergeComDefault` (`src/services/config.ts:21-73`) —
-  mescla por seção, cai no default se a seção tiver tipo errado, mas **não valida tipos
-  numéricos** (ex.: `validade.horas: "abc"` é aceito).
-- Exportar: `exportarConfig` gera JSON indentado (`src/services/config.ts:87-89`).
-- Importar: `importarConfig` faz `JSON.parse` **sem `try/catch`**
-  (`src/services/config.ts:91-96`); a exceção é capturada só na tela de Configurações
-  (`src/pages/Settings/index.tsx:36-43`).
-- Restaurar padrão: reescreve `CONFIG_DEFAULT` (`src/services/config.ts:83-85`;
+- Normalização da config na leitura: `sanitizarConfig` (`src/schemas/configSchema.ts:131-151`)
+  valida campo a campo com Zod — qualquer valor inválido (ex.: `validade.horas: "abc"`) cai
+  no default sem derrubar a tela. `obterConfig` aplica a sanitização e **regrava** o
+  resultado no `localStorage` quando ele difere do bruto, então o storage converge para um
+  estado válido (`src/services/config.ts:22-29`).
+- Exportar: `exportarConfig` gera JSON indentado (`src/services/config.ts:39-41`).
+- Importar: `importarConfig` sanitiza antes de gravar (`src/services/config.ts:43-47`), mas
+  ainda faz `JSON.parse` **sem `try/catch`**; a exceção é capturada só na tela de
+  Configurações (`src/pages/Settings/index.tsx:36-43`).
+- Restaurar padrão: reescreve `CONFIG_DEFAULT` (`src/services/config.ts:35-37`;
   `src/contexts/ConfigProvider.tsx:77-80`).
 - Sincronia entre abas pelo evento `storage` (`src/contexts/ConfigProvider.tsx:29-35`).
 

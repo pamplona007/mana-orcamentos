@@ -237,12 +237,11 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 
 17. **A validade tem duas origens.** Preview calcula `agora + validade.horas` (`src/pages/Preview/index.tsx:56-59`); Histórico calcula `criadoEm + validade.horas` (`src/pages/History/index.tsx:155-158`). O mesmo orçamento pode aparecer válido em uma tela e expirado em outra.
 18. **O estado "Salvo" do Preview fica obsoleto.** `src/pages/Preview/index.tsx:66-71` só invalida o selo quando nome do cliente ou data mudam; alterações de convidados, desconto ou deslocamento mantêm o badge "Salvo" com totais antigos.
-19. **`importarConfig` pode lançar exceção.** `src/services/config.ts:91-96` faz `JSON.parse` sem `try/catch`. A tela de Configurações captura o erro, mas o caminho do provider (`ConfigProvider.importarFn`) o deixa subir para o React.
-20. **`mergeComDefault` não valida tipos.** `src/services/config.ts:21-73` faz merge raso; um `validade.horas: "abc"` é aceito e propagado.
-21. **`removerOrcamento` reescreve a lista mesmo sem remover nada.** `src/services/orcamentos.ts:61-63` filtra e grava sempre.
-22. **`exportarFn` tem dependência desnecessária em `config`.** `src/contexts/ConfigProvider.tsx:88` (avisado pelo oxlint). O export lê do `localStorage`; a dependência só recria a função.
-23. **"Rascunho" é uma janela arbitrária de 5 minutos.** `src/pages/History/index.tsx:35`: qualquer orçamento criado há menos de 5 minutos é "Rascunho", independentemente de validade ou de ter sido salvo.
-24. **A mensagem de WhatsApp é montada em três lugares que já divergem.** Preview (`src/pages/Preview/index.tsx:24-48`), Histórico (`src/pages/History/index.tsx:90-106`) e o preview de Configurações (`src/pages/Settings/index.tsx:351-360`) repetem a substituição do template; o Histórico acrescenta "total a partir de" e usa o total do plano `livreSemBebida`. Todos fixam "15%" e "10x" em vez de derivar da config. A implementação canônica (`src/utils/whatsapp.ts:11-27`) existe desde o estágio 2, mas as páginas ainda não a consomem.
+19. **`importarConfig` pode lançar exceção.** `src/services/config.ts:43-47` faz `JSON.parse` sem `try/catch`. A tela de Configurações captura o erro, mas o caminho do provider (`ConfigProvider.importarFn`) o deixa subir para o React.
+20. **`removerOrcamento` reescreve a lista mesmo sem remover nada.** `src/services/orcamentos.ts:61-63` filtra e grava sempre.
+21. **`exportarFn` tem dependência desnecessária em `config`.** `src/contexts/ConfigProvider.tsx:88` (avisado pelo oxlint). O export lê do `localStorage`; a dependência só recria a função.
+22. **"Rascunho" é uma janela arbitrária de 5 minutos.** `src/pages/History/index.tsx:35`: qualquer orçamento criado há menos de 5 minutos é "Rascunho", independentemente de validade ou de ter sido salvo.
+23. **A mensagem de WhatsApp é montada em três lugares que já divergem.** Preview (`src/pages/Preview/index.tsx:24-48`), Histórico (`src/pages/History/index.tsx:90-106`) e o preview de Configurações (`src/pages/Settings/index.tsx:351-360`) repetem a substituição do template; o Histórico acrescenta "total a partir de" e usa o total do plano `livreSemBebida`. Todos fixam "15%" e "10x" em vez de derivar da config. A implementação canônica (`src/utils/whatsapp.ts:11-27`) existe desde o estágio 2, mas as páginas ainda não a consomem.
 
 ### UI e produto
 
