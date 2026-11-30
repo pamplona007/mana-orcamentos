@@ -8,21 +8,7 @@ import {
   validarDeslocamento,
 } from '@/utils/calculo'
 import type { PlanoId } from '@/types/orcamento'
-import type { State } from '@/hooks/useOrcamento'
-
-const convidadosPadrao = { adultos: 25, criancas0a4: 0, criancas5a9: 0 }
-
-function makeState(overrides: Partial<State> = {}): State {
-  return {
-    cliente: { nome: '', whatsapp: '' },
-    evento: { data: '', cidadeBairro: '', observacoes: '' },
-    convidados: convidadosPadrao,
-    pagamento: 'parcelado',
-    desconto: { tipo: 'nenhum', valor: 0 },
-    deslocamento: { ativo: false, valor: 150 },
-    ...overrides,
-  }
-}
+import { makeState } from '../helpers'
 
 describe('calcularConvidados', () => {
   it('soma apenas adultos', () => {

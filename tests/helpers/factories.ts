@@ -1,9 +1,10 @@
 /**
  * Fábricas compartilhadas dos testes.
  *
- * O estágio 7 (componentes e páginas) e o estágio 8 (E2E) reutilizam estes
- * helpers. Toda fábrica parte de um objeto completo e válido e aceita
- * sobrescritas parciais profundas — nunca é preciso montar o objeto inteiro.
+ * O estágio 8 (componentes e páginas, PAMP-230) e o estágio 9 (E2E e CI,
+ * PAMP-231) reutilizam estes helpers. Toda fábrica parte de um objeto completo
+ * e válido e aceita sobrescritas parciais profundas — nunca é preciso montar o
+ * objeto inteiro.
  */
 import { CONFIG_DEFAULT, type Config } from '@/types/config'
 import type { Orcamento, State } from '@/types/orcamento'
