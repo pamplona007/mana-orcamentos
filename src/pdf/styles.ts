@@ -1,5 +1,3 @@
-import { StyleSheet } from '@react-pdf/renderer'
-
 export const PDF_COLORS = {
   ink: '#0E0B08',
   espresso: '#1A130D',
@@ -18,101 +16,74 @@ export const PDF_COLORS = {
   success: '#6B8E4E',
 } as const
 
-export const pdfStyles = StyleSheet.create({
-  page: {
-    backgroundColor: PDF_COLORS.ink,
-    paddingHorizontal: 48,
-    paddingVertical: 56,
-    fontFamily: 'Inter',
-    fontSize: 10,
-    color: PDF_COLORS.cream,
-  },
-  h1: {
-    fontFamily: 'Fraunces',
-    fontSize: 64,
-    fontWeight: 500,
-    color: PDF_COLORS.cream,
-    letterSpacing: -1.5,
-    lineHeight: 1.05,
-  },
-  h2: {
-    fontFamily: 'Fraunces',
-    fontSize: 28,
-    fontWeight: 500,
-    color: PDF_COLORS.cream,
-    letterSpacing: -0.5,
-    marginBottom: 12,
-  },
-  h3: {
-    fontFamily: 'Fraunces',
-    fontSize: 18,
-    fontWeight: 500,
-    color: PDF_COLORS.cream,
-    letterSpacing: -0.2,
-  },
-  kicker: {
-    fontFamily: 'Inter',
-    fontSize: 9,
-    fontWeight: 700,
-    letterSpacing: 2,
-    textTransform: 'uppercase',
-    color: PDF_COLORS.ochre,
-    marginBottom: 8,
-  },
-  body: {
-    fontFamily: 'Inter',
-    fontSize: 10,
-    color: PDF_COLORS.creamDim,
-    lineHeight: 1.5,
-  },
-  bodySmall: {
-    fontFamily: 'Inter',
-    fontSize: 8.5,
-    color: PDF_COLORS.creamFaint,
-    lineHeight: 1.4,
-  },
-  price: {
-    fontFamily: 'Fraunces',
-    fontSize: 32,
-    fontWeight: 500,
-    color: PDF_COLORS.cream,
-    fontVariantNumeric: 'tabular-nums',
-    letterSpacing: -0.5,
-  },
-  priceWine: {
-    color: PDF_COLORS.wine,
-  },
-  priceLarge: {
-    fontFamily: 'Fraunces',
-    fontSize: 48,
-    fontWeight: 500,
-    color: PDF_COLORS.cream,
-    fontVariantNumeric: 'tabular-nums',
-    letterSpacing: -1,
-  },
-  priceCifrao: {
-    fontFamily: 'Inter',
-    fontSize: 11,
-    color: PDF_COLORS.creamDim,
-    fontWeight: 500,
-  },
-  priceCentavos: {
-    fontFamily: 'Inter',
-    fontSize: 14,
-    color: PDF_COLORS.creamDim,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: PDF_COLORS.coal3,
-    marginVertical: 12,
-  },
-  hairline: {
-    height: 0.5,
-    backgroundColor: PDF_COLORS.coal2,
-    marginVertical: 6,
-  },
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-})
+export const PRINT_COLORS = {
+  page: '#FFFFFF',
+  text: '#000000',
+  textMid: '#333333',
+  textMuted: '#666666',
+  border: '#000000',
+  accent: '#000000',
+  success: '#000000',
+  card: '#FFFFFF',
+  cardDestaque: '#FFFFFF',
+  image: '#FFFFFF',
+  badge: '#000000',
+  badgeText: '#FFFFFF',
+  accentSoft: '#FFFFFF',
+} as const
+
+export type PdfVariant = 'color' | 'print'
+
+export type PdfTheme = {
+  variant: PdfVariant
+  pageBg: string
+  text: string
+  textMid: string
+  textMuted: string
+  border: string
+  accent: string
+  success: string
+  cardBg: string
+  cardDestaqueBg: string
+  imageBg: string
+  badgeBg: string
+  badgeText: string
+  accentSoftBg: string
+  showImages: boolean
+}
+
+export const PDF_THEME: PdfTheme = {
+  variant: 'color',
+  pageBg: PDF_COLORS.ink,
+  text: PDF_COLORS.cream,
+  textMid: PDF_COLORS.creamDim,
+  textMuted: PDF_COLORS.creamFaint,
+  border: PDF_COLORS.coal3,
+  accent: PDF_COLORS.ochre,
+  success: PDF_COLORS.success,
+  cardBg: PDF_COLORS.coal,
+  cardDestaqueBg: PDF_COLORS.wine,
+  imageBg: PDF_COLORS.espresso,
+  badgeBg: PDF_COLORS.ochre,
+  badgeText: PDF_COLORS.ink,
+  accentSoftBg: PDF_COLORS.wineGlow,
+  showImages: true,
+}
+
+export const PRINT_THEME: PdfTheme = {
+  variant: 'print',
+  pageBg: PRINT_COLORS.page,
+  text: PRINT_COLORS.text,
+  textMid: PRINT_COLORS.textMid,
+  textMuted: PRINT_COLORS.textMuted,
+  border: PRINT_COLORS.border,
+  accent: PRINT_COLORS.accent,
+  success: PRINT_COLORS.success,
+  cardBg: PRINT_COLORS.card,
+  cardDestaqueBg: PRINT_COLORS.cardDestaque,
+  imageBg: PRINT_COLORS.image,
+  badgeBg: PRINT_COLORS.badge,
+  badgeText: PRINT_COLORS.badgeText,
+  accentSoftBg: PRINT_COLORS.accentSoft,
+  showImages: false,
+}
