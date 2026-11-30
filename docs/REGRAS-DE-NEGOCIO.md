@@ -5,14 +5,14 @@ regra que o código implementa, com a fórmula exata, um exemplo numérico e a r
 `arquivo:linha` do código que a implementa. O objetivo é que ninguém precise ler `src/`
 para saber como um orçamento é calculado.
 
-> **Fonte de verdade:** o código na branch deste documento (commit base `8718af8`, estágio 2
-> do epic PAMP-221).
+> **Fonte de verdade:** o código na branch deste documento (epic PAMP-221, após os
+> estágios 3–5).
 > Onde o texto do PDF, o texto da tela ou o `PRODUCT.md` divergem do código, a divergência
 > está registrada aqui e em [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md).
 >
-> **Observação sobre caminhos:** desde o estágio 2 do epic PAMP-221, a estrutura real do
-> repositório usa `src/services/` (dados comerciais e persistência), `src/contexts/`
-> (providers, contexto e reducer) e `src/hooks/` (apenas hooks de consumo). As
+> **Observação sobre caminhos:** a estrutura real do repositório usa `src/services/` (dados
+> comerciais e persistência), `src/contexts/` (providers, contexto e reducer), `src/hooks/`
+> (apenas hooks de consumo) e `src/components/` (componentes extraídos das páginas). As
 > referências abaixo apontam para os caminhos reais.
 
 ## Legenda de status
@@ -71,7 +71,7 @@ Um orçamento é montado no Editor sobre um estado (`State`) com seis blocos:
 | `deslocamento` | `ativo`, `valor` | `config.editor.deslocamentoPadrao` |
 
 - Estado inicial: `src/contexts/orcamentoReducer.ts:23-39` (`buildInitialState`).
-- Tipos: `src/types/orcamento.ts:1-52` (`State` em `:52`).
+- Tipos: `src/types/orcamento.ts:43-52` (`State` em `:52`).
 - O padrão de convidados vem de `CONFIG_DEFAULT.editor.convidadosPadrao` = 25 adultos
   (`src/types/config.ts:104-108`).
 - O `pagamento` não altera nenhum total: ele só muda o texto da condição e a mensagem
@@ -121,7 +121,7 @@ pizzasSugeridas = ceil(adultosEquivalentes × 0,6)
 
 A função só é usada em dois lugares que importam para dinheiro:
 `calcularSubtotal` do plano por unidade (`src/utils/calculo.ts:48-55`) e o PDF
-(`src/pdf/pages/PageUnidade.tsx:169`, `src/pdf/print/PageUnidadePrint.tsx:170`).
+(`src/pdf/pages/PageUnidade.tsx:183`).
 
 ⚠️ **Divergente na UI:** o componente `GuestBreakdown` recalcula o mesmo número inline
 (`Math.ceil(total * 0.6)`) em vez de chamar `calcularPizzasSugeridas`
@@ -136,11 +136,11 @@ são duas fontes para o mesmo número.
 
 Há **duas** tabelas de preço no repositório:
 
-1. `src/services/planos.ts:47-171` — tabela comercial fixa (`precoPessoaParcelado`,
+1. `src/services/planos.ts:48-162` — tabela comercial fixa (`precoPessoaParcelado`,
    `precoPessoaAvista`, e no plano 4 `precoPizzaParcelado`/`precoPizzaAvista`), com os
-   valores vindos das constantes de `src/services/precos.ts:6-11`.
+   valores vindos das constantes de `src/services/precos.ts:6-12`.
 2. `config.pdf.precos` — os 8 campos da tela "Preços dos planos"
-   (`src/pages/Settings/index.tsx:375-414`, tipo em `src/types/config.ts:44-49`,
+   (`src/components/SettingsPrecos/index.tsx:14-57`, tipo em `src/types/config.ts:44-50`,
    padrão em `src/types/config.ts:128-133`).
 
 O cálculo usa `config.pdf.precos` quando ele existe e cai na tabela de `planos.ts` quando
@@ -158,14 +158,14 @@ precoPlano(planoId) = config.pdf.precos[planoId]  se config existir
 `avista` devolvido por `precoPlano` nunca é consumido. O "à vista" exibido é sempre
 derivado do total pelo percentual de `config.pdf.adicionais.descontoAvista` (§9), e os
 valores `precoPessoaAvista`/`precoPizzaAvista` de `planos.ts`
-(`src/services/planos.ts:60,112,136,159,161`) só
-servem de referência. Consequência: **os 4 campos "à vista" da tela de preços são
-inúteis**; os 4 campos "parcelado" são os únicos preços da tela que entram no cálculo.
+(`src/services/planos.ts:61,104,128,151`) só servem de referência. Consequência: **os 4
+campos "à vista" da tela de preços são inúteis**; os 4 campos "parcelado" são os únicos
+preços da tela que entram no cálculo.
 
 No plano 4, `precoPlano` devolve `precoPessoaParcelado` (R$ 78,50) — e **não**
-`precoPizzaParcelado` (`src/services/planos.ts:37,160`), que é declarado mas nunca lido. Hoje
-os dois valores são iguais, então a conta fecha; se um dia divergirem, o cálculo continua
-usando `precoPessoaParcelado`.
+`precoPizzaParcelado` (`src/services/planos.ts:38,152`), que é declarado mas nunca lido.
+Hoje os dois valores são iguais, então a conta fecha; se um dia divergirem, o cálculo
+continua usando `precoPessoaParcelado`.
 
 ---
 
@@ -216,7 +216,7 @@ A ordem é fixa e igual para todos os planos:
 7. parcela           = round(total / parcelas)             (§10)
 ```
 
-- `src/utils/calculo.ts:65-96` (`calcularTotais`). Ordem visível em `:74-82`.
+- `src/utils/calculo.ts:65-97` (`calcularTotais`). Ordem visível em `:74-82`.
 - O deslocamento entra **antes** do desconto (`:74-77`), então um desconto percentual
   também incide sobre o deslocamento.
 - Os totais dos **4 planos** são calculados a cada mudança de estado:
@@ -235,16 +235,15 @@ base              = subtotal + valorDeslocamento
 
 - `src/utils/calculo.ts:74-75`.
 - Entra no total dos **4 planos**, e entra **antes** do desconto.
-- O valor é digitado livremente no Editor (`src/pages/Editor/index.tsx:98-113`, campo
-  `min={0}`); o toggle usa `OPCIONAIS.deslocamento` (`src/services/planos.ts:187-191`), cujo
-  rótulo mostra `'~R$ 150,00'` **fixo**, ignorando `config.editor.deslocamentoPadrao.valor`
-  (`src/pages/Editor/index.tsx:94`).
+- O valor é digitado livremente no Editor (`src/components/EditorDeslocamento/index.tsx:46-64`,
+  campo `min={0}`); o toggle usa `OPCIONAIS.deslocamento` (`src/services/planos.ts:180-183`),
+  cujo rótulo mostra `'~R$ 150,00'` **fixo**, ignorando `config.editor.deslocamentoPadrao.valor`.
 
 **Exemplo:** Premium (25 adultos) + deslocamento R$ 150,00 → base R$ 3.090,00.
 
 **Divergência:** o Editor descreve o deslocamento como adicional e o PDF diz que ele está
 "já incluído nos valores abaixo" de todos os planos
-(`src/pdf/pages/PageComparativo.tsx:266-269`), o que é coerente com o código; o problema é
+(`src/pdf/pages/PageComparativo.tsx:282-285`), o que é coerente com o código; o problema é
 que o bônus "até 25 km" (§15) nunca é aplicado. Ver pendência 4.
 
 ---
@@ -275,9 +274,10 @@ se tipo == 'absoluto':
 
 **Divergências:**
 - O Editor diz que o desconto é "aplicado sobre o total do plano Premium (referência) e
-  aparece no PDF" (`src/pages/Editor/index.tsx:120-124`). Na prática o código aplica o
-  desconto a **todos os 4 planos** (`src/contexts/OrcamentoProvider.tsx:20-27`) e o desconto
-  **nunca é impresso no PDF** (nenhuma página lê `descontoAplicado`). Ver pendência 3.
+  aparece no PDF" (`src/components/EditorDesconto/index.tsx:27-30`). Na prática o código
+  aplica o desconto a **todos os 4 planos** (`src/contexts/OrcamentoProvider.tsx:19-27`) e o
+  desconto **nunca é impresso no PDF** (nenhuma página lê `descontoAplicado`). Ver
+  pendência 3.
 
 ---
 
@@ -289,7 +289,7 @@ se tipo == 'absoluto':
 totalAvista = round(total × (1 − descontoAvista) × 100) / 100
 ```
 
-- `src/utils/money.ts:36-38` (`applyDescontoAvista`), chamado em `src/utils/calculo.ts:80`.
+- `src/utils/money.ts:36-37` (`applyDescontoAvista`), chamado em `src/utils/calculo.ts:80`.
 - `descontoAvista` vem de `config.pdf.adicionais.descontoAvista` (padrão **0,15 = 15%**,
   `src/types/config.ts:137`), com fallback para `DESCONTO_AVISTA = 0,15`
   (`src/services/precos.ts:15`, `src/utils/calculo.ts:33-35`).
@@ -298,14 +298,14 @@ totalAvista = round(total × (1 − descontoAvista) × 100) / 100
 (1.177,50 × 0,85 = 1.000,875, arredondado para cima no centavo).
 
 **Divergências (todas de copy, ver §17):**
-- O rótulo "15%" está **fixo** em dois lugares (`PageUnidade.tsx:243`,
-  `PageUnidadePrint.tsx:243`) em vez de derivar de `descontoAvista`; o comparativo usa o
-  valor derivado (`PageComparativo.tsx:257,301`).
+- O plano 4 mantém o rótulo "15%" **fixo** (`src/pdf/pages/PageUnidade.tsx:257`) em vez de
+  derivar de `descontoAvista`; o comparativo usa o valor derivado
+  (`src/pdf/pages/PageComparativo.tsx:273,319`).
 - A tela de preços promete que o campo "à vista" define esse valor, mas ele é ignorado
   (§4, pendência 2).
 - O PDF do plano 4 mostra o preço "Pix por pizza" a partir de `src/services/planos.ts`
-  (`PageUnidade.tsx:171`), ignorando `config.pdf.precos.unidade` — o número exibido pode
-  não bater com o total.
+  (`src/pdf/pages/PageUnidade.tsx:185`), ignorando `config.pdf.precos.unidade` — o número
+  exibido pode não bater com o total.
 
 ---
 
@@ -333,7 +333,7 @@ ajuste no PDF.
 
 ## 11. Tabela dos 4 planos
 
-✅ **Implementada** — os dados comerciais vivem em `src/services/planos.ts:47-171` (valores
+✅ **Implementada** — os dados comerciais vivem em `src/services/planos.ts:48-162` (valores
 comuns em `src/services/precos.ts`)
 
 | # | Plano (`PlanoId`) | Preço parcelado | Preço "à vista" de tabela* | Unidade | Duração | Bônus | O que inclui (resumo) |
@@ -356,15 +356,14 @@ de ~15,05–15,27% (arredondado), não os 15% exatos aplicados pelo cálculo.
 | Por unidade (15 pizzas) | R$ 1.177,50 | R$ 1.000,88 | R$ 117,75 |
 
 **Onde os 4 planos aparecem:**
-- Cálculo: `src/contexts/OrcamentoProvider.tsx:20-27`.
+- Cálculo: `src/contexts/OrcamentoProvider.tsx:19-27`.
 - Comparativo no PDF: apenas os planos 1, 2 e 3 (`src/pdf/pages/PageComparativo.tsx:8`).
 - Página própria do plano 4: `src/pdf/pages/PageUnidade.tsx`.
 - **No app (telas), nenhum plano é exibido com total** — ver pendência 14.
 
 ⚠️ **Armadilha:** `PLANO_TOTAL_KEY` mapeia `unidade → 'premium'`
-(`src/pdf/pages/PageComparativo.tsx:239-244` e `src/pdf/print/PageComparativoPrint.tsx:241-245`).
-Hoje é inofensivo porque o plano 4 não está no comparativo, mas mostra o total do Premium
-se alguém incluir o plano 4 na lista.
+(`src/pdf/pages/PageComparativo.tsx:252-257`). Hoje é inofensivo porque o plano 4 não está
+no comparativo, mas mostra o total do Premium se alguém incluir o plano 4 na lista.
 
 ---
 
@@ -377,8 +376,8 @@ Regra de negócio: o orçamento é válido por `config.validade.horas` (padrão 
 
 | Onde | Fórmula | Referência |
 |---|---|---|
-| PDF / Preview | `agora + validade.horas` — recalculado a cada render | `src/pages/Preview/index.tsx:56-59`; impresso em `src/pdf/pages/PageCapa.tsx:268-269` e `PageCondicoes.tsx:250` |
-| Histórico (status) | `criadoEm + validade.horas` | `src/pages/History/index.tsx:155-158` |
+| PDF / Preview | `agora + validade.horas` — recalculado a cada render | `src/pages/Preview/index.tsx:23-26`; impresso em `src/pdf/pages/PageCapa.tsx:254` e `src/pdf/pages/PageCondicoes.tsx:265` |
+| Histórico (status) | `criadoEm + validade.horas` | `src/components/HistoryItem/index.tsx:39-42` |
 
 **Exemplo do problema:** orçamento criado em 01/11 às 10:00, validade 48h. O Histórico
 considera válido até **03/11 às 10:00** (`criadoEm + 48h`). Se o atendente reabrir esse
@@ -400,8 +399,7 @@ transições de horário de verão). Ver pendência 5.
 O PDF imprime: *"A quitação do serviço deverá ser realizada 1 dia antes da data do
 evento."*
 
-- Colorido: `src/pdf/pages/PageCondicoes.tsx:233-236`.
-- P&B: `src/pdf/print/PageCondicoesPrint.tsx:235-238`.
+- `src/pdf/pages/PageCondicoes.tsx:250` (página única, compartilhada pelas variantes colorida e P&B).
 
 Não há nenhuma validação de data, cobrança, lembrete ou campo que implemente essa regra.
 O app aceita qualquer data (inclusive passada) e não bloqueia a geração. Ver pendência 10.
@@ -415,11 +413,10 @@ O app aceita qualquer data (inclusive passada) e não bloqueia a geração. Ver 
 O PDF imprime: *"A finalização do evento acontece até 22h. Após esse horário, o valor
 poderá sofrer alteração."*
 
-- Colorido: `src/pdf/pages/PageCondicoes.tsx:240-243`.
-- P&B: `src/pdf/print/PageCondicoesPrint.tsx:244`.
+- `src/pdf/pages/PageCondicoes.tsx:257`.
 
 - `BATE_LIMITE_HORAS = 22` existe em `src/services/precos.ts:18` e **não é lido por ninguém**.
-- O app **não tem campo de horário do evento** — só a data (`src/pages/Editor/index.tsx:47-54`).
+- O app **não tem campo de horário do evento** — só a data (`src/components/EditorEvento/index.tsx`).
 - Não existe cálculo de hora extra nem adicional por horário.
 
 Ver pendência 9.
@@ -430,13 +427,14 @@ Ver pendência 9.
 
 📄 **Apenas textual** (e nem chega a ser impresso)
 
-Os 4 planos declaram o bônus `'Deslocamento até 25 km'` (`src/services/planos.ts:99,123,146,169`),
+Os 4 planos declaram o bônus `'Deslocamento até 25 km'` (`src/services/planos.ts:91,115,138,161`),
 mas a palavra `bonus` **não é referenciada em nenhuma página do PDF** (`src/pdf/`) nem em
 nenhuma tela. Ou seja: o bônus existe só no array de dados.
 
 - `config.pdf.adicionais.limiteKmDeslocamento` (padrão 25) é configurável em
-  `src/pages/Settings/index.tsx:465-476`, mas é **write-only**: nenhum cálculo o lê.
-- `validarDeslocamento(cidadeBairro)` em `src/utils/calculo.ts:108-124` sabe dizer se a
+  `src/components/SettingsAdicionais/index.tsx:116-134`, mas é **write-only**: nenhum
+  cálculo o lê.
+- `validarDeslocamento(cidadeBairro)` em `src/utils/calculo.ts:108-123` sabe dizer se a
   cidade está na área (Fortaleza, Caucaia, Maracanaú, Eusébio, Aquiraz, Pacatuba,
   Itaitinga), mas **não é chamada por nenhum fluxo** (só teste).
 - O valor do deslocamento é digitado manualmente e cobrado de todos os planos (§7), sem
@@ -458,13 +456,11 @@ Dois adicionais opcionais existem no cardápio:
 | Cento extra | **R$ 75,00** | `pdf.adicionais.salgadoExtra` | cada cento de salgados adicional |
 
 - Padrões em `src/types/config.ts:134-140`; constantes em `src/services/precos.ts:13-14`.
-- Impressos no cardápio: colorido `src/pdf/pages/PageCardapio.tsx:348-357`; P&B
-  `src/pdf/print/PageCardapioPrint.tsx:367-376`.
-- **Não existe toggle** no Editor para incluí-los (`src/pages/Editor/index.tsx` só tem
-  deslocamento e desconto).
-- **Nunca são somados a nenhum total**: `calcularTotais` (`src/utils/calculo.ts:65-96`)
+- Impressos no cardápio: `src/pdf/pages/PageCardapio.tsx:342-346`.
+- **Não existe toggle** no Editor para incluí-los (o Editor só tem deslocamento e desconto).
+- **Nunca são somados a nenhum total**: `calcularTotais` (`src/utils/calculo.ts:65-97`)
   não os menciona. O PDF ainda diz "Adicionais opcionais não estão incluídos neste total"
-  (`src/pdf/pages/PageUnidade.tsx:249`).
+  (`src/pdf/pages/PageUnidade.tsx:263`).
 
 Ver pendência 11.
 
@@ -472,49 +468,51 @@ Ver pendência 11.
 
 ## 17. Cardápio, sabores e maturação da massa
 
-⚠️ **Divergente — múltiplas fontes e números que não fecham**
+⚠️ **Divergente — números que não fecham entre telas/PDF** (as fontes, porém, foram unificadas no estágio 5)
 
 ### 17.1 Sabores
 
+A lista canônica é `src/services/cardapio.ts:8-37` (`SABORES`), com as listas derivadas
+`SABORES_SALGADOS` (21), `SABORES_DOCES` (6) e `SABORES_PREMIUM` (8) em `:52-54`. O PDF e
+`src/services/planos.ts` importam dessa origem única.
+
 | Fonte | Salgados | Doces | Total | Referência |
 |---|---|---|---|---|
-| PDF colorido (listas fixas) | 21 | 6 | **27** | `src/pdf/pages/PageCardapio.tsx:7-13,15-18` |
-| PDF P&B (lista única com categoria) | 21 | 6 | **27** | `src/pdf/print/PageCardapioPrint.tsx:11-39` |
-| Título do cardápio (ambos) | — | — | **"26 sabores"** | `PageCardapio.tsx:299`, `PageCardapioPrint.tsx:318` |
-| Título da página do plano 4 | — | — | **"30 sabores"** | `PageUnidade.tsx:230`, `PageUnidadePrint.tsx:230` |
-| `planos.ts` (inclusos) | — | — | **"30 sabores"** | `src/services/planos.ts:120,143,154,166` |
-| Tela de Configurações (placeholders) | **21** | **6** | 27 | `src/pages/Settings/index.tsx:577,592` |
+| Lista canônica | 21 | 6 | **27** | `src/services/cardapio.ts:8-37,52-54` |
+| Título do cardápio | — | — | **"26 sabores"** | `src/pdf/pages/PageCardapio.tsx:290` |
+| Página do plano 4 | — | — | **"30 sabores"** | `src/pdf/pages/PageUnidade.tsx:244` |
+| `planos.ts` (inclusos) | — | — | **"30 sabores"** | `src/services/planos.ts:112,135,146,158` |
+| Tela de Configurações (placeholders) | **21** | **6** | 27 | `src/components/SettingsCardapio/index.tsx:56,81` |
 
 Além disso:
-- O cardápio colorido respeita `config.pdf.cardapio.salgadosCustomizados` /
-  `docesCustomizados` (`PageCardapio.tsx:287-290`), mas o **P&B ignora totalmente** a
-  config (usa a lista `SABORES` fixa, `PageCardapioPrint.tsx:308-309`) — um cardápio
-  configurado não aparece na versão preta e branca.
-- A lista de sabores premium está duplicada com texto diferente: `src/services/planos.ts:70-79`
-  (`'Pepperoni premium'`) vs `PageCardapio.tsx:20-29` e `PageCardapioPrint.tsx:41-50`
-  (`'Pepperoni premium (búfala)'`); o campo `Plano.saboresPremium` é código morto.
+- O cardápio respeita `config.pdf.cardapio.salgadosCustomizados` /
+  `docesCustomizados` (`src/pdf/pages/PageCardapio.tsx:278-282`) nas duas variantes — a
+  configuração passou a valer também no P&B no estágio 5.
+- A lista de sabores premium é única em `src/services/cardapio.ts` e essa mesma lista
+  alimenta `Plano.saboresPremium` (`src/services/planos.ts:71`), embora o campo
+  `Plano.saboresPremium` ainda não seja lido por nenhuma tela (o cardápio usa
+  `SABORES_PREMIUM` diretamente).
 
 ### 17.2 Maturação da massa
 
 | Texto | Referência |
 |---|---|
-| "Massa maturada por **48h**" | `src/services/planos.ts:54` |
-| "maturada por **48 horas**" | `src/services/planos.ts:83` |
-| "massa maturada **12h**" | `PageCardapio.tsx:299`, `PageCardapioPrint.tsx:318` |
-| "**12 horas** de fermentação natural" | `src/types/config.ts:145` (capa padrão) |
+| "Massa maturada por **48h**" | `src/services/planos.ts:55` |
+| "maturada por **48 horas**" | `src/services/planos.ts:75` |
+| "massa maturada **12h**" | `src/pdf/pages/PageCardapio.tsx:290` |
+| "**12 horas** de fermentação natural" | `src/types/config.ts` (capa padrão) |
 
 ### 17.3 Estimativa de pizza no plano 4
 
-"**uma pizza a cada 1,6 pessoa**" (`PageUnidade.tsx:224`, `PageUnidadePrint.tsx:224`) vs o
-fator real de 0,6 por equivalente (`calcularPizzasSugeridas`, §3), que é 1 pizza a cada
-**1,67** pessoa — e, pior, o texto do PDF usa **pessoas brutas** (§ abaixo).
+"**uma pizza a cada 1,6 pessoa**" (`src/pdf/pages/PageUnidade.tsx:238`) vs o fator real de
+0,6 por equivalente (`calcularPizzasSugeridas`, §3), que é 1 pizza a cada **1,67** pessoa —
+e, pior, o texto do PDF usa **pessoas brutas** (§ abaixo).
 
-⚠️ **Divergência de cálculo no PDF do plano 4:** `PageUnidade.tsx:165-169` (e
-`PageUnidadePrint.tsx:166-170`) recalculam `pizzasSugeridas` com
-`adultos + criancas0a4 + criancas5a9` — **ignorando os multiplicadores infantis** — e usam
-esse número no texto e no rótulo "Total estimado". O **valor** impresso
-(`total.totalAvista`) vem de `totais.unidade`, que foi calculado corretamente. Resultado:
-o texto ("X pizzas p/ Y pessoas") contradiz o total impresso.
+⚠️ **Divergência de cálculo no PDF do plano 4:** `src/pdf/pages/PageUnidade.tsx:179-183`
+recalcula `pizzasSugeridas` com `adultos + criancas0a4 + criancas5a9` — **ignorando os
+multiplicadores infantis** — e usa esse número no texto e no rótulo "Total estimado". O
+**valor** impresso (`total.totalAvista`) vem de `totais.unidade`, que foi calculado
+corretamente. Resultado: o texto ("X pizzas p/ Y pessoas") contradiz o total impresso.
 
 **Exemplo:** 20 adultos + 10 crianças de 5–9 → equivalentes 25 → 15 pizzas no cálculo;
 o PDF do plano 4 imprime **30 pessoas → 18 pizzas**, mas cobra o total de 15 pizzas.
@@ -528,39 +526,37 @@ Ver pendências 6 e 8.
 ⚠️ **Divergente**
 
 O PDF de condições imprime: *"Pagamento parcelado ou **30% do valor no Pix**."*
-(`src/pdf/pages/PageCondicoes.tsx:224`, P&B em `PageCondicoesPrint.tsx:226`).
+(`src/pdf/pages/PageCondicoes.tsx:239`).
 
 Isso contradiz a regra real do app, que é **15% de desconto à vista**
 (`config.pdf.adicionais.descontoAvista`), como aparece no comparativo
-(`PageComparativo.tsx:301`) e no plano 4 (`PageUnidade.tsx:243`). É um texto fixo, não
-derivado da config. Ver pendência 7.
+(`src/pdf/pages/PageComparativo.tsx:319`) e no plano 4
+(`src/pdf/pages/PageUnidade.tsx:257`). É um texto fixo, não derivado da config. Ver
+pendência 7.
 
 ---
 
 ## 19. Mensagem de WhatsApp
 
-⚠️ **Divergente — três implementações da mesma mensagem**
+⚠️ **Divergente — a condição de pagamento ainda é montada de formas diferentes**
 
-A mensagem é montada a partir de `config.whatsapp.template` (padrão em
-`src/types/config.ts:116-125`), com as variáveis `{nome}`, `{empresa}`, `{deData}`,
-`{emCidade}`, `{condicao}`, `{validadeHoras}`.
+A mensagem é montada por `mensagemWhatsApp` (`src/utils/whatsapp.ts:11-27`) a partir de
+`config.whatsapp.template` (padrão em `src/types/config.ts:116-125`), com as variáveis
+`{nome}`, `{empresa}`, `{deData}`, `{emCidade}`, `{condicao}`, `{validadeHoras}`. O
+telefone é prefixado com `55` em `linkWhatsApp` (`src/utils/whatsapp.ts:29-34`).
 
 | Tela | Condição `{condicao}` | Inclui total? | Referência |
 |---|---|---|---|
-| Preview | "à vista no Pix com **15%** de desconto" ou "parcelado em 10x" (fixos) | Não | `src/pages/Preview/index.tsx:24-48,80-104` |
-| Histórico | mesma frase fixa **+ "· total a partir de R$ X"** (usa `totais.livreSemBebida.totalAvista`) | Sim | `src/pages/History/index.tsx:90-106` |
-| Configurações (preview do template) | "à vista no Pix com **15%** de desconto" (fixo) | Não | `src/pages/Settings/index.tsx:351-360` |
+| Preview | "à vista no Pix com **15%** de desconto" ou "parcelado em 10x" (fixos) | Não | `src/pages/Preview/index.tsx:44-69` |
+| Histórico | mesma frase fixa **+ "· total a partir de R$ X"** (usa `totais.livreSemBebida.totalAvista`) | Sim | `src/pages/History/index.tsx:63-79` |
+| Configurações (preview do template) | "à vista no Pix com **X%** de desconto" (percentual derivado da config) | Não | `src/components/SettingsMensagem/index.tsx:16,30-40` |
 
 Problemas:
 - O mesmo orçamento gera textos diferentes em Preview e Histórico (o Histórico acrescenta
   o total).
-- A implementação canônica (`src/utils/whatsapp.ts:11-27`) foi criada no estágio 2 do epic
-  PAMP-221, mas Preview, Histórico e Configurações ainda usam as cópias inline (a migração
-  das páginas é do estágio 3).
-- O "15%" está fixo nas três, ignorando `config.pdf.adicionais.descontoAvista` e o
-  `pagamento` selecionado só troca entre duas frases fixas, sem olhar `parcelas`.
-- O telefone é normalizado só com `\D` e prefixado com `55` (`Preview:106-111`,
-  `History:103-105`).
+- Preview e Histórico ainda fixam "15%" e "10x" em vez de derivar de
+  `descontoAvista`/`parcelas`; só a prévia de Configurações deriva o percentual.
+- O `pagamento` selecionado só troca entre duas frases fixas, sem olhar `parcelas`.
 
 Ver pendência 13.
 
@@ -570,8 +566,8 @@ Ver pendência 13.
 
 ✅ **Implementada** / ⚠️ **Regra de "Rascunho" arbitrária**
 
-`statusDoOrcamento` (`src/pages/History/index.tsx:31-42`; implementação canônica em
-`src/utils/orcamento.ts:6-16`, ainda sem consumidor) decide, nesta ordem:
+`statusDoOrcamento` (`src/utils/orcamento.ts:6-17`, consumida por
+`src/components/HistoryItem/index.tsx:42`) decide, nesta ordem:
 
 ```
 se criadoEm > agora − 5 minutos        → "Rascunho"  (fresh)
@@ -591,13 +587,13 @@ senão                                  → "Válido"    (ok)
 
 | Chave | Conteúdo | Referência |
 |---|---|---|
-| `mana-config:v1` | config completa (`Config`) | `src/services/config.ts:3` (leitura/escrita `:5-19`) |
+| `mana-config:v1` | config completa (`Config`) | `src/services/config.ts:4` (leitura/escrita `:22-29`) |
 | `mana-orcamentos:v1` | array de orçamentos salvos (`OrcamentoSalvo[]`) | `src/services/orcamentos.ts:7` |
 | `mana:theme` | `'dark'` ou `'light'` | `src/hooks/useTheme.ts:5` |
 
 ### O que é congelado no histórico
 
-Ao salvar no Preview (`handleSalvar`, `src/pages/Preview/index.tsx:115-119`), o app grava
+Ao salvar no Preview (`handleSalvar`, `src/pages/Preview/index.tsx:78-82`), o app grava
 um **snapshot** do orçamento **mais** os totais calculados naquele momento:
 
 ```ts
@@ -606,12 +602,12 @@ OrcamentoSalvo = Orcamento & { totais: TotaisPorPlano }   // src/services/orcame
 
 - `salvarOrcamento` insere ou atualiza por `id` (`src/services/orcamentos.ts:48-59`).
 - Os `totais` ficam **congelados**: mudar preços nas Configurações depois não altera os
-  totais já salvos. É isso que o Histórico exibe (`History:154,184`) e o que a mensagem
-  do Histórico usa (`History:92,101`).
-- **Porém**, ao clicar em "Abrir" (`History:66-76`), o app recarrega os **dados** no
-  `OrcamentoProvider` e navega para o Preview, que **recalcula** os totais com a config
-  atual. Ou seja: o orçamento salvo mostra um valor no Histórico e pode mostrar outro no
-  Preview/PDF depois de uma mudança de preço.
+  totais já salvos. É isso que o Histórico exibe (`HistoryItem`) e o que a mensagem
+  do Histórico usa (`src/pages/History/index.tsx:64,75`).
+- **Porém**, ao clicar em "Abrir" (`src/pages/History/index.tsx:40-50`), o app recarrega os
+  **dados** no `OrcamentoProvider` e navega para o Preview, que **recalcula** os totais com
+  a config atual. Ou seja: o orçamento salvo mostra um valor no Histórico e pode mostrar
+  outro no Preview/PDF depois de uma mudança de preço.
 - `listarOrcamentos` ordena por `criadoEm` descendente (`src/services/orcamentos.ts:38-42`).
 - `duplicarOrcamento` cria novo `id`, novo `criadoEm` e sufixo `" (cópia)"` no nome
   (`src/services/orcamentos.ts:65-78`).
@@ -623,7 +619,8 @@ OrcamentoSalvo = Orcamento & { totais: TotaisPorPlano }   // src/services/orcame
 
 ### O que é configurável
 
-Tudo em `Config` (`src/types/config.ts:79-85`), editável em `src/pages/Settings/index.tsx`:
+Tudo em `Config` (`src/types/config.ts:79-85`), editável nas seções `Settings*` de
+`src/pages/Settings/index.tsx`:
 
 | Bloco | Campos | Efeito real |
 |---|---|---|
@@ -634,9 +631,9 @@ Tudo em `Config` (`src/types/config.ts:79-85`), editável em `src/pages/Settings
 | `pdf.precos` | 4 planos × parcelado/à vista | **só `parcelado`** entra no cálculo (§4) |
 | `pdf.adicionais` | entrada, cento extra, desconto à vista, parcelas, limite de km | desconto à vista e parcelas entram no cálculo; entrada/cento só no cardápio; limite de km não é lido |
 | `pdf.capa` | textos do "Sobre" + 3 promessas + rodapé | aparecem na capa |
-| `pdf.cardapio` | listas customizadas de salgados/doces | só no PDF colorido (§17) |
+| `pdf.cardapio` | listas customizadas de salgados/doces | nas duas variantes do PDF (§17) |
 
-- Normalização da config na leitura: `sanitizarConfig` (`src/schemas/configSchema.ts:131-151`)
+- Normalização da config na leitura: `sanitizarConfig` (`src/schemas/configSchema.ts:131`)
   valida campo a campo com Zod — qualquer valor inválido (ex.: `validade.horas: "abc"`) cai
   no default sem derrubar a tela. `obterConfig` aplica a sanitização e **regrava** o
   resultado no `localStorage` quando ele difere do bruto, então o storage converge para um
@@ -644,7 +641,7 @@ Tudo em `Config` (`src/types/config.ts:79-85`), editável em `src/pages/Settings
 - Exportar: `exportarConfig` gera JSON indentado (`src/services/config.ts:39-41`).
 - Importar: `importarConfig` sanitiza antes de gravar (`src/services/config.ts:43-47`), mas
   ainda faz `JSON.parse` **sem `try/catch`**; a exceção é capturada só na tela de
-  Configurações (`src/pages/Settings/index.tsx:36-43`).
+  Configurações (`src/pages/Settings/index.tsx` usa `sanitizarConfig` na leitura).
 - Restaurar padrão: reescreve `CONFIG_DEFAULT` (`src/services/config.ts:35-37`;
   `src/contexts/ConfigProvider.tsx:77-80`).
 - Sincronia entre abas pelo evento `storage` (`src/contexts/ConfigProvider.tsx:29-35`).
@@ -660,12 +657,12 @@ PDF substitui por textos fixos:
 
 | Campo vazio | Fallback no PDF | Referência |
 |---|---|---|
-| `cliente.nome` | `'Cliente'` | `src/pdf/pages/PageCapa.tsx:237`; P&B `PageCapaPrint.tsx:242` |
-| `evento.data` | `'A agendar'` (capa) / `'A definir'` (`pdfData`) | `PageCapa.tsx:244`; `src/pdf/utils.ts:8-11` |
-| `evento.cidadeBairro` | `'Local a combinar'` | `PageCapa.tsx:246`; `PageCapaPrint.tsx:251` |
+| `cliente.nome` | `'Cliente'` | `src/pdf/pages/PageCapa.tsx:246` |
+| `evento.data` | `'A agendar'` (capa) / `'A definir'` (`formatarData`) | `src/pdf/pages/PageCapa.tsx:253`; `src/utils/datas.ts:11-14` |
+| `evento.cidadeBairro` | `'Local a combinar'` | `src/pdf/pages/PageCapa.tsx:255` |
 
-No Editor, os campos são livres (`src/pages/Editor/index.tsx`), e não há validação de
-schema (React Hook Form + Zod estão instalados mas não são usados). Ver pendência 15.
+No Editor, os campos são livres: os schemas (`src/schemas/editorSchema.ts:27-36`) aceitam
+nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 
 ---
 
@@ -675,23 +672,23 @@ schema (React Hook Form + Zod estão instalados mas não são usados). Ver pend�
 
 | Função | Regra | Usada em produção? |
 |---|---|---|
-| `formatBRL` | `Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'})` | Sim (tela do Histórico, Editor, cardápio P&B) |
-| `pdfFormatBRL` | divide valor em `cifrao`/`inteiro`/`centavos` para tipografia do PDF | Sim (todas as páginas do PDF) |
-| `pdfData` | `YYYY-MM-DD` ou ISO → `"segunda-feira, 03 de novembro de 2026"`; vazio/inválido → `"A definir"` | Sim |
-| `formatBRLCompact` | número sem "R$" | **Não** (só teste) |
+| `formatBRL` | `Intl.NumberFormat('pt-BR', {style:'currency', currency:'BRL'})` | Sim (Histórico, cardápio do PDF, cardápio de Configurações) |
+| `pdfFormatBRL` | monta `cifrao`/`inteiro`/`centavos` a partir de `formatBRLCompact` para tipografia do PDF | Sim (todas as páginas do PDF) |
+| `formatarData` (`pdfData`) | `YYYY-MM-DD` ou ISO → `"segunda-feira, 03 de novembro de 2026"`; vazio/inválido → `"A definir"` | Sim |
+| `formatBRLCompact` | número sem "R$" | Sim (via `pdfFormatBRL`) |
 | `formatCentavos` | string `"inteiro,centavos"` | **Não** (só teste) |
 | `parseBRL` | texto → número | **Não** (só teste) |
 | `roundParcela` | `round(total/parcelas × 100)/100` | Sim (§10) |
 | `applyDescontoAvista` | `round(total × (1−desconto) × 100)/100` | Sim (§9) |
 | `dataValidade` (`src/utils/validade.ts:1-5`) | `criadoEm + horas` via `setHours` | **Não** (código morto) |
 
-- Dinheiro: `src/utils/money.ts:1-38`.
-- Datas/PDF: `src/pdf/utils.ts:1-18` (a mesma formatação por extenso existe em
-  `src/utils/datas.ts:11-19`, ainda sem consumidor).
-- Observação: `pdfData` fixa meio-dia quando recebe data sem hora
-  (`src/pdf/utils.ts:10`), para evitar deslocamento de fuso.
-- Um 4º formato inline de moeda existe em `PageCapa.tsx` (`toLocaleString` direto) e um
-  em `PageCardapio.tsx:351` (`toFixed(2).replace('.', ',')`).
+- Dinheiro: `src/utils/money.ts:1-37`.
+- Datas/PDF: `src/pdf/utils.ts:1-14` (a formatação por extenso agora é a mesma de
+  `src/utils/datas.ts:11-21`).
+- Observação: `formatarData` fixa meio-dia quando recebe data sem hora
+  (`src/utils/datas.ts:13`), para evitar deslocamento de fuso.
+- Um formato inline de moeda ainda existe em `src/pdf/pages/PageCapa.tsx:257,264`
+  (`toLocaleString` direto).
 
 ---
 
@@ -701,22 +698,21 @@ schema (React Hook Form + Zod estão instalados mas não são usados). Ver pend�
 
 | Item | Referência | Observação |
 |---|---|---|
-| `validarDeslocamento` | `src/utils/calculo.ts:108-124` | Só chamada por teste |
+| `validarDeslocamento` | `src/utils/calculo.ts:108-123` | Só chamada por teste |
 | `dataValidade` | `src/utils/validade.ts:1-5` | Só chamada por teste; bug de DST |
 | `BATE_LIMITE_HORAS` | `src/services/precos.ts:18` | Nunca lido |
 | `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA` | `src/services/precos.ts:13-14` | Só reexportados em `OPCIONAIS` como texto |
-| `Plano.saboresPremium` | `src/services/planos.ts:41,70-79` | Nenhum código lê; o cardápio usa listas próprias (`PageCardapio.tsx:20-29`, `PageCardapioPrint.tsx:41-50`), com texto divergente |
-| `parseBRL`, `formatCentavos`, `formatBRLCompact` | `src/utils/money.ts:13-30` | Só testes |
-| `precoPizzaParcelado` | `src/services/planos.ts:37,160` | Nunca lido: o plano 4 calcula com `precoPessoaParcelado` (`calculo.ts:46`) |
-| `precoPessoaAvista` / `precoPizzaAvista` de `planos.ts` | `src/services/planos.ts:60,112,136,159,161` | `precoPessoaAvista` é copiado para `precoPlano().avista` (`calculo.ts:30`), mas esse campo nunca é consumido; só `precoPizzaAvista` é lido, como rótulo em `PageUnidade.tsx:171` |
-| `config.pdf.precos.*.avista` | `src/types/config.ts:44-49` | Ignorado no cálculo |
+| `Plano.saboresPremium` | `src/services/planos.ts:42,71` | Nenhum código lê; o cardápio usa `SABORES_PREMIUM` de `src/services/cardapio.ts` |
+| `parseBRL`, `formatCentavos` | `src/utils/money.ts:20-30` | Só testes |
+| `precoPizzaParcelado` | `src/services/planos.ts:38,152` | Nunca lido: o plano 4 calcula com `precoPessoaParcelado` (`src/utils/calculo.ts:46`) |
+| `precoPessoaAvista` / `precoPizzaAvista` de `planos.ts` | `src/services/planos.ts:61,104,128,151` | `precoPessoaAvista` é copiado para `precoPlano().avista` (`src/utils/calculo.ts:29`), mas esse campo nunca é consumido; só `precoPizzaAvista` é lido, como rótulo em `src/pdf/pages/PageUnidade.tsx:185` |
+| `config.pdf.precos.*.avista` | `src/types/config.ts:44-50` | Ignorado no cálculo |
 | `config.pdf.adicionais.limiteKmDeslocamento` | `src/types/config.ts:56` | Write-only |
-| Bônus `'Deslocamento até 25 km'` | `src/services/planos.ts:99,123,146,169` | Nunca renderizado |
+| Bônus `'Deslocamento até 25 km'` | `src/services/planos.ts:91,115,138,161` | Nunca renderizado |
 
-> **Não é código morto:** `Plano.destaquesPremium` (`src/services/planos.ts:42,80-97`) é
-> **renderizado** no card do Premium no comparativo, em ambos os PDFs
-> (`src/pdf/pages/PageComparativo.tsx:282,315-324`;
-> `src/pdf/print/PageComparativoPrint.tsx:284,313-321`). Só `saboresPremium` está morto.
+> **Não é código morto:** `Plano.destaquesPremium` (`src/services/planos.ts:43,72-88`) é
+> **renderizado** no card do Premium no comparativo
+> (`src/pdf/pages/PageComparativo.tsx:298`). Só `saboresPremium` está morto.
 
 ### Divergências entre telas, cálculo e PDF
 
@@ -734,12 +730,11 @@ schema (React Hook Form + Zod estão instalados mas não são usados). Ver pend�
 | 10 | Quitação 1 dia antes é só texto | 10 |
 | 11 | Adicionais nunca somados | 11 |
 | 12 | Bônus de 25 km nunca aplicado | 12 |
-| 13 | Três mensagens de WhatsApp divergentes | 13 |
+| 13 | Condição de pagamento da mensagem de WhatsApp divergente | 13 |
 | 14 | Nenhuma tela mostra o total ao vivo | 14 |
 | 15 | Nada é obrigatório no orçamento | 15 |
 | 16 | Parcelamento perde centavos quando não divisível | — (bug de implementação) |
-| 17 | Cardápio P&B ignora o cardápio configurado | — (bug de implementação) |
-| 18 | Rótulos "15%" fixos em vez de derivados da config | — (consistência) |
+| 17 | Rótulos "15%" fixos em vez de derivados da config | — (consistência) |
 
 Regras de negócio em aberto (todas dependem de decisão do cliente) estão detalhadas em
 [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md).

@@ -1,6 +1,5 @@
-// Fonte canônica de formatação de moeda do app. As cópias em src/pdf/utils.ts
-// (pdfFormatBRL) e src/components/PriceDisplay (split) são dívida registrada e
-// serão removidas nos estágios 5 e 3 do epic PAMP-221.
+// Fonte canônica de formatação de moeda do app. src/pdf/utils.ts consome
+// formatBRLCompact daqui para montar a tipografia de preço do PDF.
 export function formatBRL(value: number): string {
   return new Intl.NumberFormat('pt-BR', {
     style: 'currency',

@@ -87,7 +87,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | Termo | Significado no app |
 |---|---|
 | **Cardápio** | Página do PDF com os sabores salgados, doces e premium, além dos adicionais de entrada e cento extra. |
-| **Sabor salgado / doce** | Itens das duas listas padrão do cardápio (21 salgados e 6 doces). Podem ser substituídos nas Configurações por listas customizadas — mas a substituição só vale no PDF colorido. |
+| **Sabor salgado / doce** | Itens das duas listas padrão do cardápio (21 salgados e 6 doces em `src/services/cardapio.ts`). Podem ser substituídos nas Configurações por listas customizadas; a substituição vale nas duas variantes do PDF. |
 | **Sabor premium** | Sabores exclusivos do plano Premium, preparados com muçarela de búfala ("escolha 3 sabores"). Aparecem numa lista própria de 8 itens. |
 | **Massa maturada** | Argumento de qualidade do produto: fermentação longa. O número de horas varia entre 12h e 48h nos textos do app/PDF (inconsistência conhecida). |
 | **Muçarela de búfala** | Ingrediente premium citado no cardápio e nos destaques. |
@@ -104,7 +104,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **History / Histórico** | Tela `/history` com os orçamentos salvos. |
 | **Settings / Configurações** | Tela `/settings` com empresa, validade, padrões, template de WhatsApp, preços, adicionais, capa e cardápio. |
 | **PDF colorido** | Versão editorial com fundo escuro, imagens dos planos e cores da marca. Gerado por `OrcamentoPDF` (`src/pdf/pages/`). |
-| **PDF P&B / preto e branco** | Versão para impressão econômica, fundo branco, cards contornados, sem imagens. Gerado por `OrcamentoPDFPrint` (`src/pdf/print/`). Hoje é uma segunda árvore de código quase idêntica. |
+| **PDF P&B / preto e branco** | Versão para impressão econômica, fundo branco, cards contornados, sem imagens. Gerado por `OrcamentoPDFPrint` (`src/pdf/OrcamentoPDFPrint.tsx`), que reusa as mesmas páginas de `src/pdf/pages/` com o tema de impressão (`PRINT_THEME`). |
 | **Capa** | Primeira página do PDF: cliente, data, local, convidados, validade, texto "Sobre a Maná" e promessas. |
 | **Condições** | Última página do PDF: reserva, quitação, horário máximo, validade e contato. |
 | **Página do plano 4 / Unidade** | Página do PDF dedicada ao plano por unidade (preço por pizza, pizzas sugeridas, total estimado). |
