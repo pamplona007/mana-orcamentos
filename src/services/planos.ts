@@ -12,6 +12,7 @@ import {
   PIZZAS_POR_CONVIDADO,
   PRECOS_PLANOS,
 } from './precos';
+import { SABORES_PREMIUM } from './cardapio';
 
 export {
   ADICIONAL_ENTRADA,
@@ -67,16 +68,7 @@ export const PLANOS: readonly Plano[] = [
       'Luvas, guardanapos e copos descartáveis',
       'Sabores tradicionais, especiais, doces e salgados',
     ],
-    saboresPremium: [
-      'Margherita premium (búfala)',
-      'Pepperoni premium',
-      '4 queijos com melaço',
-      'Brie com geleia de pimenta',
-      'Mortadela italiana com burrata e raspas de limão siciliano',
-      'Rúcula com Parma',
-      'Caprese (tomate cereja com azeitonas pretas)',
-      'Copa lombo com Brie',
-    ],
+    saboresPremium: SABORES_PREMIUM,
     destaquesPremium: [
       {
         titulo: 'Trigo italiano importado',
