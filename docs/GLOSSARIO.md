@@ -111,7 +111,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Template de WhatsApp** | Texto com variáveis que vira a mensagem enviada junto com o PDF. |
 | **Variáveis do template** | `{nome}`, `{empresa}`, `{deData}`, `{emCidade}`, `{condicao}`, `{validadeHoras}`. |
 | **Config** | Conjunto completo de configurações da pizzaria, salvo em `localStorage` sob `mana-config:v1`. Exportável/importável como JSON. |
-| **`mergeComDefault`** | Função que completa uma config parcial ou antiga com os valores padrão, para não quebrar a tela. |
+| **`sanitizarConfig`** | Normalização da config na leitura (`src/schemas/configSchema.ts`): valida campo a campo com Zod e cai no default quando o valor é inválido; `obterConfig` regrava o resultado para o `localStorage` convergir. |
 | **Estado (`State`)** | Dados do orçamento em edição no Editor. |
 | **Totais por plano (`TotaisPorPlano`)** | Objeto com os totais calculados de `premium`, `livreBebida`, `livreSemBebida` e `unidade`. |
 | **`localStorage`** | Armazenamento do navegador. Único banco de dados do MVP: config, histórico e tema. Não há sincronização entre dispositivos. |
