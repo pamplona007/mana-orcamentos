@@ -79,4 +79,12 @@ describe('importarConfig', () => {
     expect(obterConfig()).toEqual(antes)
     expect(setItem).not.toHaveBeenCalled()
   })
+
+  it('propaga falha de escrita em vez de mascará-la como JSON inválido', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new DOMException('quota', 'QuotaExceededError')
+    })
+
+    expect(() => importarConfig(JSON.stringify(CONFIG_DEFAULT))).toThrow(DOMException)
+  })
 })

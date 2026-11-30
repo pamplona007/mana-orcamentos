@@ -45,12 +45,13 @@ export type ResultadoImportacaoConfig =
   | { ok: false; erro: string }
 
 export function importarConfig(json: string): ResultadoImportacaoConfig {
+  let parsed: unknown
   try {
-    const parsed: unknown = JSON.parse(json)
-    const config = sanitizarConfig(parsed)
-    writeRaw(config)
-    return { ok: true, config }
+    parsed = JSON.parse(json)
   } catch {
     return { ok: false, erro: 'Arquivo de configuração inválido: JSON malformado.' }
   }
+  const config = sanitizarConfig(parsed)
+  writeRaw(config)
+  return { ok: true, config }
 }
