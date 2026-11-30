@@ -32,8 +32,9 @@ src/
 ├── contexts/     # providers React e contextos (ConfigProvider, OrcamentoProvider, reducers)
 ├── hooks/        # apenas hooks de consumo: useOrcamento, useConfig, useTheme
 ├── pages/        # rotas: Editor, Preview, History, Settings
-├── pdf/          # documentos e páginas do PDF (pages/ = colorido, print/ = P&B)
-├── services/     # dados comerciais e persistência: precos.ts (números canônicos), planos.ts, config.ts, orcamentos.ts
+├── pdf/          # documentos e páginas do PDF (páginas únicas, colorido/P&B via tema; assets/ = fontes)
+├── schemas/      # validação Zod (formulários do Editor e da configuração)
+├── services/     # dados comerciais e persistência: precos.ts (números canônicos), planos.ts, cardapio.ts, config.ts, orcamentos.ts
 ├── styles/       # tokens.scss, global.scss, fonts.scss
 ├── types/        # contratos (Config, Orcamento, Totais, State)
 └── utils/        # domínio puro: calculo.ts, convidados.ts, validade.ts, money.ts, datas.ts, whatsapp.ts, orcamento.ts
@@ -51,8 +52,8 @@ docs/             # documentação do projeto
 - `strict` + `noUncheckedIndexedAccess` + `noUnusedLocals` + `noUnusedParameters`: **nada de `any`**, nada de variável/param não usado, nada de acesso a índice sem tratar `undefined`.
 - `verbatimModuleSyntax`: importe tipos com `import type`.
 - SCSS Modules por componente; tokens de cor/espaçamento vêm de `src/styles/tokens.scss` (variáveis CSS), não de hex solto na UI.
-- Ícones: `@tabler/icons-react`. (Exceção conhecida: o toggle de tema ainda usa glifos — dívida registrada.)
-- Formulários: hoje são controlados à mão. `react-hook-form`, `zod` e `@hookform/resolvers` estão instalados e **ainda não são usados**; a migração é escopo de outra issue do epic. Não introduza outra biblioteca de formulário.
+- Ícones: `@tabler/icons-react`.
+- Formulários: `react-hook-form` + `zod` + `@hookform/resolvers`. Os schemas ficam em `src/schemas/` (`editorSchema.ts`, `configSchema.ts`); valide no schema, não no handler. Não introduza outra biblioteca de formulário.
 - Não há data fetching de servidor. React Query **não se aplica** aqui (não há servidor).
 - Evite comentários; quando forem necessários, explique **por que**, não o que o código faz. Não edite `node_modules`.
 
@@ -78,14 +79,14 @@ docs/             # documentação do projeto
 
 Estas regras são contrato comercial. Mudá-las altera o valor cobrado ou o que o cliente lê no PDF. Confirme com o Lucas antes de qualquer alteração de fórmula, percentual ou texto comercial. As pendências abertas estão em [docs/PENDENCIAS-DE-PRODUTO.md](docs/PENDENCIAS-DE-PRODUTO.md).
 
-1. **Multiplicadores infantis** (`src/utils/calculo.ts:16-17`): crianças **0–4 anos = grátis** (`0`); crianças **5–9 anos = meia entrada** (`0,5`). Adultos = 1. O convidado equivalente é `adultos + 0,5 × crianças5a9`.
-2. **Pizzas sugeridas**: `ceil(convidadosEquivalentes × 0,6)`. O plano "Por unidade" usa esse número (`src/utils/calculo.ts:26-28,60-68`).
-3. **Ordem do cálculo** (`src/utils/calculo.ts:78-108`): subtotal = unidades × preço do plano; **deslocamento entra antes do desconto**; desconto manual percentual (0–100) ou absoluto (limitado à base); total nunca abaixo de zero.
+1. **Multiplicadores infantis** (`src/utils/convidados.ts:4-5`): crianças **0–4 anos = grátis** (`0`); crianças **5–9 anos = meia entrada** (`0,5`). Adultos = 1. O convidado equivalente é `adultos + 0,5 × crianças5a9`.
+2. **Pizzas sugeridas**: `ceil(convidadosEquivalentes × 0,6)`. O plano "Por unidade" usa esse número (`src/utils/convidados.ts:14-16`, `src/utils/calculo.ts:48-55`).
+3. **Ordem do cálculo** (`src/utils/calculo.ts:74-106`): subtotal = unidades × preço do plano; **deslocamento entra antes do desconto**; desconto manual percentual (0–100) ou absoluto (limitado à base); total nunca abaixo de zero.
 4. **Desconto à vista**: percentual configurável em `config.pdf.adicionais.descontoAvista` (padrão `0,15`) aplicado sobre o total já com deslocamento e desconto manual. **Não** é o preço "à vista" por plano da tela de Configurações — esses campos hoje são write-only (dívida registrada; não os ligue sem decisão de produto).
 5. **Deslocamento**: valor fixo por evento (`config.editor.deslocamentoPadrao.valor`, padrão R$ 150), somado quando ativo. Não é por km. O texto "deslocamento até 25 km" é bônus comercial e hoje não é renderizado no PDF.
 6. **Parcelamento**: padrão 10× (`config.pdf.adicionais.parcelas`); a parcela é arredondada para 2 casas e o produto das parcelas pode diferir do total em centavos.
 7. **Validade**: padrão 48 h (`config.validade.horas`). Preview usa "agora + validade"; Histórico usa "criadoEm + validade". A divergência é conhecida — **não unifique as duas sem decisão**.
-8. **Preços**: os valores efetivos vêm de `config.pdf.precos` (4 planos × parcelado/à vista). `src/data/plans.ts` é fallback e fonte dos textos. Não edite preço "no código" para mudar o app: o caminho é a configuração.
+8. **Preços**: os valores efetivos vêm de `config.pdf.precos` (4 planos × parcelado/à vista). `src/services/planos.ts` é fallback e fonte dos textos; `src/services/precos.ts` é a **origem única** dos números comerciais. Não edite preço "no código" para mudar o app: o caminho é a configuração.
 9. **Campos não obrigatórios**: hoje é possível gerar e baixar o PDF sem nome, data ou local. **Não torne campos obrigatórios** sem decisão do cliente (pendência registrada).
 
 ## Documentação que precisa acompanhar o código

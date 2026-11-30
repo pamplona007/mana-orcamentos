@@ -46,7 +46,7 @@ resolvidas de forma provisória, divergente ou apenas textual no código.
 ## 1. Multiplicadores infantis (0–4 grátis, 5–9 meia) — `bloqueante`
 
 **Contexto.** A regra é `adultos + 0,5 × crianças 5–9 + 0 × crianças 0–4`
-(`src/utils/calculo.ts:16-24`). Os multiplicadores são constantes literais e o `PRODUCT.md`
+(`src/utils/convidados.ts:4-12`). Os multiplicadores são constantes literais e o `PRODUCT.md`
 os marca explicitamente como "inferido de padrão de mercado, **a confirmar com Lucas**"
 (`PRODUCT.md:48-49`). Toda a receita dos planos 1–3 depende disso.
 
@@ -65,9 +65,9 @@ aumenta a chance de erro do atendente e não há pedido do cliente.
 ## 2. Preço "à vista" configurável é ignorado — `bloqueante`
 
 **Contexto.** A tela de Configurações tem 8 campos de preço (4 planos × parcelado/à vista,
-`src/pages/Settings/index.tsx:375-414`). Só `parcelado` entra no cálculo
-(`src/utils/calculo.ts:59,96`); `avista` é ignorado, e o app deriva o à vista aplicando o
-percentual de desconto ao total (`§9`). Os valores "à vista" de `plans.ts`
+`src/components/SettingsPrecos/index.tsx:14-57`). Só `parcelado` entra no cálculo
+(`src/utils/calculo.ts:46,83`); `avista` é ignorado, e o app deriva o à vista aplicando o
+percentual de desconto ao total (`§9`). Os valores "à vista" de `src/services/planos.ts`
 (R$ 99,90 / 55,92 / 49,92 / 66,67) também não são usados e nem correspondem a 15% exatos.
 
 **Opções.**
@@ -88,9 +88,9 @@ avisa que o percentual global deixa de valer.
 ## 3. Desconto manual: escopo e exibição no PDF — `bloqueante`
 
 **Contexto.** O Editor diz que o desconto é "aplicado sobre o total do plano Premium
-(referência) e aparece no PDF" (`src/pages/Editor/index.tsx:120-124`). O código aplica o
-desconto a **todos os 4 planos** (`src/hooks/useOrcamento.tsx:104-109`) e o valor
-**nunca é impresso no PDF** (nenhuma página lê `descontoAplicado`).
+(referência) e aparece no PDF" (`src/components/EditorDesconto/index.tsx:27-30`). O código
+aplica o desconto a **todos os 4 planos** (`src/contexts/OrcamentoProvider.tsx:19-27`) e o
+valor **nunca é impresso no PDF** (nenhuma página lê `descontoAplicado`).
 
 **Opções.**
 1. Desconto em todos os planos e impresso em cada card/página (comportamento atual + copy
@@ -110,8 +110,8 @@ geral, não só no Premium.
 ## 4. Deslocamento somado a todos os planos — `bloqueante`
 
 **Contexto.** `valorDeslocamento` entra na base de todos os planos
-(`src/utils/calculo.ts:87-88`) e antes do desconto. O PDF declara que o deslocamento está
-"já incluído nos valores abaixo" (`src/pdf/pages/PageComparativo.tsx:266-269`). Não há
+(`src/utils/calculo.ts:74-75`) e antes do desconto. O PDF declara que o deslocamento está
+"já incluído nos valores abaixo" (`src/pdf/pages/PageComparativo.tsx:282-285`). Não há
 cobrança por km nem limite aplicado.
 
 **Opções.**
@@ -130,10 +130,10 @@ resposta. A opção 3 é melhoria futura, não MVP.
 ## 5. Validade calculada de duas origens — `bloqueante`
 
 **Contexto.** O Preview/PDF calcula `agora + validade.horas`
-(`src/pages/Preview/index.tsx:56-59`); o Histórico calcula `criadoEm + validade.horas`
-(`src/pages/History/index.tsx:155-158`). O mesmo orçamento aparece como "Expirado" no
+(`src/pages/Preview/index.tsx:23-26`); o Histórico calcula `criadoEm + validade.horas`
+(`src/components/HistoryItem/index.tsx:39-42`). O mesmo orçamento aparece como "Expirado" no
 Histórico e com data futura no PDF reemitido. Além disso, "Rascunho" é uma janela
-arbitrária de 5 minutos (`History:35`).
+arbitrária de 5 minutos (`src/utils/orcamento.ts:10`).
 
 **Opções.**
 1. Uma única origem: `criadoEm + validade` em todos os lugares (PDF e Histórico).
@@ -151,7 +151,7 @@ ela não é validade e pode virar "criado agora" sem impacto fiscal.
 
 ## 6. PDF do plano 4 recalcula pizzas com pessoas brutas — `bloqueante`
 
-**Contexto.** `PageUnidade.tsx:165-169` (e `PageUnidadePrint.tsx:166-170`) calculam
+**Contexto.** `src/pdf/pages/PageUnidade.tsx:179-183` calcula
 `pizzasSugeridas = ceil((adultos + criancas0a4 + criancas5a9) × 0,6)`, ignorando os
 multiplicadores infantis. O total impresso vem de `totais.unidade`, que usa corretamente os
 adultos equivalentes. Resultado: o texto "X pizzas p/ Y pessoas" e o "Calculado com X
@@ -176,9 +176,9 @@ calcula. É correção de consistência, sem decisão comercial nova.
 ## 7. "30% do valor no Pix" no PDF — `bloqueante`
 
 **Contexto.** A página de condições imprime "Pagamento parcelado ou **30% do valor no
-Pix**" (`src/pdf/pages/PageCondicoes.tsx:224`; P&B `PageCondicoesPrint.tsx:226`), enquanto
-todo o resto do app fala em **15% de desconto à vista**. São coisas diferentes: 30% de
-entrada no Pix não é o mesmo que 15% de desconto.
+Pix**" (`src/pdf/pages/PageCondicoes.tsx:239`), enquanto todo o resto do app fala em **15%
+de desconto à vista**. São coisas diferentes: 30% de entrada no Pix não é o mesmo que 15% de
+desconto.
 
 **Opções.**
 1. Corrigir o texto para o desconto real (15% à vista), derivado de
@@ -197,12 +197,12 @@ config para o texto não contradizer o comparativo.
 
 ## 8. Contagem de sabores ("26" vs 27 vs "30") — `melhoria`
 
-**Contexto.** As listas têm 21 salgados + 6 doces = **27** sabores
-(`PageCardapio.tsx:7-13,15-18`), mas o título do cardápio diz **"26 sabores"**
-(`PageCardapio.tsx:299`), o plano 4 e os inclusos dos planos dizem **"30 sabores"**
-(`PageUnidade.tsx:230`, `plans.ts:105,128,139,151`), e a tela de Configurações usa
-placeholders "21/6" (`Settings:577,592`). O P&B também escreve "20 sabores" no cabeçalho
-enquanto lista 21 (`PageCardapioPrint.tsx:328`).
+**Contexto.** A lista canônica tem 21 salgados + 6 doces = **27** sabores
+(`src/services/cardapio.ts:8-37,52-54`), mas o título do cardápio diz **"26 sabores"**
+(`src/pdf/pages/PageCardapio.tsx:290`), o plano 4 e os inclusos dos planos dizem **"30
+sabores"** (`src/pdf/pages/PageUnidade.tsx:244`, `src/services/planos.ts:112,135,146,158`),
+e a tela de Configurações usa placeholders "21/6"
+(`src/components/SettingsCardapio/index.tsx:56,81`).
 
 **Opções.**
 1. Padronizar em **27** e derivar o número das listas (nunca digitar à mão).
@@ -217,9 +217,9 @@ opção 2 força a lista a refletir a realidade (melhor para o cliente final).
 
 ## 9. Hora extra após 22h — `melhoria`
 
-**Contexto.** Só existe como frase no PDF (`PageCondicoes.tsx:240-243`). O app não tem
-campo de horário do evento, não calcula adicional e `BATE_LIMITE_HORAS = 22`
-(`plans.ts:166`) é código morto.
+**Contexto.** Só existe como frase no PDF (`src/pdf/pages/PageCondicoes.tsx:257`). O app não
+tem campo de horário do evento, não calcula adicional e `BATE_LIMITE_HORAS = 22`
+(`src/services/precos.ts:18`) é código morto.
 
 **Opções.**
 1. Manter apenas informativo (texto no PDF), sem cálculo.
@@ -234,8 +234,8 @@ explícita (valor/hora ou % do plano) — nunca inferir.
 
 ## 10. Quitação 1 dia antes — `melhoria`
 
-**Contexto.** Só texto no PDF (`PageCondicoes.tsx:233-236`). Nenhuma validação de data,
-lembrete ou status de pagamento.
+**Contexto.** Só texto no PDF (`src/pdf/pages/PageCondicoes.tsx:250`). Nenhuma validação de
+data, lembrete ou status de pagamento.
 
 **Opções.**
 1. Manter informativo.
@@ -251,9 +251,10 @@ porque o atendente pode ter exceções). Opção 3 só na v2.
 ## 11. Adicionais de entrada e cento extra nunca somados — `bloqueante`
 
 **Contexto.** Entrada (R$ 350) e cento extra (R$ 75) são exibidos no cardápio do PDF
-(`PageCardapio.tsx:345-357`), configuráveis (`Settings:427-438`), mas **não há toggle no
+(`src/pdf/pages/PageCardapio.tsx:342-346`), configuráveis
+(`src/components/SettingsAdicionais/index.tsx:34-57`), mas **não há toggle no
 Editor** e **nunca entram em nenhum total** (`calcularTotais` não os conhece). O PDF
-chega a dizer que adicionais não estão incluídos (`PageUnidade.tsx:249`).
+chega a dizer que adicionais não estão incluídos (`src/pdf/pages/PageUnidade.tsx:263`).
 
 **Opções.**
 1. Manter como catálogo informativo (cliente escolhe à parte, fora do total).
@@ -271,9 +272,10 @@ incluído.
 
 ## 12. Bônus "deslocamento até 25 km" nunca aplicado — `melhoria`
 
-**Contexto.** Todos os planos declaram o bônus (`plans.ts:84,108,131,154`), mas ele não é
-renderizado em nenhum PDF nem tela; `config.pdf.adicionais.limiteKmDeslocamento` é
-write-only; `validarDeslocamento` (`calculo.ts:121-136`) é código morto.
+**Contexto.** Todos os planos declaram o bônus (`src/services/planos.ts:91,115,138,161`),
+mas ele não é renderizado em nenhum PDF nem tela;
+`config.pdf.adicionais.limiteKmDeslocamento` é write-only; `validarDeslocamento`
+(`src/utils/calculo.ts:108-123`) é código morto.
 
 **Opções.**
 1. Renderizar o bônus no comparativo/capa e não aplicar nenhum cálculo (só promessa).
@@ -289,10 +291,13 @@ a v2.
 
 ## 13. Três mensagens de WhatsApp divergentes — `bloqueante`
 
-**Contexto.** Preview (`Preview:24-48`), Histórico (`History:90-106`) e o preview das
-Configurações (`Settings:351-360`) montam o mesmo template de formas diferentes: o
-Histórico acrescenta "· total a partir de R$ X"; as três fixam "15%" e "10x" em vez de
-derivar de `descontoAvista`/`parcelas`; e o Preview ignora completamente o total no texto.
+**Contexto.** Preview (`src/pages/Preview/index.tsx:44-69`), Histórico
+(`src/pages/History/index.tsx:63-79`) e o preview das Configurações
+(`src/components/SettingsMensagem/index.tsx:30-40`) usam a função canônica
+`mensagemWhatsApp`, mas ainda montam a condição de formas diferentes: o Histórico acrescenta
+"· total a partir de R$ X" e o Preview ignora o total; o Preview e o Histórico fixam
+"15%" e "10x" em vez de derivar de `descontoAvista`/`parcelas`, enquanto a prévia das
+Configurações já deriva o percentual da config.
 
 **Opções.**
 1. Uma única função `montarMensagemWhatsApp(...)` usada pelas três telas, derivando
@@ -309,10 +314,10 @@ Histórico. A mensagem é o que o cliente recebe; divergência aqui é risco com
 
 ## 14. Nenhuma tela mostra o total ao vivo — `bloqueante`
 
-**Contexto.** Os totais dos 4 planos são calculados a cada tecla
-(`src/hooks/useOrcamento.tsx:102-110`), mas **nenhuma tela os exibe**: o Editor só mostra
-contagem de convidados e o desconto em si; o comparativo existe apenas dentro do PDF. O
-`PRODUCT.md` define como posicionamento central "o cálculo aparece ao vivo enquanto o
+**Contexto.** Os totais dos 4 planos são calculados a cada mudança de estado
+(`src/contexts/OrcamentoProvider.tsx:19-27`), mas **nenhuma tela os exibe**: o Editor só
+mostra contagem de convidados e o desconto em si; o comparativo existe apenas dentro do
+PDF. O `PRODUCT.md` define como posicionamento central "o cálculo aparece ao vivo enquanto o
 atendente digita" (`PRODUCT.md:27,73-78`).
 
 **Opções.**
@@ -331,8 +336,9 @@ espaço/telas, então confirmar com o Lucas se quer o painel no Editor ou no Pre
 ## 15. Campos obrigatórios do orçamento — `bloqueante`
 
 **Contexto.** Hoje dá para gerar e baixar o PDF sem nome, data ou local; o PDF usa
-fallbacks "Cliente" (`PageCapa.tsx:237`), "A agendar" (`:244`) e "Local a combinar"
-(`:246`). Não há validação de schema (RHF/Zod instalados, não usados).
+fallbacks "Cliente" (`src/pdf/pages/PageCapa.tsx:246`), "A agendar" (`:253`) e "Local a
+combinar" (`:255`). Os schemas do Editor (RHF + Zod, `src/schemas/editorSchema.ts:27-36`)
+aceitam esses campos vazios.
 
 **Opções.**
 1. Tudo opcional (comportamento atual), apenas com avisos visuais.
@@ -353,15 +359,14 @@ para o cliente final. Perguntar ao Lucas se ele concorda em travar a geração.
 Itens que não são decisão comercial, mas que a documentação do epic supunha diferentes do
 código real — registrados para quem for implementar as correções:
 
-1. **Estrutura de pastas:** as issues do epic citam `src/services/` e `src/contexts/`;
-   o repositório usa `src/storage/` e `src/hooks/`. As correções devem usar os caminhos
-   reais.
-2. **Números de linha:** as referências do corpo da issue (ex.: `calculo.ts:16-24` para
-   convidados, `Preview:56`, `History:170`) apontam para um estado anterior do arquivo.
-   Este documento usa as linhas reais do commit base `1c3a656`.
+1. **Estrutura de pastas:** o repositório usa `src/services/` (dados comerciais e
+   persistência), `src/contexts/` (providers) e `src/hooks/` (apenas hooks de consumo) desde
+   o estágio 2; as antigas pastas de dados estáticos e de storage não existem mais.
+2. **Números de linha:** as referências do corpo da issue apontam para um estado anterior
+   dos arquivos. Este documento usa as linhas reais do código atual (pós-estágio 5).
 3. **`PRODUCT.md` diz "Preços implícitos no PDF original (117,60 / 66,00 / 58,80 /
    78,50)"** e "À vista = 15% desconto (na prática 15,05–15,27% por arredondamento da
    parcela)". O cálculo real usa 15% exatos sobre o total; a diferença está nos valores
-   `avista` de `plans.ts`, que não são usados.
+   `avista` de `src/services/planos.ts`, que não são usados.
 4. **"Rascunho"** não estava descrito como janela de 5 minutos em nenhum documento —
    só no código.

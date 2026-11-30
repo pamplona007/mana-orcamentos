@@ -38,13 +38,9 @@ O projeto declara mais bibliotecas do que usa. Esta é a separação real:
 | oxlint | 1.86 | lint (`npm run lint`) |
 | `@playwright/test` | 1.63 | declarado para E2E — **configuração ausente**, ver scripts |
 
-### Instaladas e não usadas
+### Validação de formulários
 
-Estas dependências estão no `package.json` mas **nenhum arquivo de `src/` as importa**. A adoção está planejada no epic (validação de formulários), não é código morto acidental:
-
-- `react-hook-form`
-- `zod`
-- `@hookform/resolvers`
+`react-hook-form`, `zod` e `@hookform/resolvers` são usados nos formulários do Editor e das Configurações: os componentes de campo usam `useForm` + `zodResolver`, e os schemas ficam em `src/schemas/` (`editorSchema.ts`, `configSchema.ts`).
 
 ### Não existem neste projeto
 
@@ -77,8 +73,8 @@ npm run preview # Vite preview em http://localhost:4173
 | `npm run dev` | ✅ funciona | Dev server na porta **5173** |
 | `npm run build` | ✅ funciona | `tsc -b` (typecheck) + `vite build` para `dist/` |
 | `npm run preview` | ✅ funciona | Serve o `dist/` na porta **4173** |
-| `npm run lint` | ✅ funciona (com 7 avisos) | `oxlint`; hoje sai com código 0 |
-| `npm test` | ✅ funciona | `vitest run` — 3 arquivos, 41 casos |
+| `npm run lint` | ✅ funciona (com 5 avisos) | `oxlint`; hoje sai com código 0 |
+| `npm test` | ✅ funciona | `vitest run` — 6 arquivos, 82 casos |
 | `npm run test:watch` | ✅ funciona | Vitest em modo watch |
 | `npm run test:ui` | ❌ quebrado | Falta a dependência `@vitest/ui` (`ERR_MODULE_NOT_FOUND`) |
 | `npm run test:e2e` | ❌ quebrado | Não existe `playwright.config.ts`; o runner do Playwright coleta os testes do Vitest em `tests/unit/` e termina em `No tests found` |
@@ -88,7 +84,7 @@ Os scripts quebrados são dívida conhecida e serão corrigidos no estágio de t
 
 ## Testes
 
-- **Unitários e de componente:** `tests/unit/` (`money.test.ts`, `calculo.test.ts`, `AppShell.test.tsx`), com setup compartilhado em `tests/setup.ts`. O Vitest é configurado dentro de `vite.config.ts` (ambiente `jsdom`, `setupFiles`).
+- **Unitários e de componente:** `tests/unit/` (`money.test.ts`, `calculo.test.ts`, `AppShell.test.tsx`, `config.test.ts`, `schemas.test.ts`, `pdfFonts.test.ts`), com setup compartilhado em `tests/setup.ts`. O Vitest é configurado dentro de `vite.config.ts` (ambiente `jsdom`, `setupFiles`).
 - **E2E:** `@playwright/test` está instalado e existe um script avulso `test-preview.mjs`, mas **não há suíte E2E configurada** (sem `playwright.config.ts`, sem diretório de specs, sem CI).
 
 ```bash
@@ -106,19 +102,20 @@ mana-orcamentos/
 ├── .impeccable/           # configuração e briefing do processo de design (Impeccable)
 ├── docs/                  # documentação do projeto (arquitetura, regras, glossário)
 ├── design/                # decisões de design (commit sheet da direção visual)
-├── public/                # assets estáticos: fontes (.woff2/.ttf), imagens, logo
+├── public/                # assets estáticos web: fontes (.woff2), imagens e logo
 ├── src/
 │   ├── components/        # componentes reutilizáveis, um por pasta (index.tsx + styles.module.scss)
-│   ├── data/              # dados comerciais estáticos: os 4 planos e seus textos
-│   ├── hooks/             # estado da aplicação: useOrcamento, useConfig, useTheme
+│   ├── contexts/          # providers React, contextos e reducer (ConfigProvider, OrcamentoProvider)
+│   ├── hooks/             # apenas hooks de consumo: useOrcamento, useConfig, useTheme
 │   ├── pages/             # uma pasta por rota: Editor, Preview, History, Settings
-│   ├── pdf/               # geração do PDF: documento colorido, documento P&B e páginas
-│   │   ├── pages/         # páginas do PDF colorido
-│   │   └── print/         # páginas do PDF preto e branco (árvore quase duplicada)
-│   ├── storage/           # leitura/escrita no localStorage (config e histórico)
+│   ├── pdf/               # geração do PDF: documentos colorido e P&B, páginas e assets
+│   │   ├── pages/         # as cinco páginas, compartilhadas pelas variantes colorida/P&B via tema
+│   │   └── assets/        # fontes (.ttf) e correção do fontkit consumidas pelo react-pdf
+│   ├── schemas/           # validação com Zod (formulários do Editor e da configuração)
+│   ├── services/          # dados comerciais e persistência: precos, planos, cardapio, config, orcamentos
 │   ├── styles/            # tokens, fontes e estilos globais (SCSS)
-│   ├── types/             # contratos de domínio: Config, Orcamento, Totais
-│   └── utils/             # domínio puro: cálculo dos totais e formatação de dinheiro
+│   ├── types/             # contratos de domínio: Config, Orcamento, Totais, State
+│   └── utils/             # domínio puro: cálculo dos totais, datas, WhatsApp e moeda
 ├── tests/
 │   ├── setup.ts           # setup do Vitest
 │   └── unit/              # testes unitários e de componente
@@ -145,8 +142,8 @@ O orçamento **só é persistido quando o atendente clica em "Salvar"** no Previ
 
 | Chave de `localStorage` | Conteúdo | Escrita | Leitura |
 |---|---|---|---|
-| `mana-config:v1` | Configuração da pizzaria (empresa, validade, preços, textos, cardápio) | `src/storage/config.ts`, a cada alteração em Configurações | ao abrir o app, com merge sobre o default |
-| `mana-orcamentos:v1` | Histórico de orçamentos salvos, com os totais calculados no momento do salvamento | `src/storage/orcamentos.ts`, botão "Salvar" | telas de Histórico |
+| `mana-config:v1` | Configuração da pizzaria (empresa, validade, preços, textos, cardápio) | `src/services/config.ts`, a cada alteração em Configurações | ao abrir o app, com merge sobre o default |
+| `mana-orcamentos:v1` | Histórico de orçamentos salvos, com os totais calculados no momento do salvamento | `src/services/orcamentos.ts`, botão "Salvar" | telas de Histórico |
 | `mana:theme` | Tema `dark` ou `light` | `src/hooks/useTheme.ts` | ao abrir o app |
 
 Implicações práticas:
