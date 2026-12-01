@@ -14,6 +14,7 @@ import type {
 
 export type OrcamentoCtx = {
   state: State
+  setCriadoEm: (criadoEm: string) => void
   setCliente: (cliente: Cliente) => void
   setEvento: (evento: Partial<Evento>) => void
   setConvidados: (convidados: Convidado) => void

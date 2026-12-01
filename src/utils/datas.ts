@@ -19,3 +19,16 @@ export function formatarData(dataISO: string): string {
     year: 'numeric',
   })
 }
+
+/** Converte um ISO em `YYYY-MM-DD` no fuso local, para `<input type="date">`. */
+export function dataParaInput(iso: string): string {
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return ''
+  return d.toLocaleDateString('en-CA')
+}
+
+/** Converte `YYYY-MM-DD` em ISO ao meio-dia local, preservando o dia escolhido. */
+export function isoDaData(data: string): string {
+  const d = new Date(`${data}T12:00:00`)
+  return Number.isNaN(d.getTime()) ? new Date().toISOString() : d.toISOString()
+}

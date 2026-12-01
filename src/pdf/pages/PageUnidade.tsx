@@ -5,8 +5,8 @@ import {
   linhaDesconto,
   pdfFormatBRL,
   pessoasPorPizzaTexto,
+  resumoUnidade,
 } from '../utils'
-import { PLANO_POR_ID } from '@/services/planos'
 import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 
@@ -53,6 +53,7 @@ function makeStyles(theme: PdfTheme) {
     },
     metaRow: {
       flexDirection: 'row',
+      flexWrap: 'wrap',
       gap: 36,
       borderTopWidth: 0.5,
       borderTopColor: theme.border,
@@ -181,19 +182,23 @@ export function PageUnidade(props: PageUnidadeProps) {
   const styles = STYLES[theme.variant]
   const total = props.totais.unidade
   const numParcelas = props.config.pdf.adicionais.parcelas
-  const totalPessoas =
-    props.orcamento.convidados.adultos +
-    props.orcamento.convidados.criancas0a4 +
-    props.orcamento.convidados.criancas5a9
-  const pizzasSugeridas = Math.ceil(totalPessoas * 0.6)
+  const resumo = resumoUnidade(
+    props.orcamento.convidados,
+    total,
+    props.config.pdf.adicionais.descontoAvista,
+  )
+  const convidadosBrutos = resumo.convidadosBrutos
+  const adultosEquivalentes = resumo.adultosEquivalentes
+  const pizzasSugeridas = resumo.pizzas
   const fmt = pdfFormatBRL(total.totalAvista)
-  const fmtPizza = pdfFormatBRL(PLANO_POR_ID.unidade.precoPizzaAvista ?? total.precoPessoaUsado)
-  const fmtPizzaCard = pdfFormatBRL(total.precoPessoaUsado)
+  const pctDesconto = Math.round(props.config.pdf.adicionais.descontoAvista * 100)
+  const fmtPizza = pdfFormatBRL(resumo.precoPizzaPix)
+  const fmtPizzaCard = pdfFormatBRL(resumo.precoPizzaCartao)
   const fmtParcela = pdfFormatBRL(total.parcela10x)
   const totalSabores = contarSabores(props.config)
   const desconto = linhaDesconto(total)
   const pessoasPorPizza = pessoasPorPizzaTexto()
-  const pctDesconto = Math.round(props.config.pdf.adicionais.descontoAvista * 100)
+  const numero = (valor: number) => new Intl.NumberFormat('pt-BR').format(valor)
 
   return (
     <Page size="A4" style={styles.page}>
@@ -220,8 +225,9 @@ export function PageUnidade(props: PageUnidadeProps) {
           </View>
           <View style={styles.metaItem}>
             <Text style={styles.metaLabel}>Pizzas sugeridas</Text>
-            <Text style={styles.metaValue}>
-              {pizzasSugeridas} pizzas p/ {totalPessoas} pessoas
+            <Text style={styles.metaValue}>{pizzasSugeridas} pizzas</Text>
+            <Text style={styles.metaCardValue}>
+              {numero(adultosEquivalentes)} adultos equiv.
             </Text>
           </View>
           <View style={styles.metaItem}>
@@ -245,8 +251,9 @@ export function PageUnidade(props: PageUnidadeProps) {
         <Text style={styles.paragraph}>
           Cobramos por pizza que sai do forno, não por convidado. A regra é simples:
           <Text style={styles.paragraphBold}> uma pizza a cada {pessoasPorPizza} pessoas </Text>
-          garante fartura sem desperdício. Para {totalPessoas} pessoas, sugerimos
-          <Text style={styles.paragraphBold}> {pizzasSugeridas} pizzas</Text>, mas você
+          garante fartura sem desperdício. Para {convidadosBrutos} convidados
+          (<Text style={styles.paragraphBold}>{numero(adultosEquivalentes)} adultos equivalentes</Text>),
+          sugerimos <Text style={styles.paragraphBold}>{pizzasSugeridas} pizzas</Text>, mas você
           paga só o que sair do forno.
         </Text>
         <Text style={styles.paragraph}>
@@ -258,7 +265,7 @@ export function PageUnidade(props: PageUnidadeProps) {
 
       <View style={styles.callout}>
         <Text style={styles.calloutKicker}>
-          Total estimado · {totalPessoas} pessoas · {pizzasSugeridas} pizzas
+          Total estimado · {numero(adultosEquivalentes)} adultos equivalentes · {pizzasSugeridas} pizzas
         </Text>
         <Text style={styles.calloutPrice}>
           {fmt.cifrao} {fmt.inteiro},{fmt.centavos}

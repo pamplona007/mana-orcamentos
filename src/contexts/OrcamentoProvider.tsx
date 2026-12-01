@@ -31,7 +31,7 @@ export function OrcamentoProvider({ children }: { children: ReactNode }) {
   const toOrcamento = useCallback(
     (id?: string): Orcamento => ({
       id: id ?? crypto.randomUUID(),
-      criadoEm: new Date().toISOString(),
+      criadoEm: state.criadoEm,
       cliente: state.cliente,
       evento: state.evento,
       convidados: state.convidados,
@@ -44,6 +44,7 @@ export function OrcamentoProvider({ children }: { children: ReactNode }) {
 
   const value: OrcamentoCtx = {
     state,
+    setCriadoEm: (criadoEm) => dispatch({ type: 'setCriadoEm', criadoEm }),
     setCliente: (cliente) => dispatch({ type: 'setCliente', cliente }),
     setEvento: (evento) => dispatch({ type: 'setEvento', evento }),
     setConvidados: (convidados) => dispatch({ type: 'setConvidados', convidados }),

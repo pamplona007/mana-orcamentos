@@ -6,6 +6,7 @@ import type { LoadableState } from '@/types/orcamento'
  */
 export function assinaturaOrcamento(orcamento: LoadableState): string {
   return JSON.stringify({
+    criadoEm: orcamento.criadoEm,
     cliente: orcamento.cliente,
     evento: orcamento.evento,
     convidados: orcamento.convidados,
@@ -16,17 +17,11 @@ export function assinaturaOrcamento(orcamento: LoadableState): string {
 }
 
 export type StatusOrcamento = {
-  label: 'Rascunho' | 'Válido' | 'Expirado'
-  tone: 'fresh' | 'ok' | 'expired'
+  label: 'Válido' | 'Expirado'
+  tone: 'ok' | 'expired'
 }
 
-export function statusDoOrcamento(
-  orcamento: { criadoEm: string },
-  validadeISO: string,
-): StatusOrcamento {
-  if (orcamento.criadoEm > new Date(Date.now() - 5 * 60 * 1000).toISOString()) {
-    return { label: 'Rascunho', tone: 'fresh' }
-  }
+export function statusDoOrcamento(validadeISO: string): StatusOrcamento {
   if (new Date(validadeISO) < new Date()) {
     return { label: 'Expirado', tone: 'expired' }
   }

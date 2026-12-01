@@ -39,6 +39,7 @@ export function History() {
 
   const handleAbrir = (o: OrcamentoSalvo) => {
     load({
+      criadoEm: o.criadoEm,
       cliente: o.cliente,
       evento: o.evento,
       convidados: o.convidados,

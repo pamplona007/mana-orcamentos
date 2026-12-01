@@ -1,7 +1,9 @@
 import { SABORES_DOCES, SABORES_SALGADOS } from '@/services/cardapio'
-import { PIZZAS_POR_CONVIDADO } from '@/services/precos'
+import { PIZZAS_POR_CONVIDADO, SINAL_RESERVA } from '@/services/precos'
 import type { Config } from '@/types/config'
-import type { PlanoId, Totais, TotaisPorPlano } from '@/types/orcamento'
+import type { Convidado, PlanoId, Totais, TotaisPorPlano } from '@/types/orcamento'
+import { calcularConvidados } from '@/utils/convidados'
+import { applyDescontoAvista } from '@/utils/money'
 import { formatBRL, formatBRLCompact } from '@/utils/money'
 
 export { formatarData as pdfData } from '@/utils/datas'
@@ -50,4 +52,42 @@ export type MoneyParts = {
 export function pdfFormatBRL(value: number): MoneyParts {
   const [inteiro = '0', centavos = '00'] = formatBRLCompact(value).split(',')
   return { cifrao: 'R$', inteiro, centavos }
+}
+
+export type ResumoUnidade = {
+  convidadosBrutos: number
+  adultosEquivalentes: number
+  pizzas: number
+  precoPizzaCartao: number
+  precoPizzaPix: number
+}
+
+/**
+ * Dados exibidos pelo PDF do plano 4. Pizzas e equivalentes saem do mesmo
+ * cálculo que gera o total cobrado; o preço Pix vem da tabela configurada com
+ * o desconto global, nunca de um valor estático.
+ */
+export function resumoUnidade(
+  convidados: Convidado,
+  total: Totais,
+  descontoAvista: number,
+): ResumoUnidade {
+  const precoPizzaCartao = total.precoPessoaUsado
+  return {
+    convidadosBrutos:
+      Math.max(0, convidados.adultos) +
+      Math.max(0, convidados.criancas0a4) +
+      Math.max(0, convidados.criancas5a9),
+    adultosEquivalentes: calcularConvidados(convidados),
+    pizzas: total.pizzas,
+    precoPizzaCartao,
+    precoPizzaPix: applyDescontoAvista(precoPizzaCartao, descontoAvista),
+  }
+}
+
+/** Condições de reserva: sinal de 30% e desconto à vista são coisas distintas. */
+export function textoCondicaoReserva(config: Config): string {
+  const pctSinal = Math.round(SINAL_RESERVA * 100)
+  const pctDesconto = Math.round(config.pdf.adicionais.descontoAvista * 100)
+  return `Sinal de ${pctSinal}% do valor no Pix para reservar a data. À vista no Pix com ${pctDesconto}% de desconto.`
 }

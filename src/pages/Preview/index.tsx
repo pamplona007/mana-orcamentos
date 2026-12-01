@@ -6,6 +6,7 @@ import { OrcamentoPDFPrint } from '@/pdf/OrcamentoPDFPrint'
 import { useOrcamento } from '@/hooks/useOrcamento'
 import { useConfig } from '@/hooks/useConfig'
 import { formatarData } from '@/utils/datas'
+import { dataValidade } from '@/utils/validade'
 import { assinaturaOrcamento } from '@/utils/orcamento'
 import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
 import { salvarOrcamento, type OrcamentoSalvo } from '@/services/orcamentos'
@@ -21,9 +22,11 @@ export function Preview() {
   const shellCtx = useOutletContext<AppShellCtx | null>()
   const [salvo, setSalvo] = useState<OrcamentoSalvo | null>(null)
 
+  // Fonte única da validade: a data do orçamento + horas da config. É a mesma
+  // conta do Histórico, então PDF reemitido e lista nunca discordam.
   const validadeISO = useMemo(
-    () => new Date(Date.now() + config.validade.horas * 60 * 60 * 1000).toISOString(),
-    [config.validade.horas],
+    () => dataValidade(state.criadoEm, config.validade.horas),
+    [state.criadoEm, config.validade.horas],
   )
 
   // O "Salvo" só vale enquanto o snapshot gravado representa o estado atual:

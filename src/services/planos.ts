@@ -34,9 +34,7 @@ export type Plano = {
   iconeLabel: string;
   cor: 'wine' | 'ochre' | 'rust' | 'cream';
   precoPessoaParcelado: number;
-  precoPessoaAvista: number;
   precoPizzaParcelado?: number;
-  precoPizzaAvista?: number;
   pizzasPorPessoa?: number;
   inclusos: readonly string[];
   saboresPremium?: readonly string[];
@@ -58,7 +56,6 @@ export const PLANOS: readonly Plano[] = [
     iconeLabel: 'Coroa',
     cor: 'wine',
     precoPessoaParcelado: PRECOS_PLANOS.premium.parcelado,
-    precoPessoaAvista: PRECOS_PLANOS.premium.avista,
     inclusos: [
       'Serviço de garçom (pizzas e bebidas)',
       'Bebidas: refrigerante, suco e água',
@@ -101,7 +98,6 @@ export const PLANOS: readonly Plano[] = [
     iconeLabel: 'Estrela',
     cor: 'ochre',
     precoPessoaParcelado: PRECOS_PLANOS.livreBebida.parcelado,
-    precoPessoaAvista: PRECOS_PLANOS.livreBebida.avista,
     inclusos: [
       'Serviço de garçom (pizzas e bebidas)',
       'Bebidas: refrigerante, suco e água',
@@ -125,7 +121,6 @@ export const PLANOS: readonly Plano[] = [
     iconeLabel: 'Estrela preenchida',
     cor: 'rust',
     precoPessoaParcelado: PRECOS_PLANOS.livreSemBebida.parcelado,
-    precoPessoaAvista: PRECOS_PLANOS.livreSemBebida.avista,
     inclusos: [
       'Serviço de garçom (pizzas)',
       '3 horas de serviço livre e ilimitado',
@@ -148,9 +143,7 @@ export const PLANOS: readonly Plano[] = [
     iconeLabel: 'Alvo',
     cor: 'cream',
     precoPessoaParcelado: PRECOS_PLANOS.unidade.parcelado,
-    precoPessoaAvista: PRECOS_PLANOS.unidade.avista,
     precoPizzaParcelado: PRECOS_PLANOS.unidade.parcelado,
-    precoPizzaAvista: PRECOS_PLANOS.unidade.avista,
     pizzasPorPessoa: PIZZAS_POR_CONVIDADO,
     inclusos: [
       'Self service: mesa fixa',

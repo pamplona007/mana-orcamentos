@@ -91,7 +91,7 @@ As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig`
 | `src/utils/validade.ts` | `dataValidade` (`:1-5`), data + horas de validade. |
 | `src/utils/datas.ts` | `MESES` (`:1-4`), `formatarMes` (`:6-9`) e `formatarData` (`:11-21`, data por extenso em pt-BR). |
 | `src/utils/whatsapp.ts` | `condicaoPagamento` (fonte única da frase Pix/cartão, derivando percentual e parcelas da config), `mensagemWhatsApp` (interpolação do template) e `linkWhatsApp` (link `wa.me`). |
-| `src/utils/orcamento.ts` | `statusDoOrcamento` (Rascunho / Válido / Expirado) e `assinaturaOrcamento` (detecta se o snapshot salvo ainda representa o estado do editor). |
+| `src/utils/orcamento.ts` | `statusDoOrcamento` (Válido / Expirado) e `assinaturaOrcamento` (detecta se o snapshot salvo ainda representa o estado do editor). |
 | `src/utils/money.ts` | Formatação BRL (`formatBRL`, `formatBRLCompact`, `formatCentavos`), parsing (`parseBRL`, que devolve `null` para entrada inválida), `roundParcela`, `distribuirParcelas` (última parcela absorve o arredondamento) e `applyDescontoAvista`. É a implementação canônica de moeda do app. |
 
 `calcularTotais` é a **única** fonte dos totais que alimentam o PDF e o Histórico (o `salvarOrcamento` grava os `totais` calculados por ele). Ainda assim, há números recalculados dentro do PDF fora desse caminho (ver débito 7). A ordem das operações é: subtotal → + deslocamento → − desconto manual → total; o total à vista aplica o desconto percentual configurado sobre esse total; a parcela é o total dividido pelo número de parcelas.
@@ -229,9 +229,9 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 4. ✅ **Resolvido no estágio 5 (PAMP-242).** Os `.ttf` saíram de `public/fonts/` e são empacotados de `src/pdf/assets/fonts/`; `public/fonts/` só tem `.woff2` para a web.
 5. ✅ **Resolvido no estágio 5.** A matriz de pesos foi alinhada (Fraunces 400 normal/itálico e 700 normal/itálico no PDF).
 6. ✅ **Resolvido no estágio 5.** A correção do fontkit agora existe como código (`src/pdf/assets/fontkit.ts`) e é aplicada em `src/pdf/fonts.ts`.
-7. **O PDF do plano "Por unidade" recalcula com pessoas brutas.** `src/pdf/pages/PageUnidade.tsx` usa `adultos + criancas0a4 + criancas5a9` e `Math.ceil(pessoas × 0,6)`, ignorando os multiplicadores infantis; o texto do PDF pode contradizer o total impresso. A decisão de como exibir está na **PAMP-267**.
+7. **PDF do plano "Por unidade".** ✅ Resolvido na PAMP-267: `PageUnidade` usa `resumoUnidade` (`src/pdf/utils.ts`), com pizzas de `totais.unidade.pizzas`, adultos equivalentes e preço de `config.pdf.precos.unidade`.
 8. ✅ **Resolvido no estágio 10 (PAMP-232).** `PLANO_TOTAL_KEY` vive em `src/pdf/utils.ts` e mapeia `unidade → 'unidade'`.
-9. **Copy do PDF divergente dos números do app.** ✅ Contagem de sabores e "1 pizza a cada X" agora derivam das listas/config (`contarSabores`, `pessoasPorPizzaTexto` em `src/pdf/utils.ts`). Permanece a decisão sobre **"30% do valor no Pix"** em `PageCondicoes` (PAMP-267).
+9. **Copy do PDF divergente dos números do app.** ✅ Contagem de sabores e "1 pizza a cada X" derivam das listas/config (`contarSabores`, `pessoasPorPizzaTexto` em `src/pdf/utils.ts`). ✅ "30% no Pix" resolvido: `textoCondicaoReserva` separa sinal de 30% do desconto à vista.
 
 ### Cálculo e dinheiro
 
@@ -245,12 +245,12 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 
 ### Estado e persistência
 
-17. **A validade tem duas origens.** Preview calcula `agora + validade.horas` (`src/pages/Preview/index.tsx:23-26`); Histórico calcula `criadoEm + validade.horas` (`src/components/HistoryItem/index.tsx:39-42`). O mesmo orçamento pode aparecer válido em uma tela e expirado em outra.
+17. **Validade.** ✅ Fonte única desde a PAMP-267: `dataValidade(criadoEm, horas)` no Preview/PDF e no Histórico. A data do orçamento é editável para renovar.
 18. ✅ **Resolvido no estágio 10 (PAMP-232).** O "Salvo" é derivado de `assinaturaOrcamento(salvo) === assinaturaOrcamento(state)`; qualquer mudança em convidados, desconto, deslocamento, cliente ou data invalida o selo.
 19. ✅ **Resolvido no estágio 10 (PAMP-262).** `importarConfig` devolve `ResultadoImportacaoConfig` (`{ ok: true, config }` ou `{ ok: false, erro }`); JSON malformado não lança, não grava e mantém a config atual. `SettingsHeader` mostra o toast de erro.
 20. ✅ **Resolvido no estágio 10 (PAMP-262).** `removerOrcamento` só grava quando o filtro removeu algum item; id inexistente não toca no `localStorage`.
 21. ✅ **Resolvido no estágio 10 (PAMP-232).** `exportarFn` usa `useCallback(..., [])`; o export lê do `localStorage` já persistido.
-22. **"Rascunho" é uma janela arbitrária de 5 minutos.** `src/utils/orcamento.ts`: qualquer orçamento criado há menos de 5 minutos é "Rascunho", independentemente de validade ou de ter sido salvo. Critério em decisão na **PAMP-267**.
+22. **"Rascunho".** ✅ Removido na PAMP-267; o Histórico mostra só Válido/Expirado.
 23. ✅ **Resolvido no estágio 10 (PAMP-232).** Preview, Histórico e a prévia das Configurações usam `condicaoPagamento`, derivando percentual e parcelas da config; o Histórico mantém o "total a partir de" como parâmetro explícito.
 
 ### UI e produto

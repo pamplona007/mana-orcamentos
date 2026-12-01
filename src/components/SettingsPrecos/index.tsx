@@ -9,17 +9,12 @@ import { SettingsGrid } from '@/components/SettingsGrid'
 import { PriceField } from '@/components/PriceField'
 
 type PlanoKey = keyof ConfigPdfPrecos
-type Modo = 'parcelado' | 'avista'
 
-const CAMPOS: { plano: PlanoKey; modo: Modo; label: string }[] = [
-  { plano: 'premium', modo: 'parcelado', label: 'Premium · parcelado' },
-  { plano: 'premium', modo: 'avista', label: 'Premium · à vista' },
-  { plano: 'livreBebida', modo: 'parcelado', label: 'Rodízio livre · parcelado' },
-  { plano: 'livreBebida', modo: 'avista', label: 'Rodízio livre · à vista' },
-  { plano: 'livreSemBebida', modo: 'parcelado', label: 'Sem bebida · parcelado' },
-  { plano: 'livreSemBebida', modo: 'avista', label: 'Sem bebida · à vista' },
-  { plano: 'unidade', modo: 'parcelado', label: 'Por unidade · parcelado' },
-  { plano: 'unidade', modo: 'avista', label: 'Por unidade · à vista' },
+const CAMPOS: { plano: PlanoKey; label: string }[] = [
+  { plano: 'premium', label: 'Premium' },
+  { plano: 'livreBebida', label: 'Rodízio livre' },
+  { plano: 'livreSemBebida', label: 'Sem bebida' },
+  { plano: 'unidade', label: 'Por unidade' },
 ]
 
 export function SettingsPrecos() {
@@ -30,10 +25,10 @@ export function SettingsPrecos() {
     mode: 'onChange',
   })
 
-  const update = (plano: PlanoKey, modo: Modo, valor: number) => {
+  const update = (plano: PlanoKey, valor: number) => {
     const next: ConfigPdfPrecos = {
       ...config.pdf.precos,
-      [plano]: { ...config.pdf.precos[plano], [modo]: valor },
+      [plano]: { parcelado: valor },
     }
     const parsed = precosSchema.safeParse(next)
     if (parsed.success) setPdf({ precos: parsed.data })
@@ -45,24 +40,24 @@ export function SettingsPrecos() {
       title="Preços dos planos"
       helper={
         <>
-          Valor por pessoa (ou por pizza no plano por unidade). Parcelado é o preço cheio no cartão;
-          à vista é o valor com o desconto Pix aplicado.
+          Valor de tabela por pessoa (ou por pizza no plano por unidade). O valor à vista é
+          este preço com o desconto Pix global, definido em Adicionais e pagamento.
         </>
       }
     >
       <SettingsGrid>
         {CAMPOS.map((campo) => (
           <Controller
-            key={`${campo.plano}-${campo.modo}`}
+            key={campo.plano}
             control={control}
-            name={`${campo.plano}.${campo.modo}`}
+            name={`${campo.plano}.parcelado`}
             render={({ field, fieldState }) => (
               <PriceField
                 label={campo.label}
                 value={field.value}
                 onChange={(valor) => {
                   field.onChange(valor)
-                  update(campo.plano, campo.modo, valor)
+                  update(campo.plano, valor)
                 }}
                 error={fieldState.error?.message}
               />

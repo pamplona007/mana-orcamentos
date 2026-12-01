@@ -152,12 +152,11 @@ precoPlano(planoId) = config.pdf.precos[planoId]  se config existir
 - `src/utils/calculo.ts:19-31` (`precoPlano`), usado em `:46` (subtotal) e `:83`
   (`precoPessoaUsado`, só informativo).
 
-⚠️ **Divergente:** de cada par de preços, o código lê **apenas `parcelado`**; o campo
-`avista` devolvido por `precoPlano` nunca é consumido. O "à vista" exibido é sempre
-derivado do total pelo percentual de `config.pdf.adicionais.descontoAvista` (§9), e os
-valores `precoPessoaAvista`/`precoPizzaAvista` de `planos.ts`
-(`src/services/planos.ts:61,104,128,151`) só servem de referência. Consequência: **os 4
-campos "à vista" da tela de preços são inúteis**; os 4 campos "parcelado" são os únicos
+✅ **Resolvido na PAMP-267:** a tabela só tem o preço de tabela (`parcelado`). O valor
+à vista é sempre derivado do total pelo percentual de `config.pdf.adicionais.descontoAvista`
+(§9). Os campos "à vista" por plano e os valores `precoPessoaAvista`/`precoPizzaAvista`
+foram removidos; configs antigas com `avista` são ignoradas. Os 4 campos "parcelado" são
+a única fonte de preço
 preços da tela que entram no cálculo.
 
 No plano 4, `precoPlano` devolve `precoPessoaParcelado` (R$ 78,50) — e **não**
@@ -294,12 +293,10 @@ totalAvista = round(total × (1 − descontoAvista) × 100) / 100
 **Exemplos:** 2.940,00 → **2.499,00**; 1.650,00 → **1.402,50**; 1.177,50 → **1.000,88**
 (1.177,50 × 0,85 = 1.000,875, arredondado para cima no centavo).
 
-**Divergências restantes:**
-- O plano 4 e o comparativo derivam o percentual de `descontoAvista` desde o estágio 10.
-- A tela de preços promete que o campo "à vista" define esse valor, mas ele é ignorado
-  (§4, pendência 2).
-- O PDF do plano 4 ainda usa o preço "Pix por pizza" estático de `src/services/planos.ts`,
-  ignorando `config.pdf.precos.unidade`; faz parte da decisão da pendência 6 (PAMP-267).
+**Estado desde a PAMP-267:** o preço "à vista" é sempre derivado do preço parcelado com o
+percentual global. Os antigos campos "à vista" por plano foram removidos das Configurações;
+configs antigas com `avista` são ignoradas na leitura. O PDF do plano 4 usa o preço de
+`config.pdf.precos.unidade` (`resumoUnidade` em `src/pdf/utils.ts`).
 
 ---
 
@@ -363,26 +360,22 @@ mapeia `unidade → 'unidade'`, seguro para incluir o plano 4 no comparativo.
 
 ## 12. Validade do orçamento
 
-⚠️ **Divergente — calculada de duas origens diferentes**
+✅ **Fonte única desde a PAMP-267**
 
 Regra de negócio: o orçamento é válido por `config.validade.horas` (padrão **48h**,
-`src/types/config.ts:100-102`).
+`src/types/config.ts`), contadas a partir da **data do orçamento** (`criadoEm`).
 
-| Onde | Fórmula | Referência |
-|---|---|---|
-| PDF / Preview | `agora + validade.horas` — recalculado a cada render | `src/pages/Preview/index.tsx:23-26`; impresso em `src/pdf/pages/PageCapa.tsx:254` e `src/pdf/pages/PageCondicoes.tsx:265` |
-| Histórico (status) | `criadoEm + validade.horas` | `src/components/HistoryItem/index.tsx:39-42` |
+```
+validade = dataValidade(criadoEm, config.validade.horas)
+```
 
-**Exemplo do problema:** orçamento criado em 01/11 às 10:00, validade 48h. O Histórico
-considera válido até **03/11 às 10:00** (`criadoEm + 48h`). Se o atendente reabrir esse
-orçamento e gerar o PDF em 02/11 às 10:00, a capa imprime **"Válido até 04/11"**
-(`agora + 48h`). No dia 03/11 às 11:00, o Histórico já marca **"Expirado"**, embora o PDF
-entregue ao cliente diga que vale até 04/11. É o mesmo orçamento com duas validades.
-
-`dataValidade(criadoEm, horas)` existe em `src/utils/validade.ts` (reexportada por
-`src/utils/calculo.ts:15`) mas **não é chamada por nenhum fluxo** — é código morto (só
-usada em teste). A aritmética já soma em tempo absoluto desde o PAMP-262 (não perde mais
-1h em transições de DST). Ver pendência 5.
+- `src/utils/validade.ts` (`dataValidade`), usada pelo Histórico (`HistoryItem`) e pelo
+  Preview/PDF (`src/pages/Preview/index.tsx`).
+- A data do orçamento é editável no Editor (campo "Data do orçamento"), permite renovar o
+  prazo; salvar de novo persiste a mesma data.
+- A aritmética soma em tempo absoluto desde o PAMP-262 (não perde 1h em transições de DST).
+- O status "Rascunho" (janela de 5 min) foi removido; o Histórico mostra só
+  **Válido/Expirado**.
 
 ---
 
@@ -488,40 +481,32 @@ Além disso:
 
 ### 17.2 Maturação da massa
 
-✅ **Alinhada em 12 horas** no estágio 10 (PAMP-232): `src/services/planos.ts` (descrição e
-destaque do Premium), `PageCardapio` e a capa padrão (`src/types/config.ts`) dizem 12h/12
-horas. Se o número real do cliente for 48h, atualizar todos juntos (ver PAMP-267).
+✅ **Alinhada em 12 horas** e confirmada pelo Lucas na PAMP-267: `src/services/planos.ts`
+(descrição e destaque do Premium), `PageCardapio` e a capa padrão (`src/types/config.ts`)
+dizem 12h/12 horas. Nenhum material remanescente fala em 48h.
 
 ### 17.3 Estimativa de pizza no plano 4
 
 ✅ A relação "1 pizza a cada X pessoas" passou a ser derivada de `PIZZAS_POR_CONVIDADO`
 (`pessoasPorPizzaTexto` em `src/pdf/utils.ts`): **1,67**.
 
-⚠️ **Divergência de cálculo no PDF do plano 4:** `src/pdf/pages/PageUnidade.tsx` ainda
-recalcula `pizzasSugeridas` com `adultos + criancas0a4 + criancas5a9` — **ignorando os
-multiplicadores infantis** — e usa esse número no texto e no rótulo "Total estimado". O
-**valor** impresso (`total.totalAvista`) vem de `totais.unidade`, que foi calculado
-corretamente. Resultado: o texto ("X pizzas p/ Y pessoas") pode contradizer o total
-impresso.
+✅ **Resolvido na PAMP-267:** `PageUnidade` usa `resumoUnidade` (`src/pdf/utils.ts`), que
+deriva as pizzas de `totais.unidade.pizzas` (equivalentes infantis) e o preço de
+`config.pdf.precos.unidade`. O texto mostra convidados brutos, adultos equivalentes e
+pizzas do mesmo cálculo que gera o total.
 
-**Exemplo:** 20 adultos + 10 crianças de 5–9 → equivalentes 25 → 15 pizzas no cálculo;
-o PDF do plano 4 imprime **30 pessoas → 18 pizzas**, mas cobra o total de 15 pizzas.
-
-Decisão de exibição na **PAMP-267** (pendências 6 e 8).
+**Exemplo:** 20 adultos + 10 crianças de 5–9 → 30 convidados, 25 equivalentes, **15
+pizzas** — texto e total concordam.
 
 ---
 
 ## 18. Condição de pagamento no PDF 📄
 
-⚠️ **Divergente**
+✅ **Resolvido na PAMP-267**
 
-O PDF de condições imprime: *"Pagamento parcelado ou **30% do valor no Pix**."*
-(`src/pdf/pages/PageCondicoes.tsx`).
-
-Isso contradiz a regra real do app, que é **15% de desconto à vista**
-(`config.pdf.adicionais.descontoAvista`), como aparece no comparativo e no plano 4 (ambos
-derivam o percentual da config desde o estágio 10). O "30%" pode ser um sinal de reserva
-legítimo, então **não foi alterado** — decisão na **PAMP-267** (pendência 7).
+São duas condições independentes, explicitadas separadamente por `textoCondicaoReserva`
+(`src/pdf/utils.ts`): **sinal de 30% no Pix para reservar a data** e **desconto à vista**
+(percentual derivado de `config.pdf.adicionais.descontoAvista`, padrão 15%).
 
 ---
 
@@ -548,21 +533,19 @@ O Histórico continua mostrando o total como parâmetro explícito; não há mai
 
 ## 20. Status do orçamento no histórico
 
-✅ **Implementada** / ⚠️ **Regra de "Rascunho" arbitrária**
+✅ **Implementada (PAMP-267)**
 
-`statusDoOrcamento` (`src/utils/orcamento.ts:6-17`, consumida por
-`src/components/HistoryItem/index.tsx:42`) decide, nesta ordem:
+`statusDoOrcamento` (`src/utils/orcamento.ts`, consumida por
+`src/components/HistoryItem/index.tsx`) decide:
 
 ```
-se criadoEm > agora − 5 minutos        → "Rascunho"  (fresh)
-senão se validadeISO < agora           → "Expirado"  (expired)
-senão                                  → "Válido"    (ok)
+se validadeISO < agora  → "Expirado"  (expired)
+senão                   → "Válido"    (ok)
 ```
 
 - `validadeISO` = `criadoEm + config.validade.horas` (§12).
-- A janela de 5 minutos para "Rascunho" não tem relação com a validade nem com o negócio:
-  é só um sinal visual de "acabei de criar". O critério definitivo está em decisão na
-  **PAMP-267** (pendência 5) e foi mantido como está neste estágio.
+- Não existe mais "Rascunho": a janela de 5 minutos foi removida. Um orçamento recém-criado
+  já aparece como Válido.
 
 ---
 
@@ -684,16 +667,14 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 | Item | Referência | Observação |
 |---|---|---|
 | ~~`validarDeslocamento`~~ | removida no PAMP-232 | — |
-| `dataValidade` | `src/utils/validade.ts:1-5` | Só chamada por teste; bug de DST |
+| `dataValidade` | `src/utils/validade.ts` | Usada pelo Histórico e pelo Preview/PDF (fonte única da validade) |
 | `BATE_LIMITE_HORAS` | `src/services/precos.ts:18` | Nunca lido |
 | `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA` | `src/services/precos.ts:13-14` | Só reexportados em `OPCIONAIS` como texto |
 | `Plano.saboresPremium` | `src/services/planos.ts:42,71` | Nenhum código lê; o cardápio usa `SABORES_PREMIUM` de `src/services/cardapio.ts` |
 | `parseBRL`, `formatCentavos` | `src/utils/money.ts:20-30` | Só testes |
 | `precoPizzaParcelado` | `src/services/planos.ts:38,152` | Nunca lido: o plano 4 calcula com `precoPessoaParcelado` (`src/utils/calculo.ts:46`) |
-| `precoPessoaAvista` / `precoPizzaAvista` de `planos.ts` | `src/services/planos.ts:61,104,128,151` | `precoPessoaAvista` é copiado para `precoPlano().avista` (`src/utils/calculo.ts:29`), mas esse campo nunca é consumido; só `precoPizzaAvista` é lido, como rótulo em `src/pdf/pages/PageUnidade.tsx:185` |
-| `config.pdf.precos.*.avista` | `src/types/config.ts:44-50` | Ignorado no cálculo |
-| `config.pdf.adicionais.limiteKmDeslocamento` | `src/types/config.ts:56` | Write-only |
-| Bônus `'Deslocamento até 25 km'` | `src/services/planos.ts:91,115,138,161` | Nunca renderizado |
+| `config.pdf.adicionais.limiteKmDeslocamento` | `src/types/config.ts` | Usado no bônus impresso no comparativo (`textoBonusDeslocamento`) |
+| Bônus `'Deslocamento até 25 km'` | `src/services/planos.ts` | Renderizado a partir de `config.pdf.adicionais.limiteKmDeslocamento` |
 
 > **Não é código morto:** `Plano.destaquesPremium` (`src/services/planos.ts:43,72-88`) é
 > **renderizado** no card do Premium no comparativo
@@ -704,19 +685,19 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 | # | Divergência | Pendência |
 |---|---|---|
 | 1 | Multiplicadores infantis são constantes não confirmadas | 1 |
-| 2 | Preço "à vista" configurável é ignorado | 2 |
+| 2 | ~~Preço "à vista" configurável é ignorado~~ — resolvido (campos removidos) | — |
 | 3 | Desconto manual vale para os 4 planos (exibição já corrigida; escopo em aberto) | 3 |
 | 4 | Deslocamento é somado a todos os planos | 4 |
-| 5 | Validade calculada de duas origens | 5 |
-| 6 | PDF do plano 4 recalcula pizzas com pessoas brutas | 6 |
-| 7 | "30% do valor no Pix" no PDF vs 15% no app | 7 |
+| 5 | ~~Validade calculada de duas origens~~ — resolvido (`criadoEm + horas`) | — |
+| 6 | ~~PDF do plano 4 recalcula pizzas com pessoas brutas~~ — resolvido | — |
+| 7 | ~~"30% do valor no Pix" vs 15%~~ — resolvido (sinal × desconto separados) | — |
 | 8 | ~~"26 sabores" vs 27 vs "30"~~ — resolvido: contagem derivada | — |
 | 9 | Hora extra após 22h é só texto | 9 |
 | 10 | Quitação 1 dia antes é só texto | 10 |
 | 11 | Adicionais nunca somados | 11 |
 | 12 | Bônus de 25 km nunca aplicado | 12 |
 | 13 | ~~Condição de pagamento da mensagem de WhatsApp divergente~~ — resolvido (`condicaoPagamento`) | — |
-| 14 | Nenhuma tela mostra o total ao vivo | 14 |
+| 14 | ~~Nenhuma tela mostra o total ao vivo~~ — promessa removida; totais no Preview/PDF | — |
 | 15 | Nada é obrigatório no orçamento | 15 |
 | 16 | ~~Parcelamento perde centavos~~ — resolvido (`ultimaParcela`); exibição pendente | — |
 | 17 | ~~Rótulos "15%" fixos~~ — resolvido (derivados da config) | — |
