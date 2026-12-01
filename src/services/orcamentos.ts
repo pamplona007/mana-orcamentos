@@ -59,7 +59,10 @@ export function salvarOrcamento(orcamento: Orcamento, totais: TotaisPorPlano): O
 }
 
 export function removerOrcamento(id: string): void {
-  writeAll(readAll().filter((o) => o.id !== id))
+  const all = readAll()
+  const restantes = all.filter((o) => o.id !== id)
+  if (restantes.length === all.length) return
+  writeAll(restantes)
 }
 
 export function duplicarOrcamento(id: string): OrcamentoSalvo | null {

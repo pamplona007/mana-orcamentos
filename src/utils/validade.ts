@@ -1,5 +1,5 @@
+const HORA_MS = 60 * 60 * 1000
+
 export function dataValidade(criadoEm: string, horas: number): string {
-  const data = new Date(criadoEm)
-  data.setHours(data.getHours() + horas)
-  return data.toISOString()
+  return new Date(new Date(criadoEm).getTime() + horas * HORA_MS).toISOString()
 }

@@ -22,29 +22,24 @@ describe('dataValidade', () => {
     )
   })
 
-  // Bug conhecido (PAMP-232, item 5): `setHours(getHours() + h)` usa hora local e
-  // perde 1 hora na transição de horário de verão. Efetivamente: 48h viram 47h
-  // com TZ=America/New_York. A correção é do estágio 9; aqui o teste documenta o
-  // comportamento esperado e fica pendente para não deixar a suíte vermelha.
-  it('hoje 48h viram 47h na transição de DST (bug PAMP-232 #5)', () => {
+  // Regressão (PAMP-262 / PAMP-232 item 5): `setHours(getHours() + h)` usava hora
+  // local e perdia 1h na transição de horário de verão. A soma agora é feita em
+  // tempo absoluto, então 48h continuam 48h mesmo com TZ=America/New_York.
+  it('soma 48 horas reais mesmo na transição de DST', () => {
     const proc = (globalThis as unknown as {
       process: { env: Record<string, string | undefined> }
     }).process
     const tzOriginal = proc.env['TZ']
     proc.env['TZ'] = 'America/New_York'
     try {
-      // 2026-03-07T05:00Z = 00:00 EST; 48h depois o relógio pula para EDT.
+      // 2026-03-07T05:00Z = 00:00 EST; a transição para EDT ocorre no intervalo.
       const antes = '2026-03-07T05:00:00.000Z'
       const depois = dataValidade(antes, 48)
-      const horas =
-        (new Date(depois).getTime() - new Date(antes).getTime()) / HORA
-      // Caracterização do defeito: deveria ser 48.
-      expect(horas).toBe(47)
+      const horas = (new Date(depois).getTime() - new Date(antes).getTime()) / HORA
+      expect(horas).toBe(48)
     } finally {
       if (tzOriginal === undefined) delete proc.env['TZ']
       else proc.env['TZ'] = tzOriginal
     }
   })
-
-  it.todo('soma horas de relógio sem perder 1h na transição de DST (bug PAMP-232 #5)')
 })

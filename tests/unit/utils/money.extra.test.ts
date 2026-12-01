@@ -24,22 +24,10 @@ describe('formatCentavos: casos de borda', () => {
     expect(formatCentavos(2.5)).toBe('2,50')
   })
 
-  // Bug conhecido (PAMP-232, item 1): Math.floor em negativo devolve "-2,50"
-  // para -1.5. O teste espera o valor correto e fica pendente até a correção.
-  it.todo('formata valores negativos com o sinal correto: formatCentavos(-1.5) === "-1,50" (bug PAMP-232 #1)')
-})
-
-describe('formatCentavos: caracterização dos defeitos conhecidos', () => {
-  it('hoje devolve "-2,50" para -1.5 (bug PAMP-232 #1)', () => {
-    // Reproduz o defeito: Math.floor no negativo arredonda para -2.
-    // O comportamento correto está no `it.todo` acima; este teste morre
-    // quando a correção entrar (aí o esperado passa a ser "-1,50").
-    expect(formatCentavos(-1.5)).toBe('-2,50')
-  })
-
-  it('hoje devolve "125" para "12.5" (bug PAMP-232 #2)', () => {
-    // Reproduz o defeito: o ponto é removido como separador de milhar.
-    expect(parseBRL('12.5')).toBe(125)
+  it('formata valores negativos com o sinal correto', () => {
+    expect(formatCentavos(-1.5)).toBe('-1,50')
+    expect(formatCentavos(-0.5)).toBe('-0,50')
+    expect(formatCentavos(-1234.56)).toBe('-1234,56')
   })
 })
 
@@ -60,9 +48,11 @@ describe('parseBRL: casos de borda', () => {
     expect(parseBRL('-5,00')).toBe(-5)
   })
 
-  // Bug conhecido (PAMP-232, item 2): "12.5" vira 125 (ponto tratado como
-  // milhar), valor 10× maior. O teste espera o decimal correto.
-  it.todo('interpreta o ponto como decimal quando não há vírgula: parseBRL("12.5") === 12.5 (bug PAMP-232 #2)')
+  it('interpreta o ponto como decimal quando não há vírgula', () => {
+    expect(parseBRL('12.5')).toBe(12.5)
+    expect(parseBRL('0.99')).toBe(0.99)
+    expect(parseBRL('R$ 12.50')).toBe(12.5)
+  })
 })
 
 describe('roundParcela: total não divisível', () => {

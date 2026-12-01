@@ -7,6 +7,7 @@ import type {
   ConfigValidade,
   ConfigWhatsApp,
 } from '@/types/config'
+import type { ResultadoImportacaoConfig } from '@/services/config'
 
 export type ConfigCtx = {
   config: Config
@@ -16,7 +17,7 @@ export type ConfigCtx = {
   setWhatsApp: (whatsapp: Partial<ConfigWhatsApp>) => void
   setPdf: (pdf: Partial<ConfigPdf>) => void
   reset: () => void
-  importar: (json: string) => Config
+  importar: (json: string) => ResultadoImportacaoConfig
   exportar: () => string
 }
 
