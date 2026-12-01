@@ -170,10 +170,11 @@ describe('Editor', () => {
     expect(screen.queryByText('Desconto aplicado')).not.toBeInTheDocument()
   })
 
-  // Defeito registrado (PAMP-232, item 15): o Editor calcula os totais dos 4
-  // planos no provider, mas nenhuma tela os exibe — só o PDF. Este teste trava
-  // o comportamento atual e deve ser invertido quando a correção chegar.
-  it('não exibe os totais dos planos hoje (defeito documentado)', () => {
+  // Decisão PAMP-267 #3: não haverá painel de total ao vivo no Editor. A
+  // promessa foi removida do PRODUCT.md; os totais dos 4 planos continuam
+  // disponíveis apenas no Preview/PDF. Este teste trava o comportamento
+  // esperado (Editor sem totais), não mais um defeito.
+  it('não exibe os totais dos planos no Editor; eles ficam no Preview/PDF', () => {
     montar()
 
     expect(screen.queryByText('Premium')).not.toBeInTheDocument()

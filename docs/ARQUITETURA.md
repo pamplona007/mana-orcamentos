@@ -104,8 +104,8 @@ As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig`
 
 | Módulo | Responsabilidade |
 |---|---|
-| `src/services/precos.ts` | **Origem única dos números comerciais** (preços, adicionais, desconto à vista, parcelas, limite de km e fator de pizzas): `PRECOS_PLANOS` (4 planos × parcelado/à vista), `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA`, `DESCONTO_AVISTA`, `PARCELAS`, `LIMITE_KM_DESLOCAMENTO`, `BATE_LIMITE_HORAS` e `PIZZAS_POR_CONVIDADO`. |
-| `src/services/planos.ts` | Os quatro planos: id, nome, tagline, descrição, ícone, cor, preços parcelado/à vista (derivados de `precos.ts`), inclusos, bônus e (no Premium) destaques. Também exporta `PLANO_POR_ID` e `OPCIONAIS` (rótulos e descrições exibidos no Editor; o valor do deslocamento vem da config). |
+| `src/services/precos.ts` | **Origem única dos números comerciais** (preços, adicionais, desconto à vista, parcelas, limite de km e fator de pizzas): `PRECOS_PLANOS` (4 planos × `parcelado`), `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA`, `DESCONTO_AVISTA`, `PARCELAS`, `LIMITE_KM_DESLOCAMENTO`, `BATE_LIMITE_HORAS` e `PIZZAS_POR_CONVIDADO`. |
+| `src/services/planos.ts` | Os quatro planos: id, nome, tagline, descrição, ícone, cor, preços parcelados (derivados de `precos.ts`), inclusos, bônus e (no Premium) destaques. Também exporta `PLANO_POR_ID` e `OPCIONAIS` (rótulos e descrições exibidos no Editor; o valor do deslocamento vem da config). |
 | `src/services/cardapio.ts` | **Origem única dos sabores**: `SABORES` (21 salgados, 6 doces e 8 premium) e as listas derivadas `SABORES_SALGADOS`, `SABORES_DOCES` e `SABORES_PREMIUM`. Consumido pelo PDF e por `planos.ts`. |
 
 Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` são fallback quando `calcularTotais` é chamada sem `precos`. Como `CONFIG_DEFAULT.pdf.precos` e `CONFIG_DEFAULT.pdf.adicionais` derivam das constantes de `precos.ts`, cada número comercial tem uma origem única. O rótulo do toggle de deslocamento deriva de `config.editor.deslocamentoPadrao.valor`.
@@ -255,7 +255,7 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 
 ### UI e produto
 
-25. **O Editor não mostra total ao vivo.** O provider calcula os quatro planos, mas nenhuma tela do Editor/Preview exibe os totais em texto; eles só existem dentro do PDF. Contraria o `PRODUCT.md`. Decisão de onde exibir na **PAMP-267**.
+25. **O Editor não mostra total ao vivo.** ✅ Resolvido na PAMP-267: não faremos; a promessa foi removida do `PRODUCT.md` e os totais continuam disponíveis apenas no Preview/PDF.
 26. ✅ **Resolvido no estágio 10 (PAMP-232).** O rótulo do deslocamento deriva de `config.editor.deslocamentoPadrao.valor`; `OPCIONAIS.deslocamento` guarda só rótulo/descrição.
 27. ✅ **Resolvido no estágio 3.** `src/pages/Settings/index.tsx` foi reduzido a 38 linhas e as seções foram extraídas para `src/components/Settings*`.
 28. ✅ **Resolvido no estágio 3.** Dois componentes mortos sem consumidor (um exibidor de preço e um badge) foram removidos.
