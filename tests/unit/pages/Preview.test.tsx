@@ -1,11 +1,22 @@
 import { createElement, useEffect, useRef, type ReactNode } from 'react'
-import { describe, expect, it, vi } from 'vitest'
-import { screen, waitFor, within } from '@testing-library/react'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+
+vi.mock('@/services/firestoreOrcamentos', async () => {
+  const { fakeOrcamentosService } = await import('../../helpers/fakeOrcamentos')
+  return { orcamentosService: fakeOrcamentosService }
+})
+
 import { Preview } from '@/pages/Preview'
 import { useOrcamento } from '@/hooks/useOrcamento'
-import { listarOrcamentos } from '@/services/orcamentos'
 import { renderWithProviders } from '../../helpers'
+import {
+  definirFalhaFake,
+  listarFake,
+  resetFakeOrcamentos,
+  segurarSalvarFake,
+} from '../../helpers/fakeOrcamentos'
 
 // O PDF em si é coberto pelos testes da camada PDF/E2E. Aqui queremos a página:
 // resumo, links de download, WhatsApp e persistência. Os mocks evitam subir o
@@ -109,6 +120,10 @@ function montar(dados = DADOS) {
   )
 }
 
+beforeEach(() => {
+  resetFakeOrcamentos()
+})
+
 describe('Preview', () => {
   it('monta o resumo com cliente, evento e convidados', async () => {
     montar()
@@ -167,8 +182,8 @@ describe('Preview', () => {
     await screen.findByRole('heading', { name: /Maria Silva/ })
     await user.click(screen.getByRole('button', { name: 'Salvar orçamento no histórico' }))
 
-    const salvos = listarOrcamentos()
-    expect(salvos).toHaveLength(1)
+    await waitFor(() => expect(listarFake()).toHaveLength(1))
+    const salvos = listarFake()
     expect(salvos[0]?.cliente.nome).toBe('Maria Silva')
     expect(salvos[0]?.convidados).toEqual(DADOS.convidados)
     // Premium parcelado: 20 adultos + 4 crianças 5–9 como meia = 22 equivalentes
@@ -177,8 +192,10 @@ describe('Preview', () => {
     // A data do orçamento carregada é preservada ao salvar (base da validade).
     expect(salvos[0]?.criadoEm).toBe(DADOS.criadoEm)
 
-    expect(screen.getByRole('button', { name: 'Salvar orçamento no histórico' })).toHaveTextContent(
-      'Salvo',
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Salvar orçamento no histórico' }),
+      ).toHaveTextContent('Salvo'),
     )
   })
 
@@ -188,8 +205,10 @@ describe('Preview', () => {
 
     await screen.findByRole('heading', { name: /Maria Silva/ })
     await user.click(screen.getByRole('button', { name: 'Salvar orçamento no histórico' }))
-    expect(screen.getByRole('button', { name: 'Salvar orçamento no histórico' })).toHaveTextContent(
-      'Salvo',
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Salvar orçamento no histórico' }),
+      ).toHaveTextContent('Salvo'),
     )
 
     await user.click(screen.getByRole('button', { name: 'trocar cliente' }))
@@ -209,6 +228,11 @@ describe('Preview', () => {
 
     await screen.findByRole('heading', { name: /Maria Silva/ })
     await user.click(screen.getByRole('button', { name: 'Salvar orçamento no histórico' }))
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Salvar orçamento no histórico' }),
+      ).toHaveTextContent('Salvo'),
+    )
     await user.click(screen.getByRole('button', { name: 'trocar convidados' }))
 
     await waitFor(() =>
@@ -279,6 +303,41 @@ describe('Preview', () => {
     expect(screen.queryByRole('status')).not.toBeInTheDocument()
   })
 
+  it('mostra alerta e mantém "Salvar" quando a gravação falha', async () => {
+    definirFalhaFake('escrita')
+    const user = userEvent.setup()
+    montar()
+
+    await screen.findByRole('heading', { name: /Maria Silva/ })
+    await user.click(screen.getByRole('button', { name: 'Salvar orçamento no histórico' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(/Não foi possível salvar/)
+    expect(
+      screen.getByRole('button', { name: 'Salvar orçamento no histórico' }),
+    ).toHaveTextContent('Salvar')
+    expect(listarFake()).toHaveLength(0)
+  })
+
+  it('desabilita o botão e mostra "Salvando…" enquanto grava', async () => {
+    const liberar = segurarSalvarFake()
+    const user = userEvent.setup()
+    montar()
+
+    await screen.findByRole('heading', { name: /Maria Silva/ })
+    const botao = screen.getByRole('button', { name: 'Salvar orçamento no histórico' })
+    await user.click(botao)
+
+    await waitFor(() => expect(botao).toBeDisabled())
+    expect(botao).toHaveTextContent('Salvando…')
+
+    await act(async () => {
+      liberar()
+    })
+
+    await waitFor(() => expect(botao).toHaveTextContent('Salvo'))
+    expect(botao).not.toBeDisabled()
+  })
+
   it('mantém Salvar e WhatsApp disponíveis mesmo sem os dados obrigatórios', async () => {
     const user = userEvent.setup()
     montar(VAZIO)
@@ -286,8 +345,10 @@ describe('Preview', () => {
     await user.click(
       await screen.findByRole('button', { name: 'Salvar orçamento no histórico' }),
     )
-    expect(screen.getByRole('button', { name: 'Salvar orçamento no histórico' })).toHaveTextContent(
-      'Salvo',
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Salvar orçamento no histórico' }),
+      ).toHaveTextContent('Salvo'),
     )
     expect(screen.getByRole('link', { name: /Enviar no WhatsApp/ })).toBeInTheDocument()
   })

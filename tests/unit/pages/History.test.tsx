@@ -1,12 +1,22 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router-dom'
+import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
+
+vi.mock('@/services/firestoreOrcamentos', async () => {
+  const { fakeOrcamentosService } = await import('../../helpers/fakeOrcamentos')
+  return { orcamentosService: fakeOrcamentosService }
+})
+
 import { History } from '@/pages/History'
 import { calcularTotais } from '@/utils/calculo'
-import { salvarOrcamento } from '@/services/orcamentos'
-import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
 import { makeOrcamento, makeState, renderWithProviders } from '../../helpers'
+import {
+  definirFalhaFake,
+  resetFakeOrcamentos,
+  semearFake,
+} from '../../helpers/fakeOrcamentos'
 
 function totaisDe(orcamento: Orcamento): TotaisPorPlano {
   const state = makeState({
@@ -25,7 +35,7 @@ function totaisDe(orcamento: Orcamento): TotaisPorPlano {
 
 function semear(overrides: Parameters<typeof makeOrcamento>[0] = {}) {
   const orcamento = makeOrcamento(overrides)
-  salvarOrcamento(orcamento, totaisDe(orcamento))
+  semearFake({ ...orcamento, totais: totaisDe(orcamento) })
   return orcamento
 }
 
@@ -44,15 +54,17 @@ function montar() {
   )
 }
 
-afterEach(() => {
-  vi.useRealTimers()
+beforeEach(() => {
+  resetFakeOrcamentos()
 })
 
 describe('History — estado vazio', () => {
-  it('mostra o convite para salvar o primeiro orçamento', () => {
+  it('mostra o convite para salvar o primeiro orçamento', async () => {
     montar()
 
-    expect(screen.getByRole('heading', { name: 'Histórico vazio' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Histórico vazio' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ir para o Preview' })).toHaveAttribute(
       'href',
       '/preview',
@@ -61,22 +73,26 @@ describe('History — estado vazio', () => {
 })
 
 describe('History — lista e busca', () => {
-  it('lista os orçamentos salvos agrupados por mês', () => {
+  it('lista os orçamentos salvos agrupados por mês', async () => {
     semear({ id: 'a', criadoEm: '2026-10-03T12:00:00.000Z', cliente: { nome: 'Maria Silva' } })
     semear({ id: 'b', criadoEm: '2026-11-02T12:00:00.000Z', cliente: { nome: 'João Souza' } })
 
     montar()
 
+    expect(
+      await screen.findByRole('heading', { name: '2 orçamentos salvos' }),
+    ).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Outubro 2026' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Novembro 2026' })).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: '2 orçamentos salvos' })).toBeInTheDocument()
   })
 
-  it('usa o singular quando há um único orçamento', () => {
+  it('usa o singular quando há um único orçamento', async () => {
     semear()
     montar()
 
-    expect(screen.getByRole('heading', { name: '1 orçamento salvo' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: '1 orçamento salvo' }),
+    ).toBeInTheDocument()
   })
 
   it('filtra pelo nome do cliente', async () => {
@@ -85,6 +101,7 @@ describe('History — lista e busca', () => {
     semear({ id: 'b', cliente: { nome: 'João Souza' } })
     montar()
 
+    await screen.findByText('João Souza')
     await user.type(screen.getByRole('searchbox', { name: 'Buscar por cliente' }), 'João')
 
     expect(screen.getByText('João Souza')).toBeInTheDocument()
@@ -96,6 +113,7 @@ describe('History — lista e busca', () => {
     semear({ cliente: { nome: 'Maria Silva' } })
     montar()
 
+    await screen.findByText('Maria Silva')
     await user.type(screen.getByRole('searchbox', { name: 'Buscar por cliente' }), 'zzz')
 
     expect(screen.getByText(/Nenhum resultado para "zzz"/)).toBeInTheDocument()
@@ -104,35 +122,31 @@ describe('History — lista e busca', () => {
 
 describe('History — status do orçamento', () => {
   // Decisão PAMP-267 #4: sem "Rascunho"; recém-criado já nasce Válido.
-  it('marca como Válido um orçamento recém-criado', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-11-20T12:00:00.000Z'))
-    semear({ criadoEm: '2026-11-20T12:00:00.000Z' })
+  it('marca como Válido um orçamento recém-criado', async () => {
+    semear({ criadoEm: new Date().toISOString() })
 
     montar()
 
-    expect(screen.getByText('Válido')).toBeInTheDocument()
+    expect(await screen.findByText('Válido')).toBeInTheDocument()
     expect(screen.queryByText('Rascunho')).not.toBeInTheDocument()
   })
 
-  it('marca como Válido um orçamento dentro da validade', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-11-20T12:00:00.000Z'))
-    semear({ criadoEm: '2026-11-20T10:00:00.000Z' })
+  it('marca como Válido um orçamento dentro da validade', async () => {
+    const duasHorasAtras = new Date(Date.now() - 2 * 60 * 60 * 1000).toISOString()
+    semear({ criadoEm: duasHorasAtras })
 
     montar()
 
-    expect(screen.getByText('Válido')).toBeInTheDocument()
+    expect(await screen.findByText('Válido')).toBeInTheDocument()
   })
 
-  it('marca como Expirado um orçamento fora da validade', () => {
-    vi.useFakeTimers()
-    vi.setSystemTime(new Date('2026-11-20T12:00:00.000Z'))
-    semear({ criadoEm: '2026-11-17T10:00:00.000Z' })
+  it('marca como Expirado um orçamento fora da validade', async () => {
+    const tresDiasAtras = new Date(Date.now() - 72 * 60 * 60 * 1000).toISOString()
+    semear({ criadoEm: tresDiasAtras })
 
     montar()
 
-    expect(screen.getByText('Expirado')).toBeInTheDocument()
+    expect(await screen.findByText('Expirado')).toBeInTheDocument()
   })
 })
 
@@ -142,7 +156,9 @@ describe('History — ações', () => {
     semear({ cliente: { nome: 'Maria Silva' } })
     montar()
 
-    await user.click(screen.getByRole('button', { name: 'Abrir orçamento de Maria Silva' }))
+    await user.click(
+      await screen.findByRole('button', { name: 'Abrir orçamento de Maria Silva' }),
+    )
 
     await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent('/preview'))
   })
@@ -152,10 +168,14 @@ describe('History — ações', () => {
     semear({ cliente: { nome: 'Maria Silva' } })
     montar()
 
-    await user.click(screen.getByRole('button', { name: 'Duplicar orçamento de Maria Silva' }))
+    await user.click(
+      await screen.findByRole('button', { name: 'Duplicar orçamento de Maria Silva' }),
+    )
 
-    expect(screen.getByText('Maria Silva (cópia)')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: '2 orçamentos salvos' })).toBeInTheDocument()
+    expect(await screen.findByText('Maria Silva (cópia)')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: '2 orçamentos salvos' }),
+    ).toBeInTheDocument()
   })
 
   it('exclui o orçamento após confirmação', async () => {
@@ -164,9 +184,13 @@ describe('History — ações', () => {
     semear({ cliente: { nome: 'Maria Silva' } })
     montar()
 
-    await user.click(screen.getByRole('button', { name: 'Excluir orçamento de Maria Silva' }))
+    await user.click(
+      await screen.findByRole('button', { name: 'Excluir orçamento de Maria Silva' }),
+    )
 
-    expect(screen.getByRole('heading', { name: 'Histórico vazio' })).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'Histórico vazio' }),
+    ).toBeInTheDocument()
   })
 
   it('mantém o orçamento quando a exclusão é cancelada', async () => {
@@ -175,7 +199,9 @@ describe('History — ações', () => {
     semear({ cliente: { nome: 'Maria Silva' } })
     montar()
 
-    await user.click(screen.getByRole('button', { name: 'Excluir orçamento de Maria Silva' }))
+    await user.click(
+      await screen.findByRole('button', { name: 'Excluir orçamento de Maria Silva' }),
+    )
 
     expect(screen.getByText('Maria Silva')).toBeInTheDocument()
   })
@@ -190,7 +216,7 @@ describe('History — ações', () => {
     montar()
 
     await user.click(
-      screen.getByRole('button', { name: 'Reenviar para Maria Silva no WhatsApp' }),
+      await screen.findByRole('button', { name: 'Reenviar para Maria Silva no WhatsApp' }),
     )
 
     expect(abrir).toHaveBeenCalledTimes(1)
@@ -218,7 +244,7 @@ describe('History — ações', () => {
     )
 
     await user.click(
-      screen.getByRole('button', { name: 'Reenviar para Maria Silva no WhatsApp' }),
+      await screen.findByRole('button', { name: 'Reenviar para Maria Silva no WhatsApp' }),
     )
 
     const url = new URL(String(abrir.mock.calls[0]?.[0]))
@@ -236,7 +262,7 @@ describe('History — ações', () => {
     montar()
 
     await user.click(
-      screen.getByRole('button', { name: 'Reenviar para Maria Silva no WhatsApp' }),
+      await screen.findByRole('button', { name: 'Reenviar para Maria Silva no WhatsApp' }),
     )
 
     const url = new URL(String(abrir.mock.calls[0]?.[0]))
@@ -250,8 +276,52 @@ describe('History — ações', () => {
     semear({ cliente: { nome: 'Maria Silva' } })
     montar()
 
-    await user.click(screen.getByRole('button', { name: 'Abrir' }))
+    await user.click(await screen.findByRole('button', { name: 'Abrir' }))
 
     await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent('/preview'))
+  })
+})
+
+describe('History — falhas de rede', () => {
+  it('mostra um alerta quando a listagem falha', async () => {
+    definirFalhaFake('leitura')
+    montar()
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Não foi possível carregar o histórico/,
+    )
+  })
+
+  it('mostra um alerta quando duplicar falha', async () => {
+    const user = userEvent.setup()
+    semear({ cliente: { nome: 'Maria Silva' } })
+    definirFalhaFake('escrita')
+    montar()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Duplicar orçamento de Maria Silva' }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Não foi possível concluir a ação/,
+    )
+    expect(screen.getByText('Maria Silva')).toBeInTheDocument()
+  })
+
+  it('mostra um alerta quando excluir falha', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    semear({ cliente: { nome: 'Maria Silva' } })
+    definirFalhaFake('escrita')
+    montar()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Excluir orçamento de Maria Silva' }),
+    )
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      /Não foi possível concluir a ação/,
+    )
+    expect(screen.getByText('Maria Silva')).toBeInTheDocument()
   })
 })
