@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { IconArrowLeft } from '@tabler/icons-react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { OrcamentoPDF } from '@/pdf/OrcamentoPDF'
@@ -9,7 +9,8 @@ import { formatarData } from '@/utils/datas'
 import { dataValidade } from '@/utils/validade'
 import { assinaturaOrcamento, verificarDownload } from '@/utils/orcamento'
 import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
-import { salvarOrcamento, type OrcamentoSalvo } from '@/services/orcamentos'
+import type { OrcamentoSalvo } from '@/services/orcamentos'
+import { useSalvarOrcamento } from '@/hooks/useOrcamentos'
 import type { AppShellCtx } from '@/components/AppShell'
 import { PreviewActions } from '@/components/PreviewActions'
 import { PreviewSummary } from '@/components/PreviewSummary'
@@ -20,7 +21,11 @@ export function Preview() {
   const { state, totais, toOrcamento } = useOrcamento()
   const { config } = useConfig()
   const shellCtx = useOutletContext<AppShellCtx | null>()
+  const salvar = useSalvarOrcamento()
   const [salvo, setSalvo] = useState<OrcamentoSalvo | null>(null)
+  // Trava síncrona contra duplo clique: o primeiro save ainda não tem id
+  // (geramos um UUID por chamada), então duas chamadas criariam dois documentos.
+  const salvandoRef = useRef(false)
 
   // Fonte única da validade: a data do orçamento + horas da config. É a mesma
   // conta do Histórico, então PDF reemitido e lista nunca discordam.
@@ -89,9 +94,20 @@ export function Preview() {
   const fileName = `orcamento-mana-${(state.cliente.nome || 'sem-nome').toLowerCase().replace(/\s+/g, '-')}.pdf`
 
   const handleSalvar = () => {
-    const novo = salvarOrcamento(toOrcamento(salvoAtual?.id), totaisPorPlano)
-    setSalvo(novo)
-    shellCtx?.showSavedBadge()
+    if (salvandoRef.current) return
+    salvandoRef.current = true
+    salvar.mutate(
+      { ...toOrcamento(salvoAtual?.id), totais: totaisPorPlano },
+      {
+        onSuccess: (novo) => {
+          setSalvo(novo)
+          shellCtx?.showSavedBadge()
+        },
+        onSettled: () => {
+          salvandoRef.current = false
+        },
+      },
+    )
   }
 
   return (
@@ -104,6 +120,12 @@ export function Preview() {
 
         <PreviewActions
           salvo={Boolean(salvoAtual)}
+          salvando={salvar.isPending}
+          erroSalvar={
+            salvar.isError
+              ? 'Não foi possível salvar o orçamento. Verifique a conexão e tente novamente.'
+              : null
+          }
           onSalvar={handleSalvar}
           fileName={fileName}
           whatsappLink={whatsappLink}

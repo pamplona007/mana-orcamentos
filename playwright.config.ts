@@ -39,7 +39,11 @@ export default defineConfig({
     url: BASE_URL,
     // O E2E não usa um projeto Firebase real: o stub de auth entra no lugar do
     // SDK e começa a sessão já autenticada. Nunca definido em produção.
-    env: { ...process.env, VITE_AUTH_E2E: 'true' } as Record<string, string>,
+    env: {
+      ...process.env,
+      VITE_AUTH_E2E: 'true',
+      VITE_FIRESTORE_E2E: 'true',
+    } as Record<string, string>,
     reuseExistingServer: !process.env['CI'],
     timeout: 120_000,
   },

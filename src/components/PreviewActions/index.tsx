@@ -12,6 +12,8 @@ type PdfDocument = ComponentProps<typeof PDFDownloadLink>['document']
 
 type PreviewActionsProps = {
   salvo: boolean
+  salvando: boolean
+  erroSalvar: string | null
   onSalvar: () => void
   fileName: string
   whatsappLink: string
@@ -25,6 +27,8 @@ const AVISO_DOWNLOAD_ID = 'aviso-download-pdf'
 
 export function PreviewActions({
   salvo,
+  salvando,
+  erroSalvar,
   onSalvar,
   fileName,
   whatsappLink,
@@ -41,9 +45,11 @@ export function PreviewActions({
           onClick={onSalvar}
           className={styles.btnSave}
           aria-label="Salvar orçamento no histórico"
+          disabled={salvando}
+          aria-busy={salvando || undefined}
         >
           <IconDeviceFloppy size={16} aria-hidden="true" />
-          {salvo ? 'Salvo' : 'Salvar'}
+          {salvando ? 'Salvando…' : salvo ? 'Salvo' : 'Salvar'}
         </button>
         {downloadBloqueado ? (
           <>
@@ -123,6 +129,11 @@ export function PreviewActions({
       {downloadBloqueado && avisoDownload ? (
         <p id={AVISO_DOWNLOAD_ID} role="status" className={styles.aviso}>
           {avisoDownload}
+        </p>
+      ) : null}
+      {erroSalvar ? (
+        <p role="alert" className={styles.aviso}>
+          {erroSalvar}
         </p>
       ) : null}
     </div>

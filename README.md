@@ -2,7 +2,7 @@
 
 Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Maná Pizzas & Eventos. O atendente preenche os dados do evento, o app calcula os quatro planos comerciais e gera um PDF editorial — colorido ou preto e branco — pronto para ser enviado no WhatsApp.
 
-> **Estado atual: aplicação funcional em uso interno, com login.** O app roda de ponta a ponta no navegador; o **Firebase Auth** já protege as rotas (login, cadastro, logout e sessão persistente) e o Firebase está configurado via SDK e variáveis de ambiente. A sincronização dos orçamentos no **Firestore** entra no estágio seguinte do epic PAMP-288 — por enquanto o histórico continua no `localStorage` da máquina. A cobertura de testes está em **44 arquivos / 470 casos** no Vitest, com suíte E2E Playwright e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
+> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **45 arquivos / 487 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
 
 ## Quem usa
 
@@ -15,7 +15,7 @@ Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Man�
 - Aplica **deslocamento**, **desconto manual** e a condição **à vista no Pix** sobre cada plano.
 - Gera dois PDFs com o mesmo conteúdo: **colorido** e **preto e branco** (para impressão).
 - Gera a **mensagem de WhatsApp** a partir de um template configurável.
-- **Salva** o orçamento no histórico local, onde pode ser buscado, reaberto, duplicado, reenviado ou excluído.
+- **Salva** o orçamento no histórico do usuário (Firestore), onde pode ser buscado, reaberto, duplicado, reenviado ou excluído.
 
 ## Stack
 
@@ -43,7 +43,7 @@ Bibliotecas em uso:
 
 ### Não existem neste projeto
 
-Sem **backend próprio** nem **API HTTP**: o app usa **Firebase** (Authentication + Firestore) como backend. O SDK é inicializado em `src/lib/firebase.ts`, configurado por **variáveis de ambiente** (`VITE_FIREBASE_*`). O **Auth já está ligado** (`AuthProvider` + `RequireAuth`); a persistência dos orçamentos no Firestore entra no estágio seguinte do epic PAMP-288 — até lá, o histórico continua no `localStorage` do navegador. Não há Tailwind, Redux nem CSS-in-JS.
+Sem **backend próprio** nem **API HTTP**: o app usa **Firebase** (Authentication + Firestore) como backend. O SDK é inicializado em `src/lib/firebase.ts`, configurado por **variáveis de ambiente** (`VITE_FIREBASE_*`). O **Auth já está ligado** (`AuthProvider` + `RequireAuth`) e os **orçamentos são persistidos no Firestore** por usuário (React Query), com migração única do `localStorage` legado. Não há Tailwind, Redux nem CSS-in-JS.
 
 ## Pré-requisitos
 
@@ -139,7 +139,7 @@ O `firebase.json` já aponta para o `firestore.rules`. Se o repositório tiver u
 
 - **Unitários e de componente:** `tests/unit/` (`components/`, `contexts/`, `pages/`, `pdf/`, `services/`, `utils/` e arquivos na raiz), com setup compartilhado em `tests/setup.ts`. A configuração fica em `vitest.config.ts` (`jsdom`, `include: tests/**`, `exclude: e2e/`), separada do `vite.config.ts`.
 - **Cobertura:** `npm run test:coverage` (provider v8) com limiares por área (`utils`, `services`, `schemas`, `contexts`).
-- **E2E:** `@playwright/test` com `playwright.config.ts` (`testDir: e2e/`, porta 5180, Chromium). Specs: `e2e/{auth,editor,preview,history,required-fields,theme,mobile}.spec.ts`; o Vitest ignora `e2e/` e o Playwright ignora `tests/unit/`. O E2E roda sem projeto Firebase real: o `playwright.config.ts` liga `VITE_AUTH_E2E=true` e o app usa um serviço de autenticação em memória (nunca ativo em produção).
+- **E2E:** `@playwright/test` com `playwright.config.ts` (`testDir: e2e/`, porta 5180, Chromium). Specs: `e2e/{auth,editor,preview,history,required-fields,theme,mobile}.spec.ts`; o Vitest ignora `e2e/` e o Playwright ignora `tests/unit/`. O E2E roda sem projeto Firebase real: o `playwright.config.ts` liga `VITE_AUTH_E2E=true` e `VITE_FIRESTORE_E2E=true`, e o app usa auth e persistência em stubs (nunca ativos em produção). **Localmente** o Playwright reaproveita um dev server já aberto na porta 5180; se outro projeto estiver nela, o teste falha de forma confusa — rode em porta limpa com `PLAYWRIGHT_PORT=5181 npm run test:e2e` (ou `CI=1`). No CI não há reaproveitamento.
 - **CI:** `.github/workflows/ci.yml` roda `npm ci` → typecheck → lint → `npm test` → cobertura → instalação do Chromium → `test:e2e` → build.
 
 ```bash
@@ -194,27 +194,30 @@ Detalhamento de cada camada, fluxo de dados e dívidas técnicas: **[docs/ARQUIT
    - **Baixar PDF** (colorido) ou **PDF preto e branco**;
    - **Enviar no WhatsApp** (link `wa.me` com a mensagem do template);
    - **Salvar** no histórico.
-3. **Histórico** (`/history`) — lista os orçamentos salvos por mês, com status, busca por cliente e ações de abrir, reenviar no WhatsApp, duplicar e excluir.
+3. **Histórico** (`/history`) — lista os orçamentos **do usuário autenticado, lidos do Firestore**, por mês, com status, busca por cliente e ações de abrir, reenviar no WhatsApp, duplicar e excluir.
 4. **Configurações** (`/settings`) — empresa, validade, padrões do editor, template de WhatsApp, preços dos planos, adicionais/pagamento, textos da capa e cardápio do PDF; exportar/importar a configuração em JSON e restaurar o padrão.
 
-O orçamento **só é persistido quando o atendente clica em "Salvar"** no Preview. Tudo o mais (dados do editor e config) vive em memória ou no `localStorage` conforme abaixo.
+O orçamento **só é persistido quando o atendente clica em "Salvar"** no Preview, e vai para o **Firestore** do usuário logado. Os orçamentos são lidos do servidor via **React Query**; a configuração da pizzaria e o tema continuam no `localStorage` conforme abaixo.
 
 ## Onde ficam os dados
 
-| Chave de `localStorage` | Conteúdo | Escrita | Leitura |
+| Chave / local | Conteúdo | Escrita | Leitura |
 |---|---|---|---|
 | `mana-config:v1` | Configuração da pizzaria (empresa, validade, preços, textos, cardápio) | `src/services/config.ts`, a cada alteração em Configurações | ao abrir o app, sanitizada contra o schema (Zod) e regravada se preciso |
-| `mana-orcamentos:v1` | Histórico de orçamentos salvos, com os totais calculados no momento do salvamento | `src/services/orcamentos.ts`, botão "Salvar" | telas de Histórico |
+| `mana-orcamentos:v1` | **Legado** — orçamentos salvos antes da migração | `src/services/orcamentos.ts` (só leitura posterior) | importado uma vez para o Firestore no primeiro login deste navegador |
+| `mana-orcamentos:migrado` | Marca que os orçamentos locais já foram importados | migração de `src/services/firestoreOrcamentos.ts` | verificação antes de importar |
 | `mana:theme` | Tema `dark` ou `light` | `src/hooks/useTheme.ts` | ao abrir o app |
 | sessão do Firebase Auth | Usuário autenticado (UID + e-mail) | SDK do Firebase, no login | `AuthProvider`, via `onAuthStateChanged` (persistência local) |
+| `users/{uid}/orcamentos/{id}` (Firestore) | Histórico de orçamentos do usuário, com os totais calculados no momento do salvamento | `src/services/firestoreOrcamentos.ts`, botão "Salvar" | telas de Histórico, via React Query |
 
 Implicações práticas:
 
-- O histórico **não é compartilhado entre atendentes nem entre navegadores**. Cada máquina tem o seu.
-- Limpar os dados do site apaga config e histórico.
+- O histórico é **do usuário autenticado e vive na nuvem**: o mesmo atendente vê os mesmos orçamentos em qualquer navegador, e cada usuário só acessa os próprios (regras do Firestore em `firestore.rules`).
+- Limpar os dados do site apaga config, tema e o rascunho local, mas **não apaga o histórico** (que está no Firestore).
+- Os orçamentos que estavam no `localStorage` antes desta versão são **importados uma única vez** para o Firestore do primeiro usuário que entrar naquele navegador. A chave antiga é preservada (nada se perde), mas deixa de ser lida.
 - A config é sanitizada na leitura contra `CONFIG_DEFAULT` e o schema Zod, então uma config antiga, parcial ou corrompida não quebra a tela.
 - A config pode ser transportada manualmente via **Exportar/Importar JSON** na tela de Configurações.
-- A sessão fica no armazenamento do Firebase Auth (persistência local). O **Sair** no cabeçalho remove a sessão do aparelho e zera o rascunho em memória; o `localStorage` de config/histórico continua no navegador até o estágio do Firestore.
+- A sessão fica no armazenamento do Firebase Auth (persistência local). O **Sair** no cabeçalho remove a sessão do aparelho e zera o rascunho em memória; a config e o tema continuam no `localStorage` do navegador.
 
 ## Documentação
 

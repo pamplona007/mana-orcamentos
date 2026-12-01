@@ -18,6 +18,8 @@ import styles from './styles.module.scss'
 type HistoryItemProps = {
   orcamento: OrcamentoSalvo
   validadeHoras: number
+  duplicarPendente: boolean
+  removerPendente: boolean
   onAbrir: (orcamento: OrcamentoSalvo) => void
   onEnviarWhatsApp: (orcamento: OrcamentoSalvo) => void
   onDuplicar: (id: string) => void
@@ -27,6 +29,8 @@ type HistoryItemProps = {
 export function HistoryItem({
   orcamento,
   validadeHoras,
+  duplicarPendente,
+  removerPendente,
   onAbrir,
   onEnviarWhatsApp,
   onDuplicar,
@@ -92,6 +96,7 @@ export function HistoryItem({
           className={styles.itemBtn}
           aria-label={`Duplicar orçamento de ${orcamento.cliente.nome}`}
           title="Duplicar"
+          disabled={duplicarPendente}
         >
           <IconCopy size={16} aria-hidden="true" />
         </button>
@@ -101,6 +106,7 @@ export function HistoryItem({
           className={`${styles.itemBtn} ${styles.itemBtnDanger}`}
           aria-label={`Excluir orçamento de ${orcamento.cliente.nome}`}
           title="Excluir"
+          disabled={removerPendente}
         >
           <IconTrash size={16} aria-hidden="true" />
         </button>

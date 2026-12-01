@@ -4,7 +4,7 @@ Instruções específicas deste repositório. Complementa (e, onde a realidade d
 
 ## O que é este projeto
 
-SPA de orçamentos da Maná Pizzas & Eventos: React 19 + Vite 8 + TypeScript, sem backend próprio. O backend é o **Firebase** (Auth + Firestore), configurado em `src/lib/firebase.ts` pelas variáveis de ambiente `VITE_FIREBASE_*` (veja `.env.example`); o **Auth já está ligado** (`AuthProvider` + `RequireAuth`, login/cadastro/logout e rotas protegidas) e a persistência no Firestore entra no estágio seguinte do epic PAMP-288 — o Histórico continua local até lá. O atendente monta o orçamento no Editor, revisa e baixa o PDF (colorido e P&B) no Preview, envia no WhatsApp e arquiva no Histórico local. Leia o [README](README.md) para o onboarding e o [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para o mapa de módulos e os débitos técnicos.
+SPA de orçamentos da Maná Pizzas & Eventos: React 19 + Vite 8 + TypeScript, sem backend próprio. O backend é o **Firebase** (Auth + Firestore), configurado em `src/lib/firebase.ts` pelas variáveis de ambiente `VITE_FIREBASE_*` (veja `.env.example`); o **Auth já está ligado** (`AuthProvider` + `RequireAuth`, login/cadastro/logout e rotas protegidas) e os **orçamentos do usuário autenticado são persistidos no Firestore** (`users/{uid}/orcamentos/{id}`) via React Query. O atendente monta o orçamento no Editor, revisa e baixa o PDF (colorido e P&B) no Preview, envia no WhatsApp e arquiva no Histórico — que agora é compartilhado entre navegadores do mesmo usuário. Leia o [README](README.md) para o onboarding e o [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para o mapa de módulos e os débitos técnicos.
 
 ## Comandos
 
@@ -34,11 +34,11 @@ Use **npm** (há `package-lock.json`; instale com `npm ci`).
 src/
 ├── components/   # reutilizáveis: uma pasta por componente (index.tsx + styles.module.scss)
 ├── contexts/     # providers React e contextos (ConfigProvider, OrcamentoProvider, reducers)
-├── hooks/        # apenas hooks de consumo: useOrcamento, useConfig, useTheme
+├── hooks/        # hooks de consumo: useOrcamento, useOrcamentos (React Query), useConfig, useTheme
 ├── pages/        # rotas: Editor, Preview, History, Settings
 ├── pdf/          # documentos e páginas do PDF (páginas únicas, colorido/P&B via tema; assets/ = fontes)
 ├── schemas/      # validação Zod (formulários do Editor e da configuração)
-├── services/     # dados comerciais e persistência: precos.ts (números canônicos), planos.ts, cardapio.ts, config.ts, orcamentos.ts
+├── services/     # dados comerciais e persistência: precos.ts (números canônicos), planos.ts, cardapio.ts, config.ts, orcamentos.ts (legado), firestoreOrcamentos.ts (Firestore + stub E2E)
 ├── styles/       # tokens.scss, global.scss, fonts.scss
 ├── types/        # contratos (Config, Orcamento, Totais, State)
 └── utils/        # domínio puro: calculo.ts, convidados.ts, validade.ts, money.ts, datas.ts, whatsapp.ts, orcamento.ts
@@ -61,7 +61,7 @@ docs/             # documentação do projeto
 - Formulários: `react-hook-form` + `zod` + `@hookform/resolvers`. Os schemas ficam em `src/schemas/` (`editorSchema.ts`, `configSchema.ts`, `authSchema.ts`); valide no schema, não no handler. Não introduza outra biblioteca de formulário.
 - O Firebase é inicializado **só** por `src/lib/firebase.ts` (`firebase.auth`/`firebase.db`). Não crie outra instância de `initializeApp` nem leia `import.meta.env.VITE_FIREBASE_*` fora desse módulo; nunca logue a config.
 - Autenticação: fale com o SDK **só** por `src/services/auth.ts` e consuma pelo `useAuth`; rotas privadas ficam sob `RequireAuth`. Não use `firebase/auth` direto em páginas ou componentes. Erros do Auth são traduzidos por `src/utils/authErrors.ts`.
-- Ainda não há data fetching de servidor ligado às telas. React Query **ainda não se aplica** (entra no estágio de persistência do epic PAMP-288).
+- **React Query** é a fonte do estado de servidor dos orçamentos. `QueryClientProvider` fica em `src/App.tsx`; as telas consomem pelos hooks de `src/hooks/useOrcamentos.ts` (`useOrcamentos`, `useSalvarOrcamento`, `useRemoverOrcamento`, `useDuplicarOrcamento`), nunca chamando o SDK do Firestore direto. Todo acesso é escopado por `uid` (`users/{uid}/orcamentos/**`) e cada mutação invalida a query key `['orcamentos', uid]`. O `localStorage` de `mana-orcamentos:v1` é legado: só é lido uma vez, pela migração do primeiro login no navegador.
 - Evite comentários; quando forem necessários, explique **por que**, não o que o código faz. Não edite `node_modules`.
 
 ## Como adicionar um componente
