@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { linkWhatsApp, mensagemWhatsApp } from '@/utils/whatsapp'
+import { condicaoPagamento, linkWhatsApp, mensagemWhatsApp } from '@/utils/whatsapp'
 
 const template =
   'Oi{nome},\n\nSegue o orçamento da {empresa} para o evento{deData}{emCidade}.\nCondição: {condicao}.\nVálido por {validadeHoras}h.'
@@ -44,6 +44,17 @@ describe('mensagemWhatsApp', () => {
 
   it('preserva o template quando não possui placeholders', () => {
     expect(mensagemWhatsApp({ template: 'Texto fixo' })).toBe('Texto fixo')
+  })
+})
+
+describe('condicaoPagamento', () => {
+  // Regressão (PAMP-232 #14): a frase deriva percentual e parcelas da config.
+  it('deriva o percentual do Pix da config', () => {
+    expect(condicaoPagamento('pix', 0.2, 10)).toBe('à vista no Pix com 20% de desconto')
+  })
+
+  it('deriva o número de parcelas do cartão da config', () => {
+    expect(condicaoPagamento('parcelado', 0.15, 6)).toBe('parcelado em 6x no cartão')
   })
 })
 

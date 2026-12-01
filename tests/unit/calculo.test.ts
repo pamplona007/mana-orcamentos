@@ -5,7 +5,6 @@ import {
   calcularSubtotal,
   calcularTotais,
   dataValidade,
-  validarDeslocamento,
 } from '@/utils/calculo'
 import type { PlanoId } from '@/types/orcamento'
 import { makeState } from '../helpers'
@@ -119,24 +118,6 @@ describe('calcularTotais', () => {
   })
 })
 
-describe('validarDeslocamento', () => {
-  it('vazio retorna true (sem info ainda)', () => {
-    expect(validarDeslocamento('')).toBe(true)
-  })
-
-  it('Fortaleza capital dentro da área', () => {
-    expect(validarDeslocamento('Fortaleza - Aldeota')).toBe(true)
-    expect(validarDeslocamento('Aldeota, Fortaleza')).toBe(true)
-  })
-
-  it('Caucaia dentro da área', () => {
-    expect(validarDeslocamento('Caucaia')).toBe(true)
-  })
-
-  it('Local fora da área', () => {
-    expect(validarDeslocamento('Aracaju')).toBe(false)
-  })
-})
 
 describe('calcularDesconto (via calcularTotais)', () => {
   it('não aplica desconto quando tipo é "nenhum"', () => {

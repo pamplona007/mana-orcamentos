@@ -89,6 +89,15 @@ describe('AppShell', () => {
     expect(document.documentElement.dataset['theme']).toBe('dark')
   })
 
+  // Regressão (PAMP-232 #24): o toggle usa ícones Tabler, não glifos de texto.
+  it('usa um ícone no toggle de tema, não glifos ☀/☾', () => {
+    montar()
+    const toggle = screen.getByRole('button', { name: 'Trocar para tema claro' })
+
+    expect(toggle.querySelector('svg')).not.toBeNull()
+    expect(toggle.textContent).not.toMatch(/[☀☾]/)
+  })
+
   it('alterna para o tema claro e troca o aria-label do botão', async () => {
     const user = userEvent.setup()
     montar()

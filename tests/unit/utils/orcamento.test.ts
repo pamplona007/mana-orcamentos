@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { statusDoOrcamento } from '@/utils/orcamento'
+import { assinaturaOrcamento, statusDoOrcamento } from '@/utils/orcamento'
+import { makeState } from '../../helpers'
 
 const AGORA = new Date('2026-10-03T12:00:00.000Z')
 
@@ -15,6 +16,25 @@ afterEach(() => {
 function iso(ms: number): string {
   return new Date(ms).toISOString()
 }
+
+describe('assinaturaOrcamento', () => {
+  // Regressão (PAMP-232 #16): a assinatura muda quando qualquer campo do
+  // orçamento muda, não só nome/data.
+  it('é estável para o mesmo estado e muda com convidados/desconto/deslocamento', () => {
+    const base = makeState()
+
+    expect(assinaturaOrcamento(base)).toBe(assinaturaOrcamento(makeState()))
+    expect(assinaturaOrcamento(base)).not.toBe(
+      assinaturaOrcamento(makeState({ convidados: { adultos: 30, criancas0a4: 0, criancas5a9: 0 } })),
+    )
+    expect(assinaturaOrcamento(base)).not.toBe(
+      assinaturaOrcamento(makeState({ desconto: { tipo: 'percentual', valor: 10 } })),
+    )
+    expect(assinaturaOrcamento(base)).not.toBe(
+      assinaturaOrcamento(makeState({ deslocamento: { ativo: true, valor: 150 } })),
+    )
+  })
+})
 
 describe('statusDoOrcamento', () => {
   it('recém-criado é Rascunho', () => {

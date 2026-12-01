@@ -181,10 +181,9 @@ describe('Preview', () => {
     )
   })
 
-  // Defeito registrado (PAMP-232, item 16): alterar convidados/desconto não
-  // invalida o "Salvo" — o histórico fica com os totais antigos. Inverter este
-  // teste quando a correção chegar.
-  it('mantém o "Salvo" após mudar convidados hoje (defeito documentado)', async () => {
+  // Regressão (PAMP-232 #16): qualquer mudança que altere o orçamento
+  // (convidados, desconto, deslocamento...) invalida o "Salvo".
+  it('invalida o "Salvo" quando os convidados mudam', async () => {
     const user = userEvent.setup()
     montar()
 
@@ -192,9 +191,11 @@ describe('Preview', () => {
     await user.click(screen.getByRole('button', { name: 'Salvar orçamento no histórico' }))
     await user.click(screen.getByRole('button', { name: 'trocar convidados' }))
 
-    expect(
-      screen.getByRole('button', { name: 'Salvar orçamento no histórico' }),
-    ).toHaveTextContent('Salvo')
+    await waitFor(() =>
+      expect(
+        screen.getByRole('button', { name: 'Salvar orçamento no histórico' }),
+      ).toHaveTextContent('Salvar'),
+    )
   })
 
   it('leva de volta ao editor', async () => {
