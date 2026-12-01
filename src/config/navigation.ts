@@ -1,0 +1,149 @@
+import type { TablerIcon } from '@tabler/icons-react'
+import {
+  IconAdjustments,
+  IconClipboardList,
+  IconEye,
+  IconHistory,
+  IconPencil,
+  IconPlus,
+} from '@tabler/icons-react'
+
+/**
+ * Registro único de navegação do app. O `AppShell` renderiza a navegação
+ * principal a partir daqui e o `AreaShell` lê os `children` de uma área para
+ * montar a subnavegação — adicionar um módulo é adicionar um item, não editar
+ * os componentes de layout.
+ */
+export type NavItem = {
+  id: string
+  label: string
+  path: string
+  icon: TablerIcon
+  order: number
+  requiresAuth: boolean
+  /** Rota exata (não marca como ativa em filhos). Áreas usam `false`. */
+  end?: boolean
+  /** Descrição curta exibida no cabeçalho da área. */
+  description?: string
+  /** Subnavegação de uma área aninhada. */
+  children?: readonly NavItem[]
+}
+
+export type NavSection = {
+  id: string
+  label: string
+  order: number
+  items: readonly NavItem[]
+}
+
+export const NAVIGATION: readonly NavSection[] = [
+  {
+    id: 'orcamento',
+    label: 'Orçamento',
+    order: 10,
+    items: [
+      {
+        id: 'editor',
+        label: 'Editor',
+        path: '/',
+        icon: IconPencil,
+        order: 10,
+        requiresAuth: true,
+        end: true,
+      },
+      {
+        id: 'preview',
+        label: 'Preview',
+        path: '/preview',
+        icon: IconEye,
+        order: 20,
+        requiresAuth: true,
+        end: true,
+      },
+      {
+        id: 'historico',
+        label: 'Histórico',
+        path: '/history',
+        icon: IconHistory,
+        order: 30,
+        requiresAuth: true,
+        end: true,
+      },
+    ],
+  },
+  {
+    id: 'gestao',
+    label: 'Gestão',
+    order: 20,
+    items: [
+      {
+        id: 'orcamentos',
+        label: 'Orçamentos',
+        path: '/orcamentos',
+        icon: IconClipboardList,
+        order: 10,
+        requiresAuth: true,
+        description:
+          'Todos os orçamentos salvos e a entrada para um novo. O tipo de orçamento escolhido aqui define a página de edição.',
+        children: [
+          {
+            id: 'orcamentos-lista',
+            label: 'Lista',
+            path: '/orcamentos',
+            icon: IconHistory,
+            order: 10,
+            requiresAuth: true,
+            end: true,
+          },
+          {
+            id: 'orcamentos-novo',
+            label: 'Novo orçamento',
+            path: '/orcamentos/novo',
+            icon: IconPlus,
+            order: 20,
+            requiresAuth: true,
+            end: true,
+          },
+        ],
+      },
+      {
+        id: 'configuracoes',
+        label: 'Configurações',
+        path: '/settings',
+        icon: IconAdjustments,
+        order: 20,
+        requiresAuth: true,
+        end: true,
+      },
+    ],
+  },
+]
+
+/** Seções na ordem de exibição (cópia rasa e ordenada). */
+export function sectionsOrdenadas(): readonly NavSection[] {
+  return [...NAVIGATION].sort((a, b) => a.order - b.order)
+}
+
+/** Itens de uma seção na ordem de exibição. */
+export function itensOrdenados(section: NavSection): readonly NavItem[] {
+  return [...section.items].sort((a, b) => a.order - b.order)
+}
+
+/** Busca um item de navegação (inclusive dentro de áreas) pelo id. */
+export function encontrarItem(id: string): NavItem | undefined {
+  for (const section of NAVIGATION) {
+    for (const item of section.items) {
+      if (item.id === id) return item
+      const filho = item.children?.find((child) => child.id === id)
+      if (filho) return filho
+    }
+  }
+  return undefined
+}
+
+/** Área aninhada configurada no registro, se existir. */
+export function encontrarArea(id: string): NavItem | undefined {
+  return NAVIGATION.flatMap((section) => section.items).find(
+    (item) => item.id === id && item.children && item.children.length > 0,
+  )
+}

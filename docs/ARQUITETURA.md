@@ -6,7 +6,7 @@ Para regras de cálculo com fórmula e exemplos, ver [REGRAS-DE-NEGOCIO.md](REGR
 
 ## Visão em 30 segundos
 
-- **100% client-side.** Vite + React 19 + TypeScript servem uma SPA com cinco rotas (`/login` fora do shell + quatro privadas). Não há servidor de aplicação nem API própria; o **Firebase** é o backend: o **Auth** protege as rotas e o **Firestore** guarda os orçamentos do usuário.
+- **100% client-side.** Vite + React 19 + TypeScript servem uma SPA com as rotas legadas (`/`, `/preview`, `/history`, `/settings`, além de `/login` fora do shell) e a área aninhada `/orcamentos/**`. Não há servidor de aplicação nem API própria; o **Firebase** é o backend: o **Auth** protege as rotas e o **Firestore** guarda os orçamentos do usuário.
 - **Servidor no Firestore; o rascunho é local.** O orçamento em edição vive em um `useReducer`; o histórico é **estado de servidor**, lido do Firestore via **React Query** (escopado por `uid` e invalidado a cada mutação). A sessão é resolvida pelo `AuthProvider` (`onAuthStateChanged` + persistência local); só a configuração e o tema continuam no `localStorage`.
 - **O número é calculado no cliente**, em `src/utils/calculo.ts`, a partir dos preços da configuração.
 - **O PDF é o produto.** `@react-pdf/renderer` monta um documento colorido e outro preto e branco a partir das mesmas páginas e dos mesmos totais.
@@ -50,7 +50,10 @@ O detalhe importante: **o Editor só alimenta o estado**. Ele não calcula nem e
 |---|---|
 | `index.html` | Documento HTML, tema escuro inicial, título e favicon (`/logo-mana.png`). |
 | `src/main.tsx` | Cria a raiz React e importa os estilos globais (`fonts.scss`, `tokens.scss`, `global.scss`). |
-| `src/App.tsx` | Compõe `QueryClientProvider` → `ConfigProvider` → `AuthProvider` → `OrcamentoProvider` → `RouterProvider`. Declara `/login` fora do shell e, sob `RequireAuth` + `AppShell`, `/` (Editor), `/preview` (lazy), `/history` e `/settings`. Também monta o `QueryClient` (staleTime, `refetchOnWindowFocus: false`, retry com backoff) e o componente de migração do `localStorage` legado para o Firestore. |
+| `src/App.tsx` | Compõe `QueryClientProvider` → `ConfigProvider` → `AuthProvider` → `OrcamentoProvider` → `RouterProvider`, monta o `QueryClient` (staleTime, `refetchOnWindowFocus: false`, retry com backoff) e o componente de migração do `localStorage` legado para o Firestore. A árvore de rotas vem de `src/config/routes.ts`. |
+| `src/config/routes.ts` | **Registro de rotas.** Declara `/login` fora do shell e, sob `RequireAuth` + `AppShell`, `/` (Editor), `/preview` (lazy), `/history`, `/settings` e a área `/orcamentos` (índice = Histórico; `novo` = Editor) sob `AreaShell`. As URLs legadas continuam válidas. |
+| `src/config/navigation.ts` | **Registro de navegação.** Seções → itens (`id`, `label`, `path`, ícone Tabler, `order`, `requiresAuth`, `end`, `description`, `children`). O `AppShell` renderiza a navegação principal a partir daqui e o `AreaShell` lê `children` para a subnavegação — adicionar um módulo é adicionar um item, sem editar o layout. |
+| `src/components/AreaShell/` | Layout de área aninhada: cabeçalho (eyebrow, título e descrição), subnavegação acessível (`aria-label`, `aria-current` via `NavLink`) e `Outlet`. Usado por `/orcamentos`. |
 | `vite.config.ts` | Plugin React, alias `@ → ./src` e CORS em dev/preview. |
 | `vitest.config.ts` | Testes unitários: `jsdom`, `tests/setup.ts`, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | E2E: `testDir: e2e/`, porta 5180 (sobrescrevível por `PLAYWRIGHT_PORT`), Chromium e `webServer` próprio com `VITE_AUTH_E2E=true` e `VITE_FIRESTORE_E2E=true` (auth e persistência em stubs, sem Firebase real). Localmente `reuseExistingServer` reaproveita um dev server já aberto na porta — se ele não tiver a flag, rode em outra porta (`PLAYWRIGHT_PORT=5199 npm run test:e2e`). |
@@ -79,6 +82,7 @@ O `Preview` é o único carregamento lazy; é ele quem puxa `@react-pdf/renderer
 | Preview | `src/pages/Preview/index.tsx` (133 linhas) | Resumo, viewer do PDF, download colorido e P&B, link do WhatsApp e "Salvar". |
 | Histórico | `src/pages/History/index.tsx` (113 linhas) | Agrupa por mês, busca por cliente, e delega cada item a `HistoryItem`. |
 | Configurações | `src/pages/Settings/index.tsx` (38 linhas) | Compõe as nove seções `Settings*`; a sanitização da config na leitura também acontece aqui. |
+| Área de orçamentos | `/orcamentos` (`AreaShell`) | Área aninhada com subnavegação: **Lista** (o `History`) e **Novo orçamento** (o `Editor`). É o ponto de entrada para o segundo tipo de orçamento (estágio 6 do epic PAMP-288), que entra como novo item no registro. |
 
 As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig` (e por `src/services/orcamentos` no caso de Histórico, que lê a lista diretamente).
 
@@ -178,7 +182,8 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 
 | Componente | Consumido por | Papel |
 |---|---|---|
-| `AppShell` | `App.tsx` | Shell com header, navegação, badge "Salvo" e toggle de tema (ícones `IconSun`/`IconMoon`); provê `showSavedBadge` via outlet context. |
+| `AppShell` | `App.tsx` | Shell com header, navegação gerada pelo registro, menu responsivo (celular), badge "Salvo" e toggle de tema (ícones `IconSun`/`IconMoon`); provê `showSavedBadge` via outlet context. |
+| `AreaShell` | rota `/orcamentos` | Cabeçalho + subnavegação da área, lidos do registro de navegação, e `Outlet` para a página filha. |
 | `NumberStepper` | `GuestBreakdown` | Stepper acessível com `min`/`max`/`step`, `aria-live` e tamanhos `md`/`lg`. |
 | `GuestBreakdown` | `EditorConvidados` | Três steppers (adultos, 0–4, 5–9) e total de convidados/pizzas. |
 | `AddonToggle` | `EditorDeslocamento` | Botão de adicional com `aria-pressed` e valor formatado. |
@@ -197,8 +202,8 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | Caminho | Conteúdo |
 |---|---|
 | `tests/setup.ts` | Importa `@testing-library/jest-dom/vitest`. |
-| `tests/unit/` | **44 arquivos / 470 casos** com Vitest: domínio (`money`, `calculo`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `planos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`), páginas (`pages/`) e providers (`contexts/`), além do smoke de `App` e do teste de estrutura. |
-| `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts` e `helpers.ts`. |
+| `tests/unit/` | **47 arquivos / 508 casos** com Vitest: domínio (`money`, `calculo`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`), providers (`contexts/`), registros (`config/navigation`), além do smoke de `App` e do teste de estrutura. |
+| `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, menu mobile e URLs antigas) e `helpers.ts`. |
 | `vitest.config.ts` | Configuração do Vitest: `jsdom`, setup, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | Configuração do E2E: `testDir: e2e/`, porta 5180 (ou `PLAYWRIGHT_PORT`), Chromium, trace/screenshot em falha e `webServer` próprio. |
 | `.github/workflows/ci.yml` | CI: `npm ci` → typecheck → lint → `npm test` → cobertura → Chromium → `test:e2e` → build. |

@@ -1,9 +1,11 @@
 import { Outlet, NavLink, Link } from 'react-router-dom'
-import { IconSun, IconMoon, IconLogout } from '@tabler/icons-react'
+import { IconSun, IconMoon, IconLogout, IconMenu2, IconX } from '@tabler/icons-react'
 import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import styles from './styles.module.scss'
+import nav from './nav.module.scss'
 import { useTheme } from '@/hooks/useTheme'
 import { AuthContext } from '@/contexts/authContext'
+import { itensOrdenados, sectionsOrdenadas } from '@/config/navigation'
 
 const SAVED_BADGE_DURATION_MS = 1600
 
@@ -34,14 +36,14 @@ function AuthActions() {
   }
 
   return (
-    <div className={styles.account}>
-      <span className={styles.accountEmail} title={user.email ?? undefined}>
+    <div className={nav.account}>
+      <span className={nav.accountEmail} title={user.email ?? undefined}>
         {user.email}
       </span>
       <button
         type="button"
         onClick={() => void sair()}
-        className={styles.signOut}
+        className={nav.signOut}
         aria-label="Sair da conta"
       >
         <IconLogout size={16} aria-hidden="true" />
@@ -54,7 +56,10 @@ function AuthActions() {
 export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) {
   const { theme, toggle } = useTheme()
   const [savedVisible, setSavedVisible] = useState(initialShowSavedBadge)
+  const [menuAberto, setMenuAberto] = useState(false)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const fecharMenu = useCallback(() => setMenuAberto(false), [])
 
   const clearHideTimer = useCallback(() => {
     if (hideTimer.current !== null) {
@@ -90,7 +95,7 @@ export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) 
     <div className={styles.shell}>
       <header className={styles.header}>
         <Link to="/" className={styles.brand} aria-label="Maná Pizzas & Eventos, início">
-          <img src="/logo-mana.png" alt="" width={66} height={44} />
+          <img src="/logo-mana.png" alt="" width={66} height={44} className={styles.brandImage} />
           <div>
             <div className={styles.brandName}>Maná Pizzas</div>
             <div className={styles.brandTagline}>Rodízio em casa</div>
@@ -109,52 +114,67 @@ export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) 
         </div>
 
         <div className={styles.actions}>
-          <nav className={styles.nav} aria-label="Navegação principal">
-            <NavLink
-              to="/"
-              end
-              className={({ isActive }) =>
-                isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
-              }
-            >
-              Editor
-            </NavLink>
-            <NavLink
-              to="/preview"
-              className={({ isActive }) =>
-                isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
-              }
-            >
-              Preview
-            </NavLink>
-            <NavLink
-              to="/history"
-              className={({ isActive }) =>
-                isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
-              }
-            >
-              Histórico
-            </NavLink>
-            <NavLink
-              to="/settings"
-              className={({ isActive }) =>
-                isActive ? `${styles.navLink} ${styles.navLinkActive}` : styles.navLink
-              }
-            >
-              Configurações
-            </NavLink>
+          <nav
+            id="primary-navigation"
+            className={`${nav.nav} ${menuAberto ? nav.navOpen : ''}`}
+            aria-label="Navegação principal"
+          >
+            {sectionsOrdenadas().map((section) => (
+              <div
+                key={section.id}
+                className={nav.navGroup}
+                role="group"
+                aria-label={section.label}
+              >
+                <span className={nav.navGroupLabel}>{section.label}</span>
+                {itensOrdenados(section).map((item) => {
+                  const Icone = item.icon
+                  return (
+                    <NavLink
+                      key={item.id}
+                      to={item.path}
+                      end={item.end}
+                      onClick={fecharMenu}
+                      className={({ isActive }) =>
+                        isActive ? `${nav.navLink} ${nav.navLinkActive}` : nav.navLink
+                      }
+                    >
+                      <Icone size={15} aria-hidden="true" />
+                      <span>{item.label}</span>
+                    </NavLink>
+                  )
+                })}
+              </div>
+            ))}
           </nav>
+
           <AuthActions />
+
           <button
             type="button"
             onClick={toggle}
-            className={`${styles.navLink} ${styles.themeToggle}`}
+            className={`${nav.navLink} ${nav.themeToggle}`}
             aria-label={`Trocar para tema ${theme === 'dark' ? 'claro' : 'escuro'}`}
           >
             {theme === 'dark' ? (
               <IconSun size={16} aria-hidden="true" />
             ) : (
               <IconMoon size={16} aria-hidden="true" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMenuAberto((aberto) => !aberto)}
+            className={nav.menuToggle}
+            aria-label={menuAberto ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+            aria-expanded={menuAberto}
+            aria-controls="primary-navigation"
+          >
+            {menuAberto ? (
+              <IconX size={20} aria-hidden="true" />
+            ) : (
+              <IconMenu2 size={20} aria-hidden="true" />
             )}
           </button>
         </div>

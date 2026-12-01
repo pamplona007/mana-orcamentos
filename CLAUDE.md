@@ -33,9 +33,10 @@ Use **npm** (há `package-lock.json`; instale com `npm ci`).
 ```text
 src/
 ├── components/   # reutilizáveis: uma pasta por componente (index.tsx + styles.module.scss)
+├── config/       # registros de navegação (navigation.ts) e de rotas (routes.ts)
 ├── contexts/     # providers React e contextos (ConfigProvider, OrcamentoProvider, reducers)
 ├── hooks/        # hooks de consumo: useOrcamento, useOrcamentos (React Query), useConfig, useTheme
-├── pages/        # rotas: Editor, Preview, History, Settings
+├── pages/        # rotas: Editor, Preview, History, Settings, Login (áreas usam o layout AreaShell)
 ├── pdf/          # documentos e páginas do PDF (páginas únicas, colorido/P&B via tema; assets/ = fontes)
 ├── schemas/      # validação Zod (formulários do Editor e da configuração)
 ├── services/     # dados comerciais e persistência: precos.ts (números canônicos), planos.ts, cardapio.ts, config.ts, orcamentos.ts (legado), firestoreOrcamentos.ts (Firestore + stub E2E)
@@ -63,6 +64,12 @@ docs/             # documentação do projeto
 - Autenticação: fale com o SDK **só** por `src/services/auth.ts` e consuma pelo `useAuth`; rotas privadas ficam sob `RequireAuth`. Não use `firebase/auth` direto em páginas ou componentes. Erros do Auth são traduzidos por `src/utils/authErrors.ts`.
 - **React Query** é a fonte do estado de servidor dos orçamentos. `QueryClientProvider` fica em `src/App.tsx`; as telas consomem pelos hooks de `src/hooks/useOrcamentos.ts` (`useOrcamentos`, `useSalvarOrcamento`, `useRemoverOrcamento`, `useDuplicarOrcamento`), nunca chamando o SDK do Firestore direto. Todo acesso é escopado por `uid` (`users/{uid}/orcamentos/**`) e cada mutação invalida a query key `['orcamentos', uid]`. O `localStorage` de `mana-orcamentos:v1` é legado: só é lido uma vez, pela migração do primeiro login no navegador.
 - Evite comentários; quando forem necessários, explique **por que**, não o que o código faz. Não edite `node_modules`.
+
+## Como adicionar uma página, um item de navegação ou uma área
+
+- **Página nova:** crie `src/pages/NomeDaPagina/` (`index.tsx` + `styles.module.scss`) e registre a rota em `src/config/routes.ts`. Se a página for um módulo de navegação, adicione **um item** em `src/config/navigation.ts` (seção → item com `id`, `label`, `path`, ícone Tabler, `order`, `requiresAuth`). O `AppShell` renderiza a partir do registro — **não** hardcode links no componente.
+- **Área aninhada:** adicione em `navigation.ts` um item com `description` e `children` (a subnavegação) e registre em `routes.ts` uma rota com `element: createElement(AreaShell, { areaId: '<id do item>' })` e as rotas filhas. O `AreaShell` monta o cabeçalho, a subnavegação e o `Outlet`; o item ativo recebe `aria-current` do `NavLink`.
+- **Compatibilidade:** URLs antigas (`/`, `/preview`, `/history`, `/settings`) não podem quebrar. Ao mover uma rota, mantenha a antiga (rota ou redirecionamento) e atualize o E2E.
 
 ## Como adicionar um componente
 
