@@ -14,6 +14,36 @@ resolvidas de forma provisória, divergente ou apenas textual no código.
 > (PAMP-232) que consome esta lista. Nenhuma decisão abaixo deve ser implementada sem a
 > resposta do Lucas — o código atual é a referência do comportamento vigente.
 
+## Verificação de 2026-12-01 (PAMP-273)
+
+Cada item desta lista foi **reverificado no código** (branch `agent/mika/bf982b9b2f87`), sem
+confiar no rótulo do documento. Resultado: os **7 itens marcados como resolvidos continuam
+resolvidos**; os **9 itens abertos continuam abertos** e viraram uma issue de decisão cada
+um, com o contexto, as opções e a recomendação já registradas aqui.
+
+| # | Estado real verificado no código | Issue de decisão |
+|---|---|---|
+| 1 | Confirmada: multiplicadores são literais fixos (`src/utils/convidados.ts:4-5`), sem configuração | PAMP-274 |
+| 2 | ✅ Confirmado resolvido (campos "à vista" removidos; só o percentual global) | — |
+| 3 | Parcial: a **exibição no PDF já foi corrigida** (PAMP-232); resta o **escopo comercial** | PAMP-275 |
+| 4 | Confirmada: deslocamento somado a todos os planos, antes do desconto, sem cálculo por km | PAMP-276 |
+| 5 | ✅ Confirmado resolvido (fonte única `dataValidade(criadoEm, horas)`) | — |
+| 6 | ✅ Confirmado resolvido (PDF usa `totais.unidade.pizzas`) | — |
+| 7 | ✅ Confirmado resolvido (sinal de 30% separado do desconto à vista) | — |
+| 8 | Parcial: contagem **derivada** (27 canônicos); sobram literais "30" residuais; falta a confirmação comercial | PAMP-277 |
+| 9 | Confirmada: só o texto do PDF; `BATE_LIMITE_HORAS` sem consumidor; sem campo de horário | PAMP-278 |
+| 10 | Confirmada: só o texto do PDF; o schema aceita qualquer data, inclusive passada | PAMP-279 |
+| 11 | Confirmada: adicionais **nunca** entram em qualquer total e não há toggle no Editor | PAMP-280 |
+| 12 | Parcial: o bônus **já é impresso** a partir de `limiteKmDeslocamento`; sobram literais "25 km" fixos | PAMP-281 |
+| 13 | ✅ Confirmado resolvido (`condicaoPagamento` nas três telas) | — |
+| 14 | ✅ Confirmado resolvido (decisão de não fazer; a promessa já não existe no `PRODUCT.md`) | — |
+| 15 | Confirmada: todos os campos são opcionais, o PDF usa fallbacks e o download não é bloqueado | PAMP-282 |
+
+> As issues de decisão estão **atribuídas ao Lucas** e não disparam nenhum agent: elas
+> registram a decisão pendente, e a implementação só é despachada depois (estágio 2 do
+> epic PAMP-273). Os débitos técnicos #35–#38 de `docs/ARQUITETURA.md` também foram
+> verificados e viraram issues próprias (PAMP-283 a PAMP-286).
+
 ## Atualização do estágio 10 (PAMP-232)
 
 O estágio de correções fechou os defeitos objetivos e os ajustes de consistência que **não
@@ -54,23 +84,24 @@ do Premium).
 
 | # | Pendência | Área | Classificação | Dono / decisão |
 |---|---|---|---|---|
-| 1 | Multiplicadores infantis (0–4 grátis, 5–9 meia) | Cálculo | **bloqueante** | Lucas Pamplona |
+| 1 | Multiplicadores infantis (0–4 grátis, 5–9 meia) | Cálculo | **bloqueante** | Lucas Pamplona — PAMP-274 |
 | 2 | Preço "à vista" configurável é ignorado | Cálculo | resolvido (PAMP-267) | — |
-| 3 | Desconto manual: escopo e exibição no PDF | Cálculo / PDF | **bloqueante** | Lucas Pamplona |
-| 4 | Deslocamento somado a todos os planos | Cálculo | **bloqueante** | Lucas Pamplona |
+| 3 | Desconto manual: escopo (exibição no PDF já resolvida) | Cálculo / PDF | **bloqueante** | Lucas Pamplona — PAMP-275 |
+| 4 | Deslocamento somado a todos os planos | Cálculo | **bloqueante** | Lucas Pamplona — PAMP-276 |
 | 5 | Validade calculada de duas origens | PDF / Histórico | resolvido (PAMP-267) | — |
 | 6 | PDF do plano 4 recalcula pizzas com pessoas brutas | PDF | resolvido (PAMP-267) | — |
 | 7 | "30% do valor no Pix" no PDF | PDF | resolvido (PAMP-267) | — |
-| 8 | Contagem de sabores ("26" vs 27 vs "30") | PDF / Cardápio | melhoria | Lucas Pamplona |
-| 9 | Hora extra após 22h | Condições | melhoria | Lucas Pamplona |
-| 10 | Quitação 1 dia antes | Condições | melhoria | Lucas Pamplona |
-| 11 | Adicionais de entrada e cento extra nunca somados | Cálculo / PDF | **bloqueante** | Lucas Pamplona |
-| 12 | Bônus "deslocamento até 25 km" nunca aplicado | Cálculo / PDF | melhoria | Lucas Pamplona |
+| 8 | Contagem de sabores ("26" vs 27 vs "30") | PDF / Cardápio | melhoria | Lucas Pamplona — PAMP-277 |
+| 9 | Hora extra após 22h | Condições | melhoria | Lucas Pamplona — PAMP-278 |
+| 10 | Quitação 1 dia antes | Condições | melhoria | Lucas Pamplona — PAMP-279 |
+| 11 | Adicionais de entrada e cento extra nunca somados | Cálculo / PDF | **bloqueante** | Lucas Pamplona — PAMP-280 |
+| 12 | Bônus "deslocamento até 25 km" nunca aplicado | Cálculo / PDF | melhoria | Lucas Pamplona — PAMP-281 |
 | 13 | Três mensagens de WhatsApp divergentes | Editor / PDF | resolvido (PAMP-232) | — |
 | 14 | Nenhuma tela mostra o total ao vivo | Editor | resolvido (PAMP-267: não faremos) | — |
 | 15 | Campos obrigatórios do orçamento | Editor / PDF | resolvido (PAMP-282: exigir nome, data e local) | — |
 
 > Itens abertos têm **dono explícito**: as decisões dependem do cliente, Lucas Pamplona. Os itens resolvidos apontam a issue que fechou a decisão, sem dono pendente.
+> **PAMP-274 a PAMP-282** são as issues de decisão criadas em 2026-12-01 (epic PAMP-273); cada uma registra o contexto verificado, as opções e a recomendação. Nenhuma delas implementa a mudança: o código só muda depois da resposta do Lucas.
 
 ### As mais bloqueantes de cada área (resolver primeiro)
 
@@ -100,6 +131,8 @@ documentadas como regra comercial acordada. Não abrir a configuração (opção
 aumenta a chance de erro do atendente e não há pedido do cliente.
 
 **Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
+**Issue de decisão:** PAMP-274 — reverificada em 2026-12-01: os multiplicadores são literais
+fixos (`src/utils/convidados.ts:4-5`), sem nenhuma opção de configuração.
 
 ---
 
@@ -147,6 +180,8 @@ saber o que o cliente espera quando negocia "o orçamento" — provavelmente uma
 geral, não só no Premium.
 
 **Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
+**Issue de decisão:** PAMP-275 — reverificada em 2026-12-01: a exibição do desconto no PDF
+**já está feita** (comparativo e página do plano 4); resta apenas o escopo comercial.
 
 ---
 
@@ -169,6 +204,8 @@ legítima: faz sentido cobrar deslocamento de um plano que já é self service? 
 resposta. A opção 3 é melhoria futura, não MVP.
 
 **Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
+**Issue de decisão:** PAMP-276 — reverificada em 2026-12-01: o deslocamento é somado a todos
+os planos, antes do desconto, e sem qualquer cálculo por km.
 
 ---
 
@@ -254,6 +291,9 @@ opção 2 força a lista a refletir a realidade (melhor para o cliente final).
 
 **Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona. O código atual segue a
 opção 1 (contagem derivada); falta só a confirmação comercial de que 27 é o número certo.
+**Issue de decisão:** PAMP-277 — reverificada em 2026-12-01: a contagem é derivada (27
+canônicos), mas ainda sobram literais "30" em `src/services/planos.ts` e placeholders fixos
+("21 sabores"/"6 sabores") em `src/components/SettingsCardapio/index.tsx`.
 
 ---
 
@@ -273,6 +313,8 @@ registrar a decisão. Se o Lucas quiser cobrar automaticamente, opção 2 com um
 explícita (valor/hora ou % do plano) — nunca inferir.
 
 **Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona.
+**Issue de decisão:** PAMP-278 — reverificada em 2026-12-01: a regra existe só como frase no
+PDF; `BATE_LIMITE_HORAS` não tem consumidor e o app não tem campo de horário do evento.
 
 ---
 
@@ -291,6 +333,8 @@ data, lembrete ou status de pagamento.
 porque o atendente pode ter exceções). Opção 3 só na v2.
 
 **Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona.
+**Issue de decisão:** PAMP-279 — reverificada em 2026-12-01: a quitação é só texto no PDF e o
+schema do Editor só valida o *formato* da data (aceita data vazia ou passada).
 
 ---
 
@@ -316,6 +360,8 @@ incluído.
 
 **Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona. O texto atual do PDF
 já diz que os adicionais não estão incluídos no total (`textoCalculoUnidade`).
+**Issue de decisão:** PAMP-280 — reverificada em 2026-12-01: entrada e cento extra **nunca**
+entram em nenhum total (`src/utils/calculo.ts` não os conhece) e não há toggle no Editor.
 
 ---
 
@@ -338,6 +384,9 @@ a v2.
 
 **Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona. O código atual segue a
 opção 1 (promessa impressa, sem cálculo por km).
+**Issue de decisão:** PAMP-281 — reverificada em 2026-12-01: o bônus **já é impresso** a
+partir de `config.pdf.adicionais.limiteKmDeslocamento`; restam literais "25 km" fixos em
+`src/services/planos.ts` (inclusive o `OPCIONAIS.deslocamento.descricao` exibido no Editor).
 
 ---
 

@@ -680,25 +680,27 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 
 ### Divergências entre telas, cálculo e PDF
 
-| # | Divergência | Pendência |
-|---|---|---|
-| 1 | Multiplicadores infantis são constantes não confirmadas | 1 |
-| 2 | ~~Preço "à vista" configurável é ignorado~~ — resolvido (campos removidos) | — |
-| 3 | Desconto manual vale para os 4 planos (exibição já corrigida; escopo em aberto) | 3 |
-| 4 | Deslocamento é somado a todos os planos | 4 |
-| 5 | ~~Validade calculada de duas origens~~ — resolvido (`criadoEm + horas`) | — |
-| 6 | ~~PDF do plano 4 recalcula pizzas com pessoas brutas~~ — resolvido | — |
-| 7 | ~~"30% do valor no Pix" vs 15%~~ — resolvido (sinal × desconto separados) | — |
-| 8 | ~~"26 sabores" vs 27 vs "30"~~ — resolvido: contagem derivada | — |
-| 9 | Hora extra após 22h é só texto | 9 |
-| 10 | Quitação 1 dia antes é só texto | 10 |
-| 11 | Adicionais nunca somados | 11 |
-| 12 | Bônus de 25 km nunca aplicado | 12 |
-| 13 | ~~Condição de pagamento da mensagem de WhatsApp divergente~~ — resolvido (`condicaoPagamento`) | — |
-| 14 | ~~Nenhuma tela mostra o total ao vivo~~ — promessa removida; totais no Preview/PDF | — |
-| 15 | Nada é obrigatório no orçamento | 15 |
-| 16 | ~~Parcelamento perde centavos~~ — resolvido (`ultimaParcela`); exibição pendente | — |
-| 17 | ~~Rótulos "15%" fixos~~ — resolvido (derivados da config) | — |
+| # | Divergência | Pendência | Issue de decisão |
+|---|---|---|---|
+| 1 | Multiplicadores infantis são constantes não confirmadas | 1 | PAMP-274 |
+| 2 | ~~Preço "à vista" configurável é ignorado~~ — resolvido (campos removidos) | — | — |
+| 3 | Desconto manual vale para os 4 planos (exibição já corrigida; escopo em aberto) | 3 | PAMP-275 |
+| 4 | Deslocamento é somado a todos os planos | 4 | PAMP-276 |
+| 5 | ~~Validade calculada de duas origens~~ — resolvido (`criadoEm + horas`) | — | — |
+| 6 | ~~PDF do plano 4 recalcula pizzas com pessoas brutas~~ — resolvido | — | — |
+| 7 | ~~"30% do valor no Pix" vs 15%~~ — resolvido (sinal × desconto separados) | — | — |
+| 8 | Contagem derivada (27 canônicos); sobram literais "30" residuais; confirmação comercial em aberto | 8 | PAMP-277 |
+| 9 | Hora extra após 22h é só texto | 9 | PAMP-278 |
+| 10 | Quitação 1 dia antes é só texto | 10 | PAMP-279 |
+| 11 | Adicionais nunca somados | 11 | PAMP-280 |
+| 12 | Bônus de 25 km já é impresso (sem cálculo por km); literais "25 km" fixos remanescentes | 12 | PAMP-281 |
+| 13 | ~~Condição de pagamento da mensagem de WhatsApp divergente~~ — resolvido (`condicaoPagamento`) | — | — |
+| 14 | ~~Nenhuma tela mostra o total ao vivo~~ — promessa removida; totais no Preview/PDF | — | — |
+| 15 | Nada é obrigatório no orçamento | 15 | PAMP-282 |
+| 16 | ~~Parcelamento perde centavos~~ — resolvido (`ultimaParcela`); exibição pendente | — | — |
+| 17 | ~~Rótulos "15%" fixos~~ — resolvido (derivados da config) | — | — |
 
 Regras de negócio em aberto (todas dependem de decisão do cliente) estão detalhadas em
-[`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md).
+[`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md). As issues de decisão da coluna
+"Issue de decisão" foram criadas em 2026-12-01 (epic PAMP-273) e estão atribuídas ao
+Lucas; **nenhuma delas altera o comportamento atual** — o código só muda depois da resposta.
