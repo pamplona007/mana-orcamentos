@@ -19,10 +19,14 @@ Use **npm** (há `package-lock.json`; instale com `npm ci`).
 | `npm run lint` | `oxlint` (não é ESLint). |
 | `npm test` | Vitest, uma execução. |
 | `npm run test:watch` | Vitest em watch. |
+| `npm run test:coverage` | Vitest com cobertura (limiares por área). |
+| `npm run test:ui` | Vitest UI. |
+| `npm run test:e2e` | Playwright (Chromium) sobre o dev server na porta fixa `5180`. |
+| `npm run test:e2e:headed` | Playwright com navegador visível. |
+| `npm run test:e2e:ui` | Playwright em modo UI. |
 | `npm run preview` | Serve `dist/` em `http://localhost:4173` (rode `build` antes). |
 
-**Quebrados hoje — não presuma que funcionam:**
-`npm run test:ui` (falta `@vitest/ui`), `npm run test:e2e` e `npm run test:e2e:ui` (não existe `playwright.config.ts`; o Playwright coleta os testes do Vitest). `npx vitest run --coverage` falha por falta de `@vitest/coverage-v8`. A correção desses scripts é escopo de outra issue do epic PAMP-221; não os "conserte" de passagem em um PR que não é sobre isso.
+**E2E local:** na primeira vez (ou após atualizar o `@playwright/test`), rode `npx playwright install --with-deps chromium`. O `playwright.config.ts` sobe o dev server em `http://127.0.0.1:5180` e reaproveita um servidor já aberto nessa porta fora do CI. Os specs ficam em `e2e/` (`*.spec.ts`) e o Vitest os ignora (`include: tests/**`); o Playwright só coleta `e2e/`.
 
 ## Estrutura
 
