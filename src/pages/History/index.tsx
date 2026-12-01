@@ -1,11 +1,7 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import {
-  listarOrcamentos,
-  duplicarOrcamento,
-  removerOrcamento,
-  type OrcamentoSalvo,
-} from '@/services/orcamentos'
+import type { OrcamentoSalvo } from '@/services/orcamentos'
+import { useDuplicarOrcamento, useOrcamentos, useRemoverOrcamento } from '@/hooks/useOrcamentos'
 import { useOrcamento } from '@/hooks/useOrcamento'
 import { useConfig } from '@/hooks/useConfig'
 import { formatBRL } from '@/utils/money'
@@ -21,7 +17,13 @@ export function History() {
   const { load } = useOrcamento()
   const { config } = useConfig()
   const [busca, setBusca] = useState('')
-  const [lista, setLista] = useState<OrcamentoSalvo[]>(() => listarOrcamentos())
+  const { data: lista = [], isLoading, isError } = useOrcamentos()
+  const duplicar = useDuplicarOrcamento()
+  const remover = useRemoverOrcamento()
+  // Travas síncronas: desabilitar o botão depende de re-render, e dois cliques
+  // no mesmo tick criariam duas cópias ou duas exclusões.
+  const duplicandoRef = useRef(false)
+  const removendoRef = useRef(false)
 
   const grupos = useMemo(() => {
     const filtrado = busca.trim()
@@ -51,13 +53,24 @@ export function History() {
   }
 
   const handleDuplicar = (id: string) => {
-    if (duplicarOrcamento(id)) setLista(listarOrcamentos())
+    if (duplicandoRef.current) return
+    duplicandoRef.current = true
+    duplicar.mutate(id, {
+      onSettled: () => {
+        duplicandoRef.current = false
+      },
+    })
   }
 
   const handleRemover = (id: string, nome: string) => {
+    if (removendoRef.current) return
     if (window.confirm(`Excluir o orçamento de ${nome}? Essa ação não pode ser desfeita.`)) {
-      removerOrcamento(id)
-      setLista(listarOrcamentos())
+      removendoRef.current = true
+      remover.mutate(id, {
+        onSettled: () => {
+          removendoRef.current = false
+        },
+      })
     }
   }
 
@@ -80,11 +93,33 @@ export function History() {
     window.open(linkWhatsApp(texto, o.cliente.whatsapp), '_blank', 'noopener,noreferrer')
   }
 
+  if (isLoading) {
+    return (
+      <p role="status" className={styles.noResults}>
+        Carregando histórico…
+      </p>
+    )
+  }
+
+  if (isError) {
+    return (
+      <p role="alert" className={styles.noResults}>
+        Não foi possível carregar o histórico. Tente novamente.
+      </p>
+    )
+  }
+
   if (lista.length === 0) return <HistoryEmpty />
 
   return (
     <div className={styles.wrap}>
       <HistoryHeader total={lista.length} busca={busca} onBuscaChange={setBusca} />
+
+      {duplicar.isError || remover.isError ? (
+        <p role="alert" className={styles.noResults}>
+          Não foi possível concluir a ação. Verifique a conexão e tente novamente.
+        </p>
+      ) : null}
 
       {grupos.length === 0 && (
         <p className={styles.noResults}>Nenhum resultado para &quot;{busca}&quot;.</p>
@@ -101,6 +136,8 @@ export function History() {
                 validadeHoras={config.validade.horas}
                 onAbrir={handleAbrir}
                 onEnviarWhatsApp={handleEnviarWhatsApp}
+                duplicarPendente={duplicar.isPending}
+                removerPendente={remover.isPending}
                 onDuplicar={handleDuplicar}
                 onRemover={handleRemover}
               />

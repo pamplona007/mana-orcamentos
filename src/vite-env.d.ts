@@ -9,6 +9,8 @@ interface ImportMetaEnv {
   readonly VITE_FIREBASE_APP_ID?: string
   /** Liga o stub de autenticação usado apenas pelo Playwright. */
   readonly VITE_AUTH_E2E?: string
+  /** Liga o stub de persistência (Firestore em memória) usado pelo Playwright. */
+  readonly VITE_FIRESTORE_E2E?: string
 }
 
 interface ImportMeta {

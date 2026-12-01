@@ -6,8 +6,8 @@ Para regras de cálculo com fórmula e exemplos, ver [REGRAS-DE-NEGOCIO.md](REGR
 
 ## Visão em 30 segundos
 
-- **100% client-side.** Vite + React 19 + TypeScript servem uma SPA com cinco rotas (`/login` fora do shell + quatro privadas). Não há servidor de aplicação nem API própria; o **Firebase** é o backend: o **Auth** já protege as rotas e o **Firestore** entra no estágio seguinte.
-- **Estado de sessão no Firebase Auth; o resto é local.** O orçamento em edição vive em um `useReducer`; a configuração e o histórico vivem no `localStorage`. A sessão é resolvida pelo `AuthProvider` (`onAuthStateChanged` + persistência local) e a migração do histórico para o Firestore acontece no estágio seguinte do epic PAMP-288.
+- **100% client-side.** Vite + React 19 + TypeScript servem uma SPA com cinco rotas (`/login` fora do shell + quatro privadas). Não há servidor de aplicação nem API própria; o **Firebase** é o backend: o **Auth** protege as rotas e o **Firestore** guarda os orçamentos do usuário.
+- **Servidor no Firestore; o rascunho é local.** O orçamento em edição vive em um `useReducer`; o histórico é **estado de servidor**, lido do Firestore via **React Query** (escopado por `uid` e invalidado a cada mutação). A sessão é resolvida pelo `AuthProvider` (`onAuthStateChanged` + persistência local); só a configuração e o tema continuam no `localStorage`.
 - **O número é calculado no cliente**, em `src/utils/calculo.ts`, a partir dos preços da configuração.
 - **O PDF é o produto.** `@react-pdf/renderer` monta um documento colorido e outro preto e branco a partir das mesmas páginas e dos mesmos totais.
 - **A entrega é o WhatsApp** (link `wa.me` com texto gerado por template).
@@ -21,14 +21,15 @@ flowchart TD
     O -->|state| C[calcularTotais<br/>src/utils/calculo.ts]
     C -->|TotaisPorPlano| O
     O -->|state + totais| P[Preview<br/>src/pages/Preview]
-    P -->|botão Salvar| S[(localStorage<br/>mana-orcamentos:v1)]
+    P -->|botão Salvar (React Query)| S[(Firestore<br/>users/{uid}/orcamentos/{id})]
     P --> PC[OrcamentoPDF<br/>colorido]
     P --> PP[OrcamentoPDFPrint<br/>preto e branco]
     PC --> D1[Download .pdf]
     PP --> D2[Download -pb.pdf]
     P -->|template + dados| W[Link wa.me]
-    S --> H[Histórico]
+    S -->|useOrcamentos| H[Histórico]
     H -->|load| O
+    LS[(localStorage legado<br/>mana-orcamentos:v1)] -->|migra 1x no login| S
     H -->|reenviar| W
     CFG[ConfigProvider<br/>src/contexts] -->|preços · adicionais · validade · textos| O
     CFG -->|preços · textos · cardápio| P
@@ -49,17 +50,17 @@ O detalhe importante: **o Editor só alimenta o estado**. Ele não calcula nem e
 |---|---|
 | `index.html` | Documento HTML, tema escuro inicial, título e favicon (`/logo-mana.png`). |
 | `src/main.tsx` | Cria a raiz React e importa os estilos globais (`fonts.scss`, `tokens.scss`, `global.scss`). |
-| `src/App.tsx` | Compõe `ConfigProvider` → `AuthProvider` → `OrcamentoProvider` → `RouterProvider`. Declara `/login` fora do shell e, sob `RequireAuth` + `AppShell`, `/` (Editor), `/preview` (lazy), `/history` e `/settings`. |
+| `src/App.tsx` | Compõe `QueryClientProvider` → `ConfigProvider` → `AuthProvider` → `OrcamentoProvider` → `RouterProvider`. Declara `/login` fora do shell e, sob `RequireAuth` + `AppShell`, `/` (Editor), `/preview` (lazy), `/history` e `/settings`. Também monta o `QueryClient` (staleTime, `refetchOnWindowFocus: false`, retry com backoff) e o componente de migração do `localStorage` legado para o Firestore. |
 | `vite.config.ts` | Plugin React, alias `@ → ./src` e CORS em dev/preview. |
 | `vitest.config.ts` | Testes unitários: `jsdom`, `tests/setup.ts`, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
-| `playwright.config.ts` | E2E: `testDir: e2e/`, porta 5180 (sobrescrevível por `PLAYWRIGHT_PORT`), Chromium e `webServer` próprio com `VITE_AUTH_E2E=true`. Localmente `reuseExistingServer` reaproveita um dev server já aberto na porta — se ele não tiver a flag, rode em outra porta (`PLAYWRIGHT_PORT=5199 npm run test:e2e`). |
+| `playwright.config.ts` | E2E: `testDir: e2e/`, porta 5180 (sobrescrevível por `PLAYWRIGHT_PORT`), Chromium e `webServer` próprio com `VITE_AUTH_E2E=true` e `VITE_FIRESTORE_E2E=true` (auth e persistência em stubs, sem Firebase real). Localmente `reuseExistingServer` reaproveita um dev server já aberto na porta — se ele não tiver a flag, rode em outra porta (`PLAYWRIGHT_PORT=5199 npm run test:e2e`). |
 | `src/lib/firebase.ts` | Inicialização única do Firebase: valida as variáveis `VITE_FIREBASE_*` (erro `FirebaseConfigError` em pt-BR quando faltam) e expõe `firebase.app` / `firebase.auth` / `firebase.db` como singleton preguiçoso (`initializeApp`, `getAuth`, `getFirestore`). |
 | `src/services/auth.ts` | Serviço de Auth: `observarAuth` (`onAuthStateChanged`), `configurarPersistencia` (`browserLocalPersistence`), `entrar`, `cadastrar` e `sair`. O stub `criarServicoAuthE2E` entra no lugar do SDK quando `VITE_AUTH_E2E=true` em desenvolvimento — nunca em produção. |
 | `src/contexts/AuthProvider.tsx` / `authContext.ts` | Provider que resolve a sessão ao montar, expõe `user`, `loading`, `signIn`, `signUp` e `signOut`; o consumo é pelo hook `useAuth`. |
 | `src/components/RequireAuth/` | Guard das rotas privadas: `loading` → `SessionLoading`; sem usuário → `Navigate` para `/login` com `state.from` (path + busca + hash) para voltar após o login. |
 | `src/pages/Login/` / `src/components/LoginBrandPanel/` | Tela única de entrar/criar conta (React Hook Form + `authSchema`), com erros do Firebase traduzidos por `src/utils/authErrors.ts`, botão em estado de envio e redirecionamento para o destino guardado. |
 | `src/components/SessionLoading/` | Estado de carregamento da sessão, compartilhado entre o guard e o login. |
-| `src/vite-env.d.ts` | Tipagem das variáveis de ambiente do Vite (`ImportMetaEnv`), incluindo as chaves `VITE_FIREBASE_*`. |
+| `src/vite-env.d.ts` | Tipagem das variáveis de ambiente do Vite (`ImportMetaEnv`), incluindo `VITE_FIREBASE_*` e as flags de E2E `VITE_AUTH_E2E` / `VITE_FIRESTORE_E2E`. |
 | `firestore.rules` | Regras de segurança do Firestore: cada usuário só acessa `users/{uid}/**`; o resto é negado. Publicadas via console ou `firebase deploy --only firestore:rules`. |
 | `firebase.json` | Configuração da Firebase CLI, apontando o deploy das regras para `firestore.rules`. |
 | `.env.example` | Modelo das variáveis de ambiente do Firebase (sem valores); `.env` e `.env.local` ficam fora do git. |
@@ -93,10 +94,11 @@ As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig`
 | `src/hooks/useOrcamento.ts` | Hook de consumo do `OrcamentoContext`. Reexporta os tipos `State`/`LoadableState` de `src/types/orcamento.ts` (`:4`). |
 | `src/hooks/useConfig.ts` | Hook de consumo do `ConfigContext`. |
 | `src/hooks/useTheme.ts` | Tema claro/escuro persistido em `mana:theme`, aplicado como `data-theme` e `colorScheme` no `<html>`. |
+| `src/hooks/useOrcamentos.ts` | Hooks do React Query para o estado de servidor: `useOrcamentos` (query key `['orcamentos', uid]`, `enabled` só com usuário) e as mutations `useSalvarOrcamento`, `useRemoverOrcamento` e `useDuplicarOrcamento`, que invalidam a lista após cada escrita. |
 
 **Estado versus derivado:** só `state` é armazenado. `totais` é derivado por `useMemo` a partir de `state`, `config.pdf.precos` e `config.pdf.adicionais` (`src/contexts/OrcamentoProvider.tsx:19-27`). Não existe cache de cálculo.
 
-**Ciclo de vida do orçamento:** `buildInitialState(config)` define convidados, forma de pagamento e deslocamento a partir dos padrões do editor. `reset` volta a esse estado. `load` substitui o estado inteiro (usado pelo Histórico). Salvar não altera o estado em edição — apenas grava uma cópia em `src/services/orcamentos.ts`.
+**Ciclo de vida do orçamento:** `buildInitialState(config)` define convidados, forma de pagamento e deslocamento a partir dos padrões do editor. `reset` volta a esse estado. `load` substitui o estado inteiro (usado pelo Histórico). Salvar não altera o estado em edição — apenas grava uma cópia no Firestore via `useSalvarOrcamento`.
 
 ### 4. Domínio (`src/utils/`)
 
@@ -131,7 +133,8 @@ Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` s
 | Módulo | Chave | Responsabilidade |
 |---|---|---|
 | `src/services/config.ts` | `mana-config:v1` | `obterConfig` (`:22-29`, lê, sanitiza e regrava se divergir), `salvarConfig` (`:31-33`), `restaurarConfig` (`:35-37`), `exportarConfig` (`:39-41`), `importarConfig` (`:47-57`). |
-| `src/services/orcamentos.ts` | `mana-orcamentos:v1` | `listarOrcamentos` (`:38-42`, ordem decrescente por `criadoEm`), `obterOrcamento` (`:44-46`), `salvarOrcamento` (`:48-59`, upsert por id), `removerOrcamento` (`:61-66`), `duplicarOrcamento` (`:68-81`, novo id e sufixo "(cópia)"), `isOrcamentoSalvo` (validação estrutural mínima). |
+| `src/services/firestoreOrcamentos.ts` | Firestore `users/{uid}/orcamentos/{id}` | Implementação real com `getDocs`/`getDoc`/`setDoc`/`deleteDoc`, sempre escopada pelo `uid`. Expõe `ServicoOrcamentos` (listar, obter, salvar, remover, duplicar, migrarLocais) e escolhe o stub `criarServicoOrcamentosE2E` (localStorage, escopado por `uid`) quando `VITE_FIRESTORE_E2E=true` em dev. A migração importa o legado uma vez por navegador e marca `mana-orcamentos:migrado`. |
+| `src/services/orcamentos.ts` | `mana-orcamentos:v1` | **Legado** (localStorage): `listarOrcamentos`, `obterOrcamento`, `salvarOrcamento`, `removerOrcamento` e `duplicarOrcamento`. Só é lido pela migração; nenhuma tela escreve mais aqui. `OrcamentoSalvo` continua definido neste módulo e é importado pela camada do Firestore. |
 
 `OrcamentoSalvo = Orcamento & { totais: TotaisPorPlano }` (`:3-5`): o histórico guarda **um retrato dos totais** no momento em que foi salvo, não recalcula ao abrir. Reabrir carrega o `Orcamento` (sem os totais) no provider e o cálculo é refeito com a config atual — por isso um orçamento antigo pode exibir números diferentes dos gravados.
 
@@ -305,7 +308,7 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 35. ✅ **Resolvido na PAMP-284.** A descrição antiga estava desatualizada: o projeto usa **oxlint** (`.oxlintrc.json` com `react/rules-of-hooks` e `react/only-export-components`), não ESLint, e a regra `react/set-state-in-effect` nunca fez parte do linter configurado. O padrão real — `setState` síncrono em `useEffect` no badge de "Salvo" de `src/components/AppShell/index.tsx` — foi eliminado: o badge agora nasce do valor inicial e o timeout de 1,6 s é agendado no callback (não em efeito). `npm run lint` sai limpo.
 36. ✅ **Resolvido na PAMP-285.** Cobertura ampla, mas não total: 44 arquivos / 470 casos; `npm run test:coverage` fecha em **97,76% statements, 90,22% branches, 98,03% functions e 99,14% lines**. O `vitest.config.ts` agora impõe limiar por área também para `src/components/**` (90/75/90/90), `src/pages/**` (90/85/90/90) e `src/pdf/**` (90/85/90/90), somados aos de `src/utils/**`, `src/services/**`, `src/schemas/**` e `src/contexts/**`; medição de referência: components 98,22/85,21/98,68/98,74, pages 100/95/100/100 e pdf 97,92/93,75/100/100 (statements/branches/functions/lines). O limiar de `src/pdf/**` mede a lógica do PDF (`utils.ts`, `fontkit.ts`, fontes), levada a 100% de linhas na PAMP-285 com testes de `pdfFormatBRL` e do fallback do fontkit; as páginas do documento (`src/pdf/pages/**`) seguem validadas por E2E e o V8 as reporta como 0/0 por serem lidas como `?raw` em `tests/unit/estrutura.test.ts` — o teste de consistência trava os textos/números derivados.
 37. ✅ **Resolvido na PAMP-286.** `vite.config.ts` passou a declarar `build.rolldownOptions.output.codeSplitting` (Vite 8/Rolldown) com dois grupos: `pdf-renderer` isola `@react-pdf/**` e suas dependências exclusivas de PDF (`pdfkit`, `fontkit`, `yoga-layout`, `linebreak`, `jay-peg`, `png-js`, `brotli`, `restructure`, `unicode-*`, `abs-svg-path`); `react-vendor` (`react`, `react-dom`, `scheduler`) fica com prioridade maior para o React compartilhado não ser arrastado para o chunk do PDF — sem isso o Rolldown o colocava no renderer e a entrada passava a baixá-lo. Resultado do `npm run build`: o chunk do Preview caiu de **1.819,55 kB (gzip 729,84 kB)** para **618,63 kB (gzip 285,08 kB)** e o renderer virou um chunk lazy de **1.197,24 kB (gzip 442,81 kB)**, importado só pela rota Preview. A carga inicial ficou praticamente igual — **index 279,11 kB (gzip 85,39 kB) + react-vendor 222,51 kB (gzip 69,61 kB) + runtime 0,71 kB = 502,33 kB (gzip 155,42 kB)**, contra **498,90 kB (gzip 153,39 kB)** antes — e o `index.html` não pré-carrega o `pdf-renderer`. `tests/unit/bundleSplit.test.ts` garante esse grafo rodando o build e checando que a entrada não importa o chunk de PDF.
-38. **Backend/auth/sync adiados no MVP — em resolução.** O estágio 1 do epic PAMP-288 (PAMP-290) instalou o SDK do Firebase, o módulo de inicialização, as variáveis de ambiente (`VITE_FIREBASE_*`) e as regras do Firestore. O estágio 2 (PAMP-291) ligou o **Auth**: login, cadastro, logout, sessão persistente e rotas protegidas. Falta o estágio 3 (persistência no Firestore): histórico e config continuam por navegador e se perdem ao limpar os dados do site até lá.
+38. ✅ **Resolvido no estágio 3 do epic PAMP-288 (PAMP-292).** O SDK (PAMP-290), o Auth (PAMP-291) e a persistência no Firestore (PAMP-292) estão ligados: os orçamentos do usuário autenticado vão para `users/{uid}/orcamentos/{id}`, lidos via React Query e isolados pelas regras do Firestore. O `localStorage` legado é importado uma vez por navegador. Só a **configuração da pizzaria** e o **tema** continuam locais — decisão mantida neste estágio (config ir para a nuvem seria outra issue).
 39. ✅ **Resolvido no estágio 3.** `src/utils/whatsapp.ts`, `src/utils/datas.ts` e `src/utils/orcamento.ts` passaram a ser consumidos por Preview, Histórico e Configurações.
 40. **Auth eager e stub de E2E no bundle — follow-up.** O `firebase-vendor` (~159 kB gzip) é carregado na entrada porque o `AuthProvider` resolve a sessão antes de renderizar; avaliar inicialização do Auth por `import()` dinâmico para encurtar o first paint do `/login`. O `criarServicoAuthE2E` também viaja no bundle (gate `!PROD && DEV && VITE_AUTH_E2E`; produção nunca ativa) — isolá-lo num módulo carregado só em dev é melhoria de arrumação. Nenhum dos dois afeta o gate de produção e o `pdf-renderer` segue lazy.
 

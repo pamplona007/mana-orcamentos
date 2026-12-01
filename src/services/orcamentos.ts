@@ -24,7 +24,7 @@ function writeAll(list: OrcamentoSalvo[]): void {
   window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list))
 }
 
-function isOrcamentoSalvo(value: unknown): value is OrcamentoSalvo {
+export function isOrcamentoSalvo(value: unknown): value is OrcamentoSalvo {
   if (typeof value !== 'object' || value === null) return false
   const o = value as Record<string, unknown>
   return (
