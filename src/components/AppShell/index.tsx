@@ -7,12 +7,12 @@ import { useTheme } from '@/hooks/useTheme'
 const SAVED_BADGE_DURATION_MS = 1600
 
 type AppShellProps = {
-  showSavedBadge?: boolean
+  initialShowSavedBadge?: boolean
 }
 
 export type AppShellCtx = { showSavedBadge: () => void }
 
-export function AppShell({ showSavedBadge: initialShowSavedBadge = false }: AppShellProps = {}) {
+export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) {
   const { theme, toggle } = useTheme()
   const [savedVisible, setSavedVisible] = useState(initialShowSavedBadge)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -33,12 +33,15 @@ export function AppShell({ showSavedBadge: initialShowSavedBadge = false }: AppS
   }, [clearHideTimer])
 
   const showSavedBadge = useCallback(() => {
+    // Enquanto o timer está ativo o badge já está visível: preserva o
+    // comportamento original de não reiniciar a janela de 1,6 s.
+    if (hideTimer.current !== null) return
     setSavedVisible(true)
     scheduleHide()
   }, [scheduleHide])
 
-  // O badge inicial (vindo de uma prop) também some sozinho; a limpeza do timer
-  // evita setState após o unmount. O disparo manual reagenda o timer no callback.
+  // O badge inicial (via prop) também some sozinho; a limpeza do timer evita
+  // setState após o unmount. Nenhum setState é feito de forma síncrona no efeito.
   useEffect(() => {
     if (initialShowSavedBadge) scheduleHide()
     return clearHideTimer
