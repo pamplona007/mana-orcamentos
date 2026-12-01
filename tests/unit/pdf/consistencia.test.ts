@@ -4,6 +4,7 @@ import {
   PLANO_TOTAL_KEY,
   contarSabores,
   linhaDesconto,
+  pdfFormatBRL,
   pessoasPorPizzaTexto,
   substituirContagemSabores,
   textoBonusDeslocamento,
@@ -46,6 +47,15 @@ describe('contarSabores', () => {
     expect(substituirContagemSabores('30 sabores tradicionais e especiais', 27)).toBe(
       '27 sabores tradicionais e especiais',
     )
+  })
+})
+
+describe('pdfFormatBRL', () => {
+  // Tipografia de preço do PDF: o valor numérico vira inteiro + centavos,
+  // separados para compor o "R$" menor e os centavos sobrescritos.
+  it('separa a parte inteira e os centavos do valor formatado', () => {
+    expect(pdfFormatBRL(1234.5)).toEqual({ cifrao: 'R$', inteiro: '1.234', centavos: '50' })
+    expect(pdfFormatBRL(78.5)).toEqual({ cifrao: 'R$', inteiro: '78', centavos: '50' })
   })
 })
 

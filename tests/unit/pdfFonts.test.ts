@@ -55,6 +55,20 @@ describe('fontes do PDF', () => {
     const depois = criarFonte(amostraTtfPdf)
     expect(depois.getGlyph(idVazio).cbox).toMatchObject({ minX: 0, minY: 0, maxX: 0, maxY: 0 })
   })
+
+  it('preserva a caixa dos glifos com contorno (só o glifo vazio é corrigido)', () => {
+    corrigirFontkit()
+    const fonte = criarFonte(amostraTtfPdf)
+    const { offsets } = fonte.loca
+    const id = offsets.findIndex(
+      (offset, i, todos) => i + 1 < todos.length && offset !== todos[i + 1],
+    )
+    if (id < 0) throw new Error('nenhum glifo com contorno encontrado na amostra')
+
+    const caixa = fonte.getGlyph(id).cbox
+    expect(caixa.maxX).toBeGreaterThan(0)
+    expect(caixa.maxY).toBeGreaterThan(0)
+  })
 })
 
 describe('index.html', () => {
