@@ -1,15 +1,19 @@
 import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useOrcamento } from '@/hooks/useOrcamento'
+import { useConfig } from '@/hooks/useConfig'
 import { AddonToggle } from '@/components/AddonToggle'
 import { EditorField } from '@/components/EditorField'
 import { deslocamentoSchema } from '@/schemas/editorSchema'
 import { OPCIONAIS } from '@/services/planos'
+import { formatBRL } from '@/utils/money'
 import type { Deslocamento } from '@/types/orcamento'
 import styles from './styles.module.scss'
 
 export function EditorDeslocamento() {
   const { state, setDeslocamento } = useOrcamento()
+  const { config } = useConfig()
+  const valorPadraoLabel = `~${formatBRL(config.editor.deslocamentoPadrao.valor)}`
   const { control } = useForm<Deslocamento>({
     resolver: zodResolver(deslocamentoSchema),
     values: state.deslocamento,
@@ -31,7 +35,7 @@ export function EditorDeslocamento() {
           <AddonToggle
             label={OPCIONAIS.deslocamento.label}
             descricao={OPCIONAIS.deslocamento.descricao}
-            valor={OPCIONAIS.deslocamento.valor}
+            valor={valorPadraoLabel}
             checked={field.value}
             onChange={(next) => {
               field.onChange(next)

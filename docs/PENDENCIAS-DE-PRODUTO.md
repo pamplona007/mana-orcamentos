@@ -13,6 +13,31 @@ resolvidas de forma provisória, divergente ou apenas textual no código.
 > (PAMP-232) que consome esta lista. Nenhuma decisão abaixo deve ser implementada sem a
 > resposta do Lucas — o código atual é a referência do comportamento vigente.
 
+## Atualização do estágio 10 (PAMP-232)
+
+O estágio de correções fechou os defeitos objetivos e os ajustes de consistência que **não
+mudam regra comercial**:
+
+- **Contagem de sabores (#8):** o PDF deixou de usar literais ("26"/"30") e passa a derivar
+  de `SALGADOS + DOCES` do cardápio configurado (27 por padrão). "Uma pizza a cada 1,6 pessoa"
+  virou o valor real (1,67), derivado de `PIZZAS_POR_CONVIDADO`.
+- **Bônus de deslocamento (#12):** passou a ser renderizado no comparativo a partir de
+  `config.pdf.adicionais.limiteKmDeslocamento` (opção 1: só a promessa, sem cálculo por km).
+- **Desconto manual (#3):** o PDF agora imprime o desconto negociado em cada plano. O
+  **escopo** comercial (todos os planos vs só Premium) continua em aberto para o Lucas.
+- **Mensagem de WhatsApp (#13):** as três telas usam a mesma função
+  (`condicaoPagamento`) e derivam percentual e parcelas da config.
+- **Rótulo do deslocamento no Editor (#26 da ARQUITETURA):** deriva de
+  `config.editor.deslocamentoPadrao.valor`.
+- **Rascunho (#5):** o critério continua sendo a janela de 5 min até a decisão do Lucas.
+- **Defeitos objetivos de cálculo/persistência** (`parseBRL`, parcelamento, identidade de
+  estado, `exportarFn`) foram corrigidos com testes de regressão.
+
+As decisões que ainda dependem do Lucas estão consolidadas na **PAMP-267** ("Decisões de
+produto pendentes do estágio de correções"): preço "à vista" (#2), pizzas do plano 4 (#6),
+total ao vivo no Editor (#14), critério de "Rascunho" (#5), origem da validade (#5), copy
+"30% no Pix" e maturação da massa (#7) e exibição da última parcela.
+
 ## Resumo
 
 | # | Pendência | Área | Classificação |
@@ -89,8 +114,9 @@ avisa que o percentual global deixa de valer.
 
 **Contexto.** O Editor diz que o desconto é "aplicado sobre o total do plano Premium
 (referência) e aparece no PDF" (`src/components/EditorDesconto/index.tsx:27-30`). O código
-aplica o desconto a **todos os 4 planos** (`src/contexts/OrcamentoProvider.tsx:19-27`) e o
-valor **nunca é impresso no PDF** (nenhuma página lê `descontoAplicado`).
+aplica o desconto a **todos os 4 planos** (`src/contexts/OrcamentoProvider.tsx:19-27`). Desde
+o estágio 10 (PAMP-232) o valor é impresso no comparativo e na página do plano 4; o que
+continua em aberto é o **escopo** (todos vs só Premium).
 
 **Opções.**
 1. Desconto em todos os planos e impresso em cada card/página (comportamento atual + copy
@@ -198,11 +224,8 @@ config para o texto não contradizer o comparativo.
 ## 8. Contagem de sabores ("26" vs 27 vs "30") — `melhoria`
 
 **Contexto.** A lista canônica tem 21 salgados + 6 doces = **27** sabores
-(`src/services/cardapio.ts:8-37,52-54`), mas o título do cardápio diz **"26 sabores"**
-(`src/pdf/pages/PageCardapio.tsx:290`), o plano 4 e os inclusos dos planos dizem **"30
-sabores"** (`src/pdf/pages/PageUnidade.tsx:244`, `src/services/planos.ts:112,135,146,158`),
-e a tela de Configurações usa placeholders "21/6"
-(`src/components/SettingsCardapio/index.tsx:56,81`).
+(`src/services/cardapio.ts`). Desde o estágio 10 (PAMP-232) o PDF deriva a contagem de
+`contarSabores(config)` (`src/pdf/utils.ts`) e não usa mais os literais "26"/"30".
 
 **Opções.**
 1. Padronizar em **27** e derivar o número das listas (nunca digitar à mão).
@@ -273,9 +296,9 @@ incluído.
 ## 12. Bônus "deslocamento até 25 km" nunca aplicado — `melhoria`
 
 **Contexto.** Todos os planos declaram o bônus (`src/services/planos.ts:91,115,138,161`),
-mas ele não é renderizado em nenhum PDF nem tela;
-`config.pdf.adicionais.limiteKmDeslocamento` é write-only; `validarDeslocamento`
-(`src/utils/calculo.ts:108-123`) é código morto.
+mas ele não é aplicado em cálculo. Desde o estágio 10 (PAMP-232) ele é **impresso** no
+comparativo a partir de `config.pdf.adicionais.limiteKmDeslocamento` (que deixou de ser
+write-only) e `validarDeslocamento` (código morto) foi removida.
 
 **Opções.**
 1. Renderizar o bônus no comparativo/capa e não aplicar nenhum cálculo (só promessa).

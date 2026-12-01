@@ -1,6 +1,11 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer'
 import { PDF_THEME, PRINT_THEME, type PdfTheme } from '../styles'
-import { pdfFormatBRL } from '../utils'
+import {
+  contarSabores,
+  linhaDesconto,
+  pdfFormatBRL,
+  pessoasPorPizzaTexto,
+} from '../utils'
 import { PLANO_POR_ID } from '@/services/planos'
 import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
@@ -185,6 +190,10 @@ export function PageUnidade(props: PageUnidadeProps) {
   const fmtPizza = pdfFormatBRL(PLANO_POR_ID.unidade.precoPizzaAvista ?? total.precoPessoaUsado)
   const fmtPizzaCard = pdfFormatBRL(total.precoPessoaUsado)
   const fmtParcela = pdfFormatBRL(total.parcela10x)
+  const totalSabores = contarSabores(props.config)
+  const desconto = linhaDesconto(total)
+  const pessoasPorPizza = pessoasPorPizzaTexto()
+  const pctDesconto = Math.round(props.config.pdf.adicionais.descontoAvista * 100)
 
   return (
     <Page size="A4" style={styles.page}>
@@ -235,13 +244,13 @@ export function PageUnidade(props: PageUnidadeProps) {
         </Text>
         <Text style={styles.paragraph}>
           Cobramos por pizza que sai do forno, não por convidado. A regra é simples:
-          <Text style={styles.paragraphBold}> uma pizza a cada 1,6 pessoa </Text>
+          <Text style={styles.paragraphBold}> uma pizza a cada {pessoasPorPizza} pessoas </Text>
           garante fartura sem desperdício. Para {totalPessoas} pessoas, sugerimos
           <Text style={styles.paragraphBold}> {pizzasSugeridas} pizzas</Text>, mas você
           paga só o que sair do forno.
         </Text>
         <Text style={styles.paragraph}>
-          Os 30 sabores do cardápio (veja na página anterior) ficam expostos com nome e
+          Os {totalSabores} sabores do cardápio (veja na página anterior) ficam expostos com nome e
           ingredientes. Quem tem restrição vê antes de pegar. Reposição contínua durante
           as 3 horas de serviço.
         </Text>
@@ -254,7 +263,8 @@ export function PageUnidade(props: PageUnidadeProps) {
         <Text style={styles.calloutPrice}>
           {fmt.cifrao} {fmt.inteiro},{fmt.centavos}
         </Text>
-        <Text style={styles.calloutDiscount}>À vista no Pix, com 15% de desconto</Text>
+        <Text style={styles.calloutDiscount}>À vista no Pix, com {pctDesconto}% de desconto</Text>
+        {desconto && <Text style={styles.calloutDiscount}>{desconto}</Text>}
         <Text style={styles.calloutPriceLabel}>
           ou {numParcelas}x de {fmtParcela.cifrao} {fmtParcela.inteiro},{fmtParcela.centavos} no cartão
         </Text>
