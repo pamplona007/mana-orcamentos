@@ -650,8 +650,8 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 | `dataValidade` (`src/utils/validade.ts`) | `criadoEm + horas` em tempo absoluto | **Não** (só teste) |
 
 - Dinheiro: `src/utils/money.ts:1-37`.
-- Datas/PDF: `src/pdf/utils.ts:1-14` (a formatação por extenso agora é a mesma de
-  `src/utils/datas.ts:11-21`).
+- Datas/PDF: `src/pdf/utils.ts:9` (`pdfData`, que reexporta a mesma formatação por extenso de
+  `src/utils/datas.ts:11-21`) e `src/pdf/utils.ts:52-55` (`pdfFormatBRL`).
 - Observação: `formatarData` fixa meio-dia quando recebe data sem hora
   (`src/utils/datas.ts:13`), para evitar deslocamento de fuso.
 - Formatação de moeda: a Capa passou a usar `formatBRL` de `src/utils/money.ts` (antes refazia `toLocaleString` inline).
