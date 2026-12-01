@@ -263,12 +263,12 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 ### Cálculo e dinheiro
 
 10. ✅ **Resolvido na PAMP-267.** Os quatro campos "à vista" foram removidos da configuração; o preço de tabela (`precos[plano].parcelado`) e o percentual global de desconto são a fonte única do valor Pix (`src/utils/calculo.ts:43,77`). Configs antigas com `avista` são ignoradas na leitura.
-11. **Deslocamento e desconto manual entram nos quatro planos ao mesmo tempo.** ✅ A copy do Editor foi alinhada (desconto em cada plano) e o PDF imprime a linha de desconto negociado. O **escopo** comercial continua em aberto (PAMP-267).
+11. **Deslocamento e desconto manual entram nos quatro planos ao mesmo tempo.** ✅ A copy do Editor foi alinhada (desconto em cada plano) e o PDF imprime a linha de desconto negociado. O **escopo** comercial foi confirmado pelo cliente em 2026-12-01 (PAMP-275): o desconto vale para todos os planos.
 12. ✅ **Resolvido no estágio 10 (PAMP-262).** `formatCentavos` trabalha em centavos inteiros com sinal próprio: `-1,5` formata como `"-1,50"`.
 13. ✅ **Resolvido no estágio 10 (PAMP-262/PAMP-232).** `parseBRL` trata ponto único com 1–2 casas como decimal (`"12.5"` → `12.5`), mantém `"1.000"` como milhar e devolve `null` para entrada inválida.
 14. ✅ **Aritmética resolvida no estágio 10 (PAMP-232).** `distribuirParcelas` faz a última parcela absorver a diferença e `Totais` expõe `ultimaParcela`; a exibição da linha de ajuste é decisão de produto (PAMP-267).
 15. ✅ **Resolvido no estágio 10 (PAMP-262).** `dataValidade` soma em tempo absoluto (`getTime() + horas * 3_600_000`); 48h continuam 48h em transições de DST.
-16. ✅ **Resolvido no estágio 10 (PAMP-232).** `validarDeslocamento` (código morto) foi removido; o bônus de deslocamento é renderizado a partir de `limiteKmDeslocamento`, que deixou de ser write-only. `BATE_LIMITE_HORAS` (`src/services/precos.ts`) também não tem consumidor.
+16. ✅ **Resolvido no estágio 10 (PAMP-232).** `validarDeslocamento` (código morto) foi removido; o bônus de deslocamento é renderizado a partir de `limiteKmDeslocamento`, que deixou de ser write-only. `BATE_LIMITE_HORAS` (`src/services/precos.ts`) também não tem consumidor — mantido assim por decisão do cliente (PAMP-278: a hora extra é apenas informativa).
 
 ### Estado e persistência
 
@@ -283,7 +283,7 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 ### UI e produto
 
 25. **O Editor não mostra total ao vivo.** ✅ Resolvido na PAMP-267: não faremos; a promessa foi removida do `PRODUCT.md` e os totais continuam disponíveis apenas no Preview/PDF.
-26. ✅ **Resolvido no estágio 10 (PAMP-232).** O rótulo do deslocamento deriva de `config.editor.deslocamentoPadrao.valor`; `OPCIONAIS.deslocamento` guarda só rótulo/descrição.
+26. ✅ **Resolvido no estágio 10 (PAMP-232).** O rótulo do deslocamento deriva de `config.editor.deslocamentoPadrao.valor`; `OPCIONAIS.deslocamento` guarda só rótulo/descrição. A descrição ("acima de 25 km") passa a derivar de `limiteKmDeslocamento` na PAMP-298, eliminando o literal duplicado.
 27. ✅ **Resolvido no estágio 3.** `src/pages/Settings/index.tsx` foi reduzido a 38 linhas e as seções foram extraídas para `src/components/Settings*`.
 28. ✅ **Resolvido no estágio 3.** Dois componentes mortos sem consumidor (um exibidor de preço e um badge) foram removidos.
 29. ✅ **Resolvido no estágio 10 (PAMP-232).** `GuestBreakdown` usa `calcularPizzasSugeridas`.
@@ -310,6 +310,6 @@ O inventário do epic PAMP-221 previa `src/services/`, `src/contexts/`, `src/uti
 - [README](../README.md) — o que é, como rodar, scripts e estrutura.
 - [REGRAS-DE-NEGOCIO.md](REGRAS-DE-NEGOCIO.md) — regras com fórmula e referência de código.
 - [GLOSSARIO.md](GLOSSARIO.md) — vocabulário do domínio.
-- [PENDENCIAS-DE-PRODUTO.md](PENDENCIAS-DE-PRODUTO.md) — decisões abertas com o cliente.
+- [PENDENCIAS-DE-PRODUTO.md](PENDENCIAS-DE-PRODUTO.md) — pendências de produto e o registro das decisões fechadas com o cliente.
 - [CLAUDE.md](../CLAUDE.md) — convenções de código e regras que não devem mudar sem o cliente.
 - [PRODUCT.md](../PRODUCT.md) — contexto de produto e princípios.

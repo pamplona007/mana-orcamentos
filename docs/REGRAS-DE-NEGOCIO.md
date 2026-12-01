@@ -100,8 +100,10 @@ adultosEquivalentes = max(0, adultos)
 **Exemplo:** 20 adultos + 10 crianças de 5–9 + 5 crianças de 0–4
 → `20 + 10×0,5 + 5×0 = 25` adultos equivalentes.
 
-**Status:** implementada, mas os multiplicadores são **constantes literais** e o
-`PRODUCT.md` os marca como "a confirmar com Lucas" (`PRODUCT.md:48-49`). Ver pendência 1.
+**Status:** ✅ **regra confirmada pelo cliente em 2026-12-01** (PAMP-274 — "Mantemos como
+está"): 0–4 anos grátis e 5–9 anos meia são **contrato comercial**. Os multiplicadores seguem
+como constantes literais (`src/utils/convidados.ts:4-5`) — não são configuráveis, por decisão
+do cliente. A pendência 1 está resolvida.
 
 ---
 
@@ -222,7 +224,7 @@ A ordem é fixa e igual para todos os planos:
 
 ## 7. Deslocamento
 
-✅ **Implementada** / ⚠️ **Divergente quanto ao escopo**
+✅ **Implementada**
 
 ```
 valorDeslocamento = ativo ? max(0, valor) : 0
@@ -237,11 +239,10 @@ base              = subtotal + valorDeslocamento
 
 **Exemplo:** Premium (25 adultos) + deslocamento R$ 150,00 → base R$ 3.090,00.
 
-**Divergência:** o Editor descreve o deslocamento como adicional e o PDF diz que ele está
-"já incluído nos valores abaixo" de todos os planos
-(`src/pdf/pages/PageComparativo.tsx`), o que é coerente com o código. O bônus "até 25 km"
-(§15) passou a ser impresso a partir de `limiteKmDeslocamento`, mas não há cálculo por km.
-Ver pendência 4.
+**Escopo confirmado pelo cliente em 2026-12-01** (PAMP-276 — "mantemos"): o deslocamento é
+um **valor único digitado pelo vendedor**, somado a **todos os planos** e só quando o toggle
+está ativo. Não há cálculo por km, e o bônus "até 25 km" (§15) é só promessa comercial. A
+pendência 4 está resolvida.
 
 ---
 
@@ -271,8 +272,11 @@ se tipo == 'absoluto':
 
 ✅ **Consistência aplicada no estágio 10 (PAMP-232):** a copy do Editor passou a dizer que
 o desconto vale para cada plano, e o PDF imprime a linha "Desconto negociado" no comparativo
-e na página do plano 4. O **escopo** (todos os planos vs só Premium) continua em decisão na
-pendência 3.
+e na página do plano 4.
+
+✅ **Escopo confirmado pelo cliente em 2026-12-01** (PAMP-275 — "Mantemos como está"): o
+desconto manual vale para **todos os 4 planos** e é impresso em cada um deles. A pendência 3
+está resolvida.
 
 ---
 
@@ -388,7 +392,11 @@ evento."*
 - `src/pdf/pages/PageCondicoes.tsx:60` (página única, compartilhada pelas variantes colorida e P&B).
 
 Não há nenhuma validação de data, cobrança, lembrete ou campo que implemente essa regra.
-O app aceita qualquer data (inclusive passada) e não bloqueia a geração. Ver pendência 10.
+O app aceita qualquer data (inclusive passada) e não bloqueia a geração.
+
+✅ **Mantido informativo por decisão do cliente em 2026-12-01** (PAMP-279 — "Vamos manter do
+jeito que está, somente informativo."). Se a regra virar cobrança, lembrete ou bloqueio, é
+outra epic.
 
 ---
 
@@ -405,7 +413,9 @@ poderá sofrer alteração."*
 - O app **não tem campo de horário do evento** — só a data (`src/components/EditorEvento/index.tsx`).
 - Não existe cálculo de hora extra nem adicional por horário.
 
-Ver pendência 9.
+✅ **Mantido informativo por decisão do cliente em 2026-12-01** (PAMP-278 — "Mantemos somente
+informativo, alteramos noutra epic quando a dúvida for tirada com o cliente"). O
+`BATE_LIMITE_HORAS` continua sem consumidor.
 
 ---
 
@@ -422,7 +432,10 @@ write-only.
 - O valor do deslocamento continua digitado manualmente e cobrado de todos os planos (§7),
   sem cálculo por km.
 
-Ver pendência 12 (opção 1 aplicada; opção 3 fica para a v2).
+✅ **Opção 1 confirmada pelo cliente em 2026-12-01** (PAMP-281): o bônus é **só promessa
+comercial** — não isenta, não cobra, não é calculado por km. A pendência 12 está resolvida. A
+limpeza dos literais "25 km" duplicados em `src/services/planos.ts` (o número passa a vir só
+de `config.pdf.adicionais.limiteKmDeslocamento`) está em andamento na **PAMP-298**.
 
 ---
 
@@ -444,7 +457,11 @@ Dois adicionais opcionais existem no cardápio:
   não os menciona. O PDF ainda diz "Adicionais opcionais não estão incluídos neste total"
   (`src/pdf/pages/PageUnidade.tsx:124`).
 
-Ver pendência 11.
+✅ **Decisão do cliente em 2026-12-01** (PAMP-280 — "Vamos manter como catálogo informativo"):
+os adicionais continuam **fora de qualquer total** — o cliente escolhe à parte e o app não os
+soma. A pendência 11 está resolvida. Resíduo: o aviso "não estão incluídos neste total"
+aparece **só na página do plano 4**, não na página do cardápio — alinhamento de copy que fica
+para uma epic futura, junto com a decisão de somá-los.
 
 ---
 
@@ -468,6 +485,11 @@ A lista canônica é `src/services/cardapio.ts:8-37` (`SABORES`), com as listas 
 
 ✅ Desde o estágio 10 (PAMP-232) o PDF não usa mais literais "26"/"30": a contagem vem de
 `contarSabores(config)` em `src/pdf/utils.ts` (respeita o cardápio customizado).
+
+✅ **Decisão do cliente em 2026-12-01** (PAMP-277 — "Faça a contagem ser dinâmica, a partir do
+número de sabores cadastrados"): a contagem exibida passa a ser **sempre** a do cardápio
+configurado, sem nenhum número escrito à mão. A limpeza dos literais residuais ("30 sabores"
+nos planos e os placeholders "21/6") está em andamento na **PAMP-297**.
 
 Além disso:
 - O cardápio respeita `config.pdf.cardapio.salgadosCustomizados` /
@@ -684,13 +706,14 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 |---|---|---|
 | ~~`validarDeslocamento`~~ | removida no PAMP-232 | — |
 | `dataValidade` | `src/utils/validade.ts` | Usada pelo Histórico e pelo Preview/PDF (fonte única da validade) |
-| `BATE_LIMITE_HORAS` | `src/services/precos.ts:18` | Nunca lido |
+| `BATE_LIMITE_HORAS` | `src/services/precos.ts:18` | Nunca lido — mantido como **informativo** (PAMP-278) |
 | `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA` | `src/services/precos.ts:13-14` | Só reexportados em `OPCIONAIS` como texto |
 | `Plano.saboresPremium` | `src/services/planos.ts:42,71` | Nenhum código lê; o cardápio usa `SABORES_PREMIUM` de `src/services/cardapio.ts` |
 | `parseBRL`, `formatCentavos` | `src/utils/money.ts:20-30` | Só testes |
 | `precoPizzaParcelado` | `src/services/planos.ts:38,152` | Nunca lido: o plano 4 calcula com `precoPessoaParcelado` (`src/utils/calculo.ts:46`) |
 | `config.pdf.adicionais.limiteKmDeslocamento` | `src/types/config.ts` | Usado no bônus impresso no comparativo (`textoBonusDeslocamento`) |
-| Bônus `'Deslocamento até 25 km'` | `src/services/planos.ts` | Renderizado a partir de `config.pdf.adicionais.limiteKmDeslocamento` |
+| Bônus `'Deslocamento até 25 km'` | `src/services/planos.ts` | Campo `Plano.bonus` **sem consumidor**; o bônus impresso no PDF vem de `config.pdf.adicionais.limiteKmDeslocamento`. Literal duplicado eliminado na PAMP-298 |
+| `Plano.descricao` | `src/services/planos.ts:31,141` | Nenhum fluxo lê; o texto do plano 4 carrega um literal de sabores — removido na PAMP-297 |
 
 > **Não é código morto:** `Plano.destaquesPremium` (`src/services/planos.ts:43,72-88`) é
 > **renderizado** no card do Premium no comparativo
@@ -700,23 +723,24 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 
 | # | Divergência | Pendência |
 |---|---|---|
-| 1 | Multiplicadores infantis são constantes não confirmadas | 1 |
+| 1 | ~~Multiplicadores infantis são constantes não confirmadas~~ — resolvido (PAMP-274: regra confirmada) | — |
 | 2 | ~~Preço "à vista" configurável é ignorado~~ — resolvido (campos removidos) | — |
-| 3 | Desconto manual vale para os 4 planos (exibição já corrigida; escopo em aberto) | 3 |
-| 4 | Deslocamento é somado a todos os planos | 4 |
+| 3 | ~~Desconto manual vale para os 4 planos~~ — resolvido (PAMP-275: escopo confirmado) | — |
+| 4 | ~~Deslocamento é somado a todos os planos~~ — resolvido (PAMP-276: confirmado) | — |
 | 5 | ~~Validade calculada de duas origens~~ — resolvido (`criadoEm + horas`) | — |
 | 6 | ~~PDF do plano 4 recalcula pizzas com pessoas brutas~~ — resolvido | — |
 | 7 | ~~"30% do valor no Pix" vs 15%~~ — resolvido (sinal × desconto separados) | — |
 | 8 | ~~"26 sabores" vs 27 vs "30"~~ — resolvido: contagem derivada | — |
-| 9 | Hora extra após 22h é só texto | 9 |
-| 10 | Quitação 1 dia antes é só texto | 10 |
-| 11 | Adicionais nunca somados | 11 |
-| 12 | Bônus de 25 km nunca aplicado | 12 |
+| 9 | Hora extra após 22h é só texto — mantida informativa (PAMP-278) | — |
+| 10 | Quitação 1 dia antes é só texto — mantida informativa (PAMP-279) | — |
+| 11 | ~~Adicionais nunca somados~~ — resolvido (PAMP-280: catálogo informativo) | — |
+| 12 | ~~Bônus de 25 km nunca aplicado~~ — resolvido (PAMP-281: só promessa comercial) | — |
 | 13 | ~~Condição de pagamento da mensagem de WhatsApp divergente~~ — resolvido (`condicaoPagamento`) | — |
 | 14 | ~~Nenhuma tela mostra o total ao vivo~~ — promessa removida; totais no Preview/PDF | — |
 | 15 | ~~Nada é obrigatório no orçamento~~ — resolvido: nome/data/local obrigatórios para o download do PDF (PAMP-282) | — |
 | 16 | ~~Parcelamento perde centavos~~ — resolvido (`ultimaParcela`); exibição pendente | — |
 | 17 | ~~Rótulos "15%" fixos~~ — resolvido (derivados da config) | — |
 
-Regras de negócio em aberto (todas dependem de decisão do cliente) estão detalhadas em
+**Não há regra de negócio em aberto**: todas as pendências de produto foram decididas pelo
+cliente em 2026-12-01 (PAMP-274 a PAMP-283). O histórico das decisões está em
 [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md).
