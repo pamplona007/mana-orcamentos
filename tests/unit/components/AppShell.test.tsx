@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useOutletContext } from 'react-router-dom'
 import { AppShell, type AppShellCtx } from '@/components/AppShell'
+import { NAVIGATION } from '@/config/navigation'
 import { AuthContext, type AuthCtx } from '@/contexts/authContext'
 
 function montar(props: Parameters<typeof AppShell>[0] = {}, route = '/') {
@@ -30,6 +31,55 @@ describe('AppShell', () => {
     expect(screen.getByRole('link', { name: /preview/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /histórico/i })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /configurações/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /orçamentos/i })).toBeInTheDocument()
+  })
+
+  it('renderiza a navegação a partir do registro, agrupada por seção', () => {
+    montar()
+
+    expect(
+      screen.getByRole('group', { name: 'Orçamento' }),
+    ).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Gestão' })).toBeInTheDocument()
+
+    // Nenhum link é escrito à mão no AppShell: todos vêm de NAVIGATION.
+    for (const section of NAVIGATION) {
+      for (const item of section.items) {
+        expect(
+          screen.getByRole('link', { name: item.label }),
+        ).toHaveAttribute('href', item.path)
+      }
+    }
+  })
+
+  it('expõe o botão de menu com estado acessível e abre/fecha a navegação', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    const abrir = screen.getByRole('button', { name: 'Abrir menu de navegação' })
+    expect(abrir).toHaveAttribute('aria-expanded', 'false')
+    expect(abrir).toHaveAttribute('aria-controls', 'primary-navigation')
+
+    await user.click(abrir)
+
+    const fechar = screen.getByRole('button', { name: 'Fechar menu de navegação' })
+    expect(fechar).toHaveAttribute('aria-expanded', 'true')
+
+    await user.click(fechar)
+    expect(screen.getByRole('button', { name: 'Abrir menu de navegação' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+  })
+
+  it('fecha o menu ao navegar por um link', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    await user.click(screen.getByRole('button', { name: 'Abrir menu de navegação' }))
+    await user.click(screen.getByRole('link', { name: /configurações/i }))
+
+    expect(screen.getByRole('button', { name: 'Abrir menu de navegação' })).toBeInTheDocument()
   })
 
   it('expõe a navegação principal como landmark rotulado', () => {
