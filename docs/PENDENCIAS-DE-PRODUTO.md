@@ -21,28 +21,34 @@ confiar no rótulo do documento. Resultado: os **7 itens marcados como resolvido
 resolvidos**; os **9 itens abertos continuam abertos** e viraram uma issue de decisão cada
 um, com o contexto, as opções e a recomendação já registradas aqui.
 
+**As 10 decisões foram fechadas pelo Lucas em 2026-12-01** (PAMP-274 a PAMP-283): a tabela
+abaixo mostra o estado real no código **e** a decisão. Sete das pendências foram resolvidas
+sem mexer em fórmula, percentual ou texto comercial — no caso delas, o código atual *é* a
+decisão. Duas viraram implementação: a **#15** (campos obrigatórios, PAMP-289) e a **#8**
+(contagem de sabores sempre dinâmica).
+
 | # | Estado real verificado no código | Issue de decisão |
 |---|---|---|
-| 1 | Confirmada: multiplicadores são literais fixos (`src/utils/convidados.ts:4-5`), sem configuração | PAMP-274 |
+| 1 | Confirmada: multiplicadores são literais fixos (`src/utils/convidados.ts:4-5`), sem configuração. **Decidido: mantemos como está** | PAMP-274 (resolvida) |
 | 2 | ✅ Confirmado resolvido (campos "à vista" removidos; só o percentual global) | — |
-| 3 | Parcial: a **exibição no PDF já foi corrigida** (PAMP-232); resta o **escopo comercial** | PAMP-275 |
+| 3 | Parcial: a **exibição no PDF já foi corrigida** (PAMP-232); resta o **escopo comercial**. **Decidido: mantemos como está** | PAMP-275 (resolvida) |
 | 4 | Decidida em 2026-12-01: **opção 1** (valor único, toggle no Editor, somado a todos os planos) — já é o comportamento do código | PAMP-276 (resolvida) |
 | 5 | ✅ Confirmado resolvido (fonte única `dataValidade(criadoEm, horas)`) | — |
 | 6 | ✅ Confirmado resolvido (PDF usa `totais.unidade.pizzas`) | — |
 | 7 | ✅ Confirmado resolvido (sinal de 30% separado do desconto à vista) | — |
-| 8 | Parcial: contagem **derivada** (27 canônicos); sobram literais "30" residuais; falta a confirmação comercial | PAMP-277 |
-| 9 | Confirmada: só o texto do PDF; `BATE_LIMITE_HORAS` sem consumidor; sem campo de horário | PAMP-278 |
-| 10 | Confirmada: só o texto do PDF; o schema aceita qualquer data, inclusive passada | PAMP-279 |
-| 11 | Confirmada: adicionais **nunca** entram em qualquer total e não há toggle no Editor | PAMP-280 |
+| 8 | Parcial: contagem **derivada** (27 canônicos); sobram literais "30" residuais. **Decidido: contagem sempre dinâmica** | PAMP-277 (resolvida) |
+| 9 | Confirmada: só o texto do PDF; `BATE_LIMITE_HORAS` sem consumidor; sem campo de horário. **Decidido: mantemos informativo** | PAMP-278 (resolvida) |
+| 10 | Confirmada: só o texto do PDF; o schema aceita qualquer data, inclusive passada. **Decidido: mantemos informativo** | PAMP-279 (resolvida) |
+| 11 | Confirmada: adicionais **nunca** entram em qualquer total e não há toggle no Editor. **Decidido: catálogo informativo** | PAMP-280 (resolvida) |
 | 12 | Decidida em 2026-12-01: **opção 1** (só a promessa, sem cálculo por km) — resta eliminar literais "25 km" duplicados | PAMP-281 (resolvida; limpeza em PAMP-287) |
 | 13 | ✅ Confirmado resolvido (`condicaoPagamento` nas três telas) | — |
 | 14 | ✅ Confirmado resolvido (decisão de não fazer; a promessa já não existe no `PRODUCT.md`) | — |
 | 15 | Confirmada: todos os campos são opcionais, o PDF usa fallbacks e o download não é bloqueado | PAMP-282 |
 
-> As issues de decisão estão **atribuídas ao Lucas** e não disparam nenhum agent: elas
-> registram a decisão pendente, e a implementação só é despachada depois (estágio 2 do
-> epic PAMP-273). Os débitos técnicos #35–#38 de `docs/ARQUITETURA.md` também foram
-> verificados e viraram issues próprias (PAMP-283 a PAMP-286).
+> As issues de decisão estavam atribuídas ao Lucas e não disparavam nenhum agent: elas
+> registravam a decisão pendente, e a implementação só foi despachada depois. Os débitos
+> técnicos #35–#38 de `docs/ARQUITETURA.md` também foram verificados e viraram issues
+> próprias (PAMP-283 a PAMP-286).
 
 ## Atualização do estágio 10 (PAMP-232)
 
@@ -84,36 +90,39 @@ do Premium).
 
 | # | Pendência | Área | Classificação | Dono / decisão |
 |---|---|---|---|---|
-| 1 | Multiplicadores infantis (0–4 grátis, 5–9 meia) | Cálculo | **bloqueante** | Lucas Pamplona — PAMP-274 |
+| 1 | Multiplicadores infantis (0–4 grátis, 5–9 meia) | Cálculo | resolvido (PAMP-274: mantemos como está) | — |
 | 2 | Preço "à vista" configurável é ignorado | Cálculo | resolvido (PAMP-267) | — |
-| 3 | Desconto manual: escopo (exibição no PDF já resolvida) | Cálculo / PDF | **bloqueante** | Lucas Pamplona — PAMP-275 |
+| 3 | Desconto manual: escopo (exibição no PDF já resolvida) | Cálculo / PDF | resolvido (PAMP-275: mantemos como está) | — |
 | 4 | Deslocamento somado a todos os planos | Cálculo | resolvido (PAMP-276: opção 1) | — |
 | 5 | Validade calculada de duas origens | PDF / Histórico | resolvido (PAMP-267) | — |
 | 6 | PDF do plano 4 recalcula pizzas com pessoas brutas | PDF | resolvido (PAMP-267) | — |
 | 7 | "30% do valor no Pix" no PDF | PDF | resolvido (PAMP-267) | — |
-| 8 | Contagem de sabores ("26" vs 27 vs "30") | PDF / Cardápio | melhoria | Lucas Pamplona — PAMP-277 |
-| 9 | Hora extra após 22h | Condições | melhoria | Lucas Pamplona — PAMP-278 |
-| 10 | Quitação 1 dia antes | Condições | melhoria | Lucas Pamplona — PAMP-279 |
-| 11 | Adicionais de entrada e cento extra nunca somados | Cálculo / PDF | **bloqueante** | Lucas Pamplona — PAMP-280 |
+| 8 | Contagem de sabores ("26" vs 27 vs "30") | PDF / Cardápio | resolvido (PAMP-277: contagem dinâmica) | — |
+| 9 | Hora extra após 22h | Condições | resolvido (PAMP-278: informativo) | — |
+| 10 | Quitação 1 dia antes | Condições | resolvido (PAMP-279: informativo) | — |
+| 11 | Adicionais de entrada e cento extra nunca somados | Cálculo / PDF | resolvido (PAMP-280: catálogo informativo) | — |
 | 12 | Bônus "deslocamento até 25 km" nunca aplicado | Cálculo / PDF | resolvido (PAMP-281: opção 1) | — |
 | 13 | Três mensagens de WhatsApp divergentes | Editor / PDF | resolvido (PAMP-232) | — |
 | 14 | Nenhuma tela mostra o total ao vivo | Editor | resolvido (PAMP-267: não faremos) | — |
 | 15 | Campos obrigatórios do orçamento | Editor / PDF | resolvido (PAMP-282: exigir nome, data e local) | — |
 
 > Itens abertos têm **dono explícito**: as decisões dependem do cliente, Lucas Pamplona. Os itens resolvidos apontam a issue que fechou a decisão, sem dono pendente.
-> **PAMP-274 a PAMP-282** são as issues de decisão criadas em 2026-12-01 (epic PAMP-273); cada uma registra o contexto verificado, as opções e a recomendação. Nenhuma delas implementa a mudança: o código só muda depois da resposta do Lucas.
+> **PAMP-274 a PAMP-282** são as issues de decisão criadas em 2026-12-01 (epic PAMP-273); cada uma registra o contexto verificado, as opções, a recomendação e a **decisão final do Lucas**. As que exigem mudança de código viraram issue de implementação (PAMP-289 para a #15); as demais não mexem em fórmula, percentual nem texto comercial.
 
 ### As mais bloqueantes de cada área (resolver primeiro)
 
-| Área | Item | Por quê |
+As três pendências mais bloqueantes foram as três respondidas primeiro — e as três estão
+**decididas** (2026-12-01):
+
+| Área | Item | Decisão |
 |---|---|---|
-| **Cálculo** | **#1 — multiplicadores infantis** | Toda a receita dos planos 1–3 depende de uma regra que o `PRODUCT.md` marca como "a confirmar com Lucas". Em seguida: #3 (escopo do desconto) e #4 (deslocamento). |
-| **PDF** | **#11 — adicionais nunca somados** | Entrada (R$ 350) e cento extra (R$ 75) são vendas reais que não entram em nenhum total. Em seguida: #15 (campos obrigatórios), já decidido (PAMP-282). |
-| **Editor** | **#15 — campos obrigatórios** (`resolvido`, PAMP-282) | Dá para gerar e baixar "Proposta para Cliente" sem nome, data ou local; o PDF preenche com fallbacks. Decidido: exigir nome, data e local no download (implementação em PAMP-289). |
+| **Cálculo** | **#1 — multiplicadores infantis** (PAMP-274) | Mantemos como está: 0–4 grátis, 5–9 meia. Sem mudança de código. |
+| **PDF** | **#11 — adicionais nunca somados** (PAMP-280) | Mantemos como catálogo informativo (fora do total). Sem mudança de código; fica para uma epic futura. |
+| **Editor** | **#15 — campos obrigatórios** (PAMP-282) | Exigir nome, data e local no download do PDF — **implementação em PAMP-289**. |
 
 ---
 
-## 1. Multiplicadores infantis (0–4 grátis, 5–9 meia) — `bloqueante`
+## 1. Multiplicadores infantis (0–4 grátis, 5–9 meia) — `resolvido` (PAMP-274)
 
 **Contexto.** A regra é `adultos + 0,5 × crianças 5–9 + 0 × crianças 0–4`
 (`src/utils/convidados.ts:4-12`). Os multiplicadores são constantes literais e o `PRODUCT.md`
@@ -130,9 +139,12 @@ os marca explicitamente como "inferido de padrão de mercado, **a confirmar com 
 documentadas como regra comercial acordada. Não abrir a configuração (opção 4) no MVP:
 aumenta a chance de erro do atendente e não há pedido do cliente.
 
-**Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
-**Issue de decisão:** PAMP-274 — reverificada em 2026-12-01: os multiplicadores são literais
-fixos (`src/utils/convidados.ts:4-5`), sem nenhuma opção de configuração.
+**Decisão (PAMP-274):** **opção 1 — mantemos como está.** Crianças de 0–4 anos não contam
+(`0`) e de 5–9 anos contam como meia entrada (`0,5`), em qualquer plano. A regra deixa de
+ser uma inferência de mercado e passa a ser o **acordo comercial registrado**; os
+multiplicadores continuam literais em `src/utils/convidados.ts` (sem configuração).
+
+**Status:** ✅ **resolvido (PAMP-274)** · **Dono da decisão:** Lucas Pamplona.
 
 ---
 
@@ -158,7 +170,7 @@ com `avista` são ignoradas na leitura.
 
 ---
 
-## 3. Desconto manual: escopo e exibição no PDF — `bloqueante`
+## 3. Desconto manual: escopo e exibição no PDF — `resolvido` (PAMP-275)
 
 **Contexto.** O Editor afirma que o desconto é "aplicado sobre o total de cada plano e aparece
 no PDF" (`src/components/EditorDesconto/index.tsx:28-29`). O código aplica o desconto a
@@ -179,9 +191,11 @@ parte do que o cliente combinou; omiti-lo do PDF é o problema mais grave. A op�
 saber o que o cliente espera quando negocia "o orçamento" — provavelmente uma redução
 geral, não só no Premium.
 
-**Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
-**Issue de decisão:** PAMP-275 — reverificada em 2026-12-01: a exibição do desconto no PDF
-**já está feita** (comparativo e página do plano 4); resta apenas o escopo comercial.
+**Decisão (PAMP-275):** **opção 1 — mantemos como está.** O desconto manual vale para
+**todos os 4 planos** e é impresso no PDF (comparativo e página do plano 4). O texto do
+Editor já descreve esse comportamento; nenhum cálculo ou texto comercial muda.
+
+**Status:** ✅ **resolvido (PAMP-275)** · **Dono da decisão:** Lucas Pamplona.
 
 ---
 
@@ -275,7 +289,7 @@ confirmada em **12h** em todo lugar.
 
 ---
 
-## 8. Contagem de sabores ("26" vs 27 vs "30") — `melhoria`
+## 8. Contagem de sabores ("26" vs 27 vs "30") — `resolvido` (PAMP-277)
 
 **Contexto.** A lista canônica tem 21 salgados + 6 doces = **27** sabores
 (`src/services/cardapio.ts`). Desde o estágio 10 (PAMP-232) o PDF deriva a contagem de
@@ -290,7 +304,18 @@ confirmada em **12h** em todo lugar.
 textos. É o menor risco e acaba com a divergência. Se o cliente disser que são 30, a
 opção 2 força a lista a refletir a realidade (melhor para o cliente final).
 
-**Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona. O código atual segue a
+**Decisão (PAMP-277):** **a contagem de sabores é sempre dinâmica**, derivada do número de
+sabores cadastrados no cardápio — o "27" é consequência da lista, não um número fixo.
+O mecanismo (`contarSabores`, `src/pdf/utils.ts:19-23`) já existe no comparativo e no plano
+4; falta eliminar os literais restantes: "30 sabores" em `src/services/planos.ts:108,130,141,151`,
+os placeholders fixos ("21 sabores"/"6 sabores") em
+`src/components/SettingsCardapio/index.tsx:56,81` e a contagem recalculada à mão em
+`src/pdf/pages/PageCardapio.tsx:32,43,58`.
+
+**Status:** ✅ **decidido (PAMP-277)** · **Dono da decisão:** Lucas Pamplona.
+Implementação: despachada no estágio 2 do epic PAMP-273.
+
+O código atual segue a
 opção 1 (contagem derivada); falta só a confirmação comercial de que 27 é o número certo.
 **Issue de decisão:** PAMP-277 — reverificada em 2026-12-01: a contagem é derivada (27
 canônicos), mas ainda sobram literais "30" em `src/services/planos.ts` e placeholders fixos
@@ -298,7 +323,7 @@ canônicos), mas ainda sobram literais "30" em `src/services/planos.ts` e placeh
 
 ---
 
-## 9. Hora extra após 22h — `melhoria`
+## 9. Hora extra após 22h — `resolvido` (PAMP-278)
 
 **Contexto.** Só existe como frase no PDF (`src/pdf/pages/PageCondicoes.tsx:68`). O app não
 tem campo de horário do evento, não calcula adicional e `BATE_LIMITE_HORAS = 22`
@@ -313,13 +338,15 @@ tem campo de horário do evento, não calcula adicional e `BATE_LIMITE_HORAS = 2
 registrar a decisão. Se o Lucas quiser cobrar automaticamente, opção 2 com uma regra
 explícita (valor/hora ou % do plano) — nunca inferir.
 
-**Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona.
-**Issue de decisão:** PAMP-278 — reverificada em 2026-12-01: a regra existe só como frase no
-PDF; `BATE_LIMITE_HORAS` não tem consumidor e o app não tem campo de horário do evento.
+**Decisão (PAMP-278):** **opção 1 — mantemos somente informativo.** A regra das 22h continua
+só como texto no PDF; não há campo de horário no Editor nem cálculo de hora extra. Fica
+registrada para uma **epic futura**, quando a dúvida for tirada com o cliente.
+
+**Status:** ✅ **resolvido (PAMP-278)** · **Dono da decisão:** Lucas Pamplona.
 
 ---
 
-## 10. Quitação 1 dia antes — `melhoria`
+## 10. Quitação 1 dia antes — `resolvido` (PAMP-279)
 
 **Contexto.** Só texto no PDF (`src/pdf/pages/PageCondicoes.tsx:60`). Nenhuma validação de
 data, lembrete ou status de pagamento.
@@ -333,13 +360,15 @@ data, lembrete ou status de pagamento.
 **Recomendação.** Opção 1 agora; opção 2 é uma melhoria barata e útil (aviso, não bloqueio,
 porque o atendente pode ter exceções). Opção 3 só na v2.
 
-**Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona.
-**Issue de decisão:** PAMP-279 — reverificada em 2026-12-01: a quitação é só texto no PDF e o
-schema do Editor só valida o *formato* da data (aceita data vazia ou passada).
+**Decisão (PAMP-279):** **opção 1 — mantemos do jeito que está, somente informativo.** A
+quitação 1 dia antes continua só como texto no PDF; o Editor não valida a antecedência da
+data.
+
+**Status:** ✅ **resolvido (PAMP-279)** · **Dono da decisão:** Lucas Pamplona.
 
 ---
 
-## 11. Adicionais de entrada e cento extra nunca somados — `bloqueante`
+## 11. Adicionais de entrada e cento extra nunca somados — `resolvido` (PAMP-280)
 
 **Contexto.** Entrada (R$ 350) e cento extra (R$ 75) são exibidos no cardápio do PDF
 (`src/pdf/pages/PageCardapio.tsx:82-90`), configuráveis
@@ -359,8 +388,14 @@ Perguntar ao Lucas se o adicional é por evento (soma única) ou por plano. Enqu
 decisão não vem, a opção 1 é aceitável, mas o texto do PDF não deve sugerir que está
 incluído.
 
-**Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona. O texto atual do PDF
-já diz que os adicionais não estão incluídos no total (`textoCalculoUnidade`).
+**Decisão (PAMP-280):** **opção 1 — mantemos como catálogo informativo.** Entrada (R$ 350) e
+cento extra (R$ 75) continuam aparecendo no cardápio do PDF **fora** de qualquer total, sem
+toggle no Editor. O texto do PDF segue dizendo que os adicionais não estão incluídos no
+total (`textoCalculoUnidade`). Mudar isso (somar ao orçamento) fica para uma **epic
+futura**, quando a dúvida for tirada com o cliente.
+
+**Status:** ✅ **resolvido (PAMP-280)** · **Dono da decisão:** Lucas Pamplona.
+
 **Issue de decisão:** PAMP-280 — reverificada em 2026-12-01: entrada e cento extra **nunca**
 entram em nenhum total (`src/utils/calculo.ts` não os conhece) e não há toggle no Editor.
 

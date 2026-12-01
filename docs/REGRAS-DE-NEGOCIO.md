@@ -100,8 +100,9 @@ adultosEquivalentes = max(0, adultos)
 **Exemplo:** 20 adultos + 10 crianças de 5–9 + 5 crianças de 0–4
 → `20 + 10×0,5 + 5×0 = 25` adultos equivalentes.
 
-**Status:** implementada, mas os multiplicadores são **constantes literais** e o
-`PRODUCT.md` os marca como "a confirmar com Lucas" (`PRODUCT.md:48-49`). Ver pendência 1.
+**Status:** implementada com **constantes literais** (sem configuração) e **confirmada pelo
+cliente em 2026-12-01** (PAMP-274): mantemos 0–4 grátis e 5–9 meia. A regra deixa de ser
+inferência de mercado e passa a ser acordo comercial.
 
 ---
 
@@ -682,17 +683,17 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 
 | # | Divergência | Pendência | Issue de decisão |
 |---|---|---|---|
-| 1 | Multiplicadores infantis são constantes não confirmadas | 1 | PAMP-274 |
+| 1 | Multiplicadores infantis: 0–4 grátis, 5–9 meia — **decidido: mantemos** (PAMP-274) | — | PAMP-274 (resolvida) |
 | 2 | ~~Preço "à vista" configurável é ignorado~~ — resolvido (campos removidos) | — | — |
-| 3 | Desconto manual vale para os 4 planos (exibição já corrigida; escopo em aberto) | 3 | PAMP-275 |
+| 3 | Desconto manual vale para os 4 planos e é impresso no PDF — **decidido: mantemos** (PAMP-275) | — | PAMP-275 (resolvida) |
 | 4 | Deslocamento é somado a todos os planos — **decidido: manter** (opção 1, PAMP-276) | — | PAMP-276 (resolvida) |
 | 5 | ~~Validade calculada de duas origens~~ — resolvido (`criadoEm + horas`) | — | — |
 | 6 | ~~PDF do plano 4 recalcula pizzas com pessoas brutas~~ — resolvido | — | — |
 | 7 | ~~"30% do valor no Pix" vs 15%~~ — resolvido (sinal × desconto separados) | — | — |
-| 8 | Contagem derivada (27 canônicos); sobram literais "30" residuais; confirmação comercial em aberto | 8 | PAMP-277 |
-| 9 | Hora extra após 22h é só texto | 9 | PAMP-278 |
-| 10 | Quitação 1 dia antes é só texto | 10 | PAMP-279 |
-| 11 | Adicionais nunca somados | 11 | PAMP-280 |
+| 8 | Contagem de sabores **sempre dinâmica**, a partir do cardápio cadastrado — **decidido** (PAMP-277) | 8 | PAMP-277 (implementação no estágio 2) |
+| 9 | Hora extra após 22h é só texto — **decidido: informativo**, fica para outra epic (PAMP-278) | — | PAMP-278 (resolvida) |
+| 10 | Quitação 1 dia antes é só texto — **decidido: mantemos como está** (PAMP-279) | — | PAMP-279 (resolvida) |
+| 11 | Adicionais ficam como catálogo informativo, fora do total — **decidido** (PAMP-280) | — | PAMP-280 (resolvida) |
 | 12 | Bônus de 25 km é só promessa (sem cálculo por km) — **decidido: manter** (opção 1, PAMP-281) | — | PAMP-281 (resolvida; limpeza dos literais em PAMP-287) |
 | 13 | ~~Condição de pagamento da mensagem de WhatsApp divergente~~ — resolvido (`condicaoPagamento`) | — | — |
 | 14 | ~~Nenhuma tela mostra o total ao vivo~~ — promessa removida; totais no Preview/PDF | — | — |
@@ -702,5 +703,7 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 
 Regras de negócio em aberto (todas dependem de decisão do cliente) estão detalhadas em
 [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md). As issues de decisão da coluna
-"Issue de decisão" foram criadas em 2026-12-01 (epic PAMP-273) e estão atribuídas ao
-Lucas; **nenhuma delas altera o comportamento atual** — o código só muda depois da resposta.
+"Issue de decisão" foram criadas em 2026-12-01 (epic PAMP-273) e **já foram respondidas
+pelo Lucas**: sete das pendências acima foram resolvidas sem alterar o comportamento
+vigente (o código atual é a decisão) e duas viraram implementação — a #15 (campos
+obrigatórios, PAMP-289) e a #8 (contagem dinâmica, no estágio 2 do epic).

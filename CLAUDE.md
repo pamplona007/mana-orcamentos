@@ -84,15 +84,15 @@ docs/             # documentação do projeto
 
 Estas regras são contrato comercial. Mudá-las altera o valor cobrado ou o que o cliente lê no PDF. Confirme com o Lucas antes de qualquer alteração de fórmula, percentual ou texto comercial. As pendências abertas estão em [docs/PENDENCIAS-DE-PRODUTO.md](docs/PENDENCIAS-DE-PRODUTO.md).
 
-1. **Multiplicadores infantis** (`src/utils/convidados.ts:4-5`): crianças **0–4 anos = grátis** (`0`); crianças **5–9 anos = meia entrada** (`0,5`). Adultos = 1. O convidado equivalente é `adultos + 0,5 × crianças5a9`. Regra **ainda não confirmada comercialmente** — decisão pendente em PAMP-274; não mude sem o Lucas.
+1. **Multiplicadores infantis** (`src/utils/convidados.ts:4-5`): crianças **0–4 anos = grátis** (`0`); crianças **5–9 anos = meia entrada** (`0,5`). Adultos = 1. O convidado equivalente é `adultos + 0,5 × crianças5a9`. Regra **confirmada em 2026-12-01 (PAMP-274)**: mantemos 0–4 grátis e 5–9 meia. Não mude sem o Lucas.
 2. **Pizzas sugeridas**: `ceil(convidadosEquivalentes × 0,6)`. O plano "Por unidade" usa esse número (`src/utils/convidados.ts:14-16`, `src/utils/calculo.ts:48-55`).
 3. **Ordem do cálculo** (`src/utils/calculo.ts:74-106`): subtotal = unidades × preço do plano; **deslocamento entra antes do desconto**; desconto manual percentual (0–100) ou absoluto (limitado à base); total nunca abaixo de zero.
 4. **Desconto à vista**: percentual configurável em `config.pdf.adicionais.descontoAvista` (padrão `0,15`) aplicado sobre o total já com deslocamento e desconto manual. **Não** é o preço "à vista" por plano: os 4 campos "à vista" da tela de Configurações foram **removidos** (PAMP-267) — o preço de tabela (`config.pdf.precos[plano].parcelado`) e o percentual global são a fonte única do valor Pix.
-5. **Deslocamento**: valor fixo por evento (`config.editor.deslocamentoPadrao.valor`, padrão R$ 150), somado quando ativo. Não é por km. O texto "deslocamento até 25 km" é bônus comercial e **é impresso no comparativo** a partir de `config.pdf.adicionais.limiteKmDeslocamento` (padrão 25), sem nenhum cálculo por km.
+5. **Deslocamento**: valor fixo por evento (`config.editor.deslocamentoPadrao.valor`, padrão R$ 150), somado quando ativo. Não é por km. O texto "deslocamento até 25 km" é bônus comercial e **é impresso no comparativo** a partir de `config.pdf.adicionais.limiteKmDeslocamento` (padrão 25), sem nenhum cálculo por km. **Confirmado em 2026-12-01 (PAMP-276)**: valor único, somado a todos os planos, com o toggle do Editor.
 6. **Parcelamento**: padrão 10× (`config.pdf.adicionais.parcelas`); a parcela é arredondada para 2 casas e o produto das parcelas pode diferir do total em centavos.
 7. **Validade**: padrão 48 h (`config.validade.horas`), contada a partir da **data do orçamento** (`criadoEm`) — fonte única (`dataValidade`) no Preview/PDF e no Histórico. A data do orçamento é editável no Editor para renovar o prazo. (Resolvido na PAMP-267.)
 8. **Preços**: os valores efetivos vêm de `config.pdf.precos` (4 planos × `parcelado`). `src/services/planos.ts` é fallback e fonte dos textos; `src/services/precos.ts` é a **origem única** dos números comerciais. Não edite preço "no código" para mudar o app: o caminho é a configuração.
-9. **Campos não obrigatórios**: hoje é possível gerar e baixar o PDF sem nome, data ou local. **Não torne campos obrigatórios** sem decisão do cliente (pendência registrada; decisão pendente em PAMP-282).
+9. **Campos obrigatórios**: **decidido em 2026-12-01 (PAMP-282)** — o download do PDF exige **nome do cliente, data do evento e local** (implementação em PAMP-289). Preencher o orçamento, salvar e enviar no WhatsApp continuam livres; WhatsApp e observações seguem opcionais.
 
 ## Documentação que precisa acompanhar o código
 
