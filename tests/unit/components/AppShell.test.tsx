@@ -36,8 +36,8 @@ describe('AppShell', () => {
     expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
   })
 
-  it('mostra o badge "Salvo" quando showSavedBadge é true', () => {
-    montar({ showSavedBadge: true })
+  it('mostra o badge "Salvo" quando initialShowSavedBadge é true', () => {
+    montar({ initialShowSavedBadge: true })
     expect(screen.getByText('Salvo')).toBeInTheDocument()
   })
 
@@ -83,7 +83,7 @@ describe('AppShell', () => {
 
   it('esconde o badge inicial (via prop) automaticamente após o timeout', () => {
     vi.useFakeTimers()
-    montar({ showSavedBadge: true })
+    montar({ initialShowSavedBadge: true })
 
     expect(screen.getByTestId('saved-badge')).toHaveAttribute('data-saved-visible', 'true')
 
@@ -94,7 +94,7 @@ describe('AppShell', () => {
     expect(screen.getByTestId('saved-badge')).toHaveAttribute('data-saved-visible', 'false')
   })
 
-  it('estende o badge quando um novo salvamento acontece antes do timeout', () => {
+  it('não reinicia a janela de 1,6 s em salvamentos repetidos', () => {
     vi.useFakeTimers()
     render(
       <MemoryRouter initialEntries={['/']}>
@@ -113,13 +113,9 @@ describe('AppShell', () => {
     })
     expect(badge()).toHaveAttribute('data-saved-visible', 'true')
 
+    // Um segundo salvamento dentro da janela não estende a visibilidade:
+    // o badge some 1,6 s após o primeiro (comportamento original).
     fireEvent.click(screen.getByRole('button', { name: 'sinalizar salvo' }))
-    act(() => {
-      vi.advanceTimersByTime(1000)
-    })
-    // 2000 ms desde o primeiro clique, mas só 1000 ms desde o segundo.
-    expect(badge()).toHaveAttribute('data-saved-visible', 'true')
-
     act(() => {
       vi.advanceTimersByTime(600)
     })
