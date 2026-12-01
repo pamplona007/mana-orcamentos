@@ -22,6 +22,7 @@ const totais: TotaisPorPlano = {
     totalParcelado: 2940,
     totalAvista: 2499,
     parcela10x: 294,
+    ultimaParcela: 294,
     precoPessoaUsado: 117.6,
   },
   livreBebida: {
@@ -34,6 +35,7 @@ const totais: TotaisPorPlano = {
     totalParcelado: 1650,
     totalAvista: 1402.5,
     parcela10x: 165,
+    ultimaParcela: 165,
     precoPessoaUsado: 66,
   },
   livreSemBebida: {
@@ -46,6 +48,7 @@ const totais: TotaisPorPlano = {
     totalParcelado: 1470,
     totalAvista: 1249.5,
     parcela10x: 147,
+    ultimaParcela: 147,
     precoPessoaUsado: 58.8,
   },
   unidade: {
@@ -58,6 +61,7 @@ const totais: TotaisPorPlano = {
     totalParcelado: 1177.5,
     totalAvista: 1000.88,
     parcela10x: 117.75,
+    ultimaParcela: 117.75,
     precoPessoaUsado: 78.5,
   },
 }
