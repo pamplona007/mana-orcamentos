@@ -181,9 +181,28 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | `tests/unit/config.test.ts` | Leitura sanitizada e importação de config. |
 | `tests/unit/schemas.test.ts` | Schemas Zod do Editor e da configuração. |
 | `tests/unit/pdfFonts.test.ts` | Fontes empacotadas do PDF e favicon. |
+| `tests/unit/pages/Settings.test.tsx` | Comportamento das nove seções de Configurações (editar → persistir → refletir na tela, importar/exportar, restaurar e valores barrados pelo Zod). |
+| `tests/unit/App.test.tsx` | Smoke de montagem do `App` (providers + rotas) abrindo o Editor na rota raiz. |
 | `tsconfig.app.json` | `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`, alias `@/*`. Inclui `src` e `tests`. |
 | `.oxlintrc.json` | Plugins React/TypeScript/oxc e regras de hooks. |
 | `test-preview.mjs` | Script avulso de Playwright, não referenciado por nenhum script npm. |
+
+#### 11.1 Cobertura das Configurações e dos módulos render-only
+
+Todas as nove seções de Configurações têm teste de comportamento em
+`tests/unit/pages/Settings.test.tsx`: o teste edita o campo, confere que a `Config`
+persistida mudou e que o valor aparece na tela. Valores barrados pelo Zod também
+são exercitados (e-mail inválido não é gravado; números respeitam o `min` do
+schema, como a validade mínima de 1 h). Nenhum limiar de cobertura foi alterado.
+
+| Módulo | Situação | Justificativa |
+|---|---|---|
+| `src/components/SettingsEmpresa`, `SettingsValidade`, `SettingsPadroes`, `SettingsPrecos`, `SettingsAdicionais`, `SettingsCapa`, `SettingsCardapio`, `SettingsMensagem` | Cobertos por teste de comportamento | Cada seção tem caso de edição → persistência → reflexo na tela em `tests/unit/pages/Settings.test.tsx`. |
+| `src/App.tsx` | Smoke de render | `tests/unit/App.test.tsx` monta providers e rotas e confirma o Editor na rota raiz; o fluxo real também roda no E2E. |
+| `src/pdf/OrcamentoPDF.tsx`, `src/pdf/OrcamentoPDFPrint.tsx` | Render-only, cobertos pelo E2E | São documentos `@react-pdf/renderer`; o jsdom não monta o layout (exige Yoga/canvas). O E2E `e2e/preview.spec.ts` renderiza o PDF real no Preview e valida os dois downloads (colorido e P&B). |
+| `src/pdf/pages/PageCapa.tsx`, `PageCardapio.tsx`, `PageCondicoes.tsx` | Render-only, cobertos pelo E2E | Mesmo motivo acima. A copy e os números que mudam são derivados de `src/pdf/utils.ts` e das listas de `src/services/cardapio.ts`, cobertos por `tests/unit/pdf/consistencia.test.ts`. |
+| `src/pdf/pages/PageComparativo.tsx`, `PageUnidade.tsx` | Lógica testada, layout no E2E | `consistencia.test.ts` importa o texto-fonte para travar o wiring (`PLANO_TOTAL_KEY`) e exercita os helpers usados pelas páginas; o layout é render-only e verificado no E2E. |
+| `src/pdf/fonts.ts`, `src/pdf/styles.ts` | Render-only, cobertos pelo E2E | Só executam quando um documento PDF é montado. Os assets de fonte (8 faces, data URL, shim do fontkit) são verificados em `tests/unit/pdfFonts.test.ts`; o E2E confirma que o PDF real renderiza com essas fontes. |
 
 ## Contratos de dados principais
 
