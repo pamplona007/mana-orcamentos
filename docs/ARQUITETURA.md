@@ -50,7 +50,9 @@ O detalhe importante: **o Editor só alimenta o estado**. Ele não calcula nem e
 | `index.html` | Documento HTML, tema escuro inicial, título e favicon (`/logo-mana.png`). |
 | `src/main.tsx` | Cria a raiz React e importa os estilos globais (`fonts.scss`, `tokens.scss`, `global.scss`). |
 | `src/App.tsx` | Compõe `ConfigProvider` → `OrcamentoProvider` → `RouterProvider` e declara as rotas: `/` (Editor), `/preview` (lazy), `/history`, `/settings`. |
-| `vite.config.ts` | Plugin React, alias `@ → ./src`, CORS em dev/preview e configuração do Vitest (jsdom, `tests/setup.ts`). |
+| `vite.config.ts` | Plugin React, alias `@ → ./src` e CORS em dev/preview. |
+| `vitest.config.ts` | Testes unitários: `jsdom`, `tests/setup.ts`, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
+| `playwright.config.ts` | E2E: `testDir: e2e/`, porta fixa 5180, Chromium e `webServer` próprio. |
 
 O `Preview` é o único carregamento lazy; é ele quem puxa `@react-pdf/renderer` para um chunk separado.
 
@@ -59,8 +61,8 @@ O `Preview` é o único carregamento lazy; é ele quem puxa `@react-pdf/renderer
 | Página | Arquivo | Papel |
 |---|---|---|
 | Editor | `src/pages/Editor/index.tsx` (34 linhas) | Compõe as seções (`EditorSection`) e delega cada bloco aos componentes `Editor*`. Não exibe totais. |
-| Preview | `src/pages/Preview/index.tsx` (127 linhas) | Resumo, viewer do PDF, download colorido e P&B, link do WhatsApp e "Salvar". |
-| Histórico | `src/pages/History/index.tsx` (111 linhas) | Agrupa por mês, busca por cliente, e delega cada item a `HistoryItem`. |
+| Preview | `src/pages/Preview/index.tsx` (133 linhas) | Resumo, viewer do PDF, download colorido e P&B, link do WhatsApp e "Salvar". |
+| Histórico | `src/pages/History/index.tsx` (113 linhas) | Agrupa por mês, busca por cliente, e delega cada item a `HistoryItem`. |
 | Configurações | `src/pages/Settings/index.tsx` (38 linhas) | Compõe as nove seções `Settings*`; a sanitização da config na leitura também acontece aqui. |
 
 As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig` (e por `src/services/orcamentos` no caso de Histórico, que lê a lista diretamente).
@@ -114,8 +116,8 @@ Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` s
 
 | Módulo | Chave | Responsabilidade |
 |---|---|---|
-| `src/services/config.ts` | `mana-config:v1` | `obterConfig` (`:22-29`, lê e sanitiza), `salvarConfig` (`:31-33`), `restaurarConfig` (`:35-37`), `exportarConfig` (`:39-41`), `importarConfig` (`:43-47`). |
-| `src/services/orcamentos.ts` | `mana-orcamentos:v1` | `listarOrcamentos` (`:38-42`, ordem decrescente por `criadoEm`), `obterOrcamento` (`:44-46`), `salvarOrcamento` (`:48-59`, upsert por id), `removerOrcamento` (`:61-63`), `duplicarOrcamento` (`:65-78`, novo id e sufixo "(cópia)"), `isOrcamentoSalvo` (validação estrutural mínima). |
+| `src/services/config.ts` | `mana-config:v1` | `obterConfig` (`:22-29`, lê, sanitiza e regrava se divergir), `salvarConfig` (`:31-33`), `restaurarConfig` (`:35-37`), `exportarConfig` (`:39-41`), `importarConfig` (`:47-57`). |
+| `src/services/orcamentos.ts` | `mana-orcamentos:v1` | `listarOrcamentos` (`:38-42`, ordem decrescente por `criadoEm`), `obterOrcamento` (`:44-46`), `salvarOrcamento` (`:48-59`, upsert por id), `removerOrcamento` (`:61-66`), `duplicarOrcamento` (`:68-81`, novo id e sufixo "(cópia)"), `isOrcamentoSalvo` (validação estrutural mínima). |
 
 `OrcamentoSalvo = Orcamento & { totais: TotaisPorPlano }` (`:3-5`): o histórico guarda **um retrato dos totais** no momento em que foi salvo, não recalcula ao abrir. Reabrir carrega o `Orcamento` (sem os totais) no provider e o cálculo é refeito com a config atual — por isso um orçamento antigo pode exibir números diferentes dos gravados.
 
@@ -125,7 +127,7 @@ Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` s
 |---|---|
 | `src/pdf/fonts.ts` | Registra Fraunces e Inter para o react-pdf e o callback de hifenização; aplica a correção do fontkit (`src/pdf/assets/fontkit.ts`). As fontes são empacotadas do bundle (`src/pdf/assets/fonts/index.ts`, `.ttf?inline`), não de `public/`. |
 | `src/pdf/styles.ts` | Tokens de cor (`PDF_COLORS`, `PRINT_COLORS`) e `StyleSheet` por tema (`PDF_THEME` colorido, `PRINT_THEME` P&B). |
-| `src/pdf/utils.ts` | `pdfFormatBRL` (`:11-14`, monta `cifrao`/`inteiro`/`centavos` a partir de `formatBRLCompact`) e `pdfData` (reexporta `formatarData` de `src/utils/datas.ts`). |
+| `src/pdf/utils.ts` | Helpers do PDF: `PLANO_TOTAL_KEY` (`:11-16`), `contarSabores`, `pessoasPorPizzaTexto`, `linhaDesconto`, `textoBonusDeslocamento`, `resumoUnidade` (`:70-86`), `textoCondicaoReserva`, `textoCalculoUnidade`, `pdfFormatBRL` (`:52-55`, monta `cifrao`/`inteiro`/`centavos` a partir de `formatBRLCompact`) e `pdfData` (`:9`, reexporta `formatarData` de `src/utils/datas.ts`). |
 | `src/pdf/OrcamentoPDF.tsx` | Documento colorido: Capa → Cardápio → Comparativo → Unidade → Condições. |
 | `src/pdf/OrcamentoPDFPrint.tsx` | Documento P&B: as **mesmas** páginas, recebendo `theme={PRINT_THEME}`. |
 | `src/pdf/pages/*.tsx` | As cinco páginas únicas, compartilhadas pelas duas variantes via prop `theme`: Capa 127, Cardápio 102, Comparativo 126, Unidade 128, Condições 88 linhas. |
@@ -178,17 +180,13 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | Caminho | Conteúdo |
 |---|---|
 | `tests/setup.ts` | Importa `@testing-library/jest-dom/vitest`. |
-| `tests/unit/money.test.ts` | Formatação/parsing de dinheiro e arredondamentos. |
-| `tests/unit/calculo.test.ts` | Convidados, pizzas, subtotais, totais, validade e deslocamento. |
-| `tests/unit/AppShell.test.tsx` | Renderização do shell, navegação e badge. |
-| `tests/unit/config.test.ts` | Leitura sanitizada e importação de config. |
-| `tests/unit/schemas.test.ts` | Schemas Zod do Editor e da configuração. |
-| `tests/unit/pdfFonts.test.ts` | Fontes empacotadas do PDF e favicon. |
-| `tests/unit/pages/Settings.test.tsx` | Comportamento das nove seções de Configurações (editar → persistir → refletir na tela, importar/exportar, restaurar e valores barrados pelo Zod). |
-| `tests/unit/App.test.tsx` | Smoke de montagem do `App` (providers + rotas) abrindo o Editor na rota raiz. |
+| `tests/unit/` | **31 arquivos / 358 casos** com Vitest: domínio (`money`, `calculo`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `planos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`), páginas (`pages/`) e providers (`contexts/`), além do smoke de `App` e do teste de estrutura. |
+| `e2e/` | Specs Playwright do fluxo do atendente: `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `theme.spec.ts`, `mobile.spec.ts` e `helpers.ts`. |
+| `vitest.config.ts` | Configuração do Vitest: `jsdom`, setup, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
+| `playwright.config.ts` | Configuração do E2E: `testDir: e2e/`, porta 5180, Chromium, trace/screenshot em falha e `webServer` próprio. |
+| `.github/workflows/ci.yml` | CI: `npm ci` → typecheck → lint → `npm test` → cobertura → Chromium → `test:e2e` → build. |
 | `tsconfig.app.json` | `strict`, `noUncheckedIndexedAccess`, `noUnusedLocals`, `noUnusedParameters`, alias `@/*`. Inclui `src` e `tests`. |
 | `.oxlintrc.json` | Plugins React/TypeScript/oxc e regras de hooks. |
-| `test-preview.mjs` | Script avulso de Playwright, não referenciado por nenhum script npm. |
 
 #### 11.1 Cobertura das Configurações e dos módulos render-only
 
@@ -257,7 +255,7 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 
 ### Cálculo e dinheiro
 
-10. **Os preços "à vista" da configuração não têm efeito.** `src/utils/calculo.ts` lê apenas `precos[plano].parcelado` (`:46`); `totalAvista` é derivado aplicando `adicionais.descontoAvista` sobre o total (`:80`). Os oito campos "à vista" da tela de Preços são write-only.
+10. ✅ **Resolvido na PAMP-267.** Os quatro campos "à vista" foram removidos da configuração; o preço de tabela (`precos[plano].parcelado`) e o percentual global de desconto são a fonte única do valor Pix (`src/utils/calculo.ts:43,77`). Configs antigas com `avista` são ignoradas na leitura.
 11. **Deslocamento e desconto manual entram nos quatro planos ao mesmo tempo.** ✅ A copy do Editor foi alinhada (desconto em cada plano) e o PDF imprime a linha de desconto negociado. O **escopo** comercial continua em aberto (PAMP-267).
 12. ✅ **Resolvido no estágio 10 (PAMP-262).** `formatCentavos` trabalha em centavos inteiros com sinal próprio: `-1,5` formata como `"-1,50"`.
 13. ✅ **Resolvido no estágio 10 (PAMP-262/PAMP-232).** `parseBRL` trata ponto único com 1–2 casas como decimal (`"12.5"` → `12.5`), mantém `"1.000"` como milhar e devolve `null` para entrada inválida.
@@ -290,8 +288,8 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 
 33. ✅ **Resolvido no estágio 9 (PAMP-231).** `.github/workflows/ci.yml` executa typecheck, lint, testes com cobertura, E2E e build.
 34. ✅ **Resolvido nos estágios 7 e 9 (PAMP-229/PAMP-231).** `vitest.config.ts`, `playwright.config.ts`, `test:e2e`, `test:e2e:headed`, `test:e2e:ui` e `test:coverage` funcionam.
-35. **Lint com cinco avisos.** `npm run lint` sai com código 0, mas acusa: variável não usada em `test-preview.mjs`, `Date.now()` em render e `setState` síncrono em efeito no Preview, dependência desnecessária em `ConfigProvider` e `setState` síncrono em efeito no `AppShell`.
-36. **Cobertura de testes restrita.** Seis arquivos / 82 casos, cobrindo `money`, `calculo`, `AppShell`, `config`, `schemas` e `pdfFonts`. Sem teste de página/PDF renderizado.
+35. **Lint com um aviso.** `npm run lint` sai com código 0 e resta um aviso: `react/set-state-in-effect` em `src/components/AppShell/index.tsx` (sincronização do badge/tema). Os demais avisos dos estágios anteriores foram eliminados.
+36. **Cobertura de testes ampla, mas não total.** 31 arquivos / 358 casos; `npm run test:coverage` fecha em **97,16% statements, 87,85% branches, 97,65% functions e 98,77% lines**. Os limiares por área do `vitest.config.ts` cobrem apenas `src/utils/**`, `src/services/**`, `src/schemas/**` e `src/contexts/**`, e todos são atingidos; as páginas e os documentos PDF são cobertos por testes de comportamento/E2E, sem limiar próprio, e o teste de consistência trava os textos/números derivados.
 37. **O chunk do Preview é o maior da aplicação**, por causa de `@react-pdf/renderer`. Só a rota é separada; não há outros cortes.
 38. **Sem backend, auth, sync ou variáveis de ambiente.** Por design no MVP, mas significa que histórico e config são por navegador e se perdem ao limpar os dados do site.
 39. ✅ **Resolvido no estágio 3.** `src/utils/whatsapp.ts`, `src/utils/datas.ts` e `src/utils/orcamento.ts` passaram a ser consumidos por Preview, Histórico e Configurações.

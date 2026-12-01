@@ -3,9 +3,10 @@
 Decisões que **dependem do cliente (Lucas)** ou de definição de produto e que hoje estão
 resolvidas de forma provisória, divergente ou apenas textual no código.
 
-- Cada item traz **contexto**, **opções** e uma **recomendação**.
+- Cada item traz **contexto**, **opções**, **recomendação** e, ao fim, **status + dono**.
 - Cada item é marcado como **`bloqueante`** (afeta o valor cobrado, o que o cliente lê no
-  PDF ou a confiança no orçamento) ou **`melhoria`** (pode esperar).
+  PDF ou a confiança no orçamento), **`melhoria`** (pode esperar) ou **`resolvido`** (com a
+  issue que fechou a decisão).
 - As regras como o código as implementa hoje estão em
   [`REGRAS-DE-NEGOCIO.md`](./REGRAS-DE-NEGOCIO.md).
 
@@ -51,31 +52,33 @@ do Premium).
 
 ## Resumo
 
-| # | Pendência | Área | Classificação |
-|---|---|---|---|
-| 1 | Multiplicadores infantis (0–4 grátis, 5–9 meia) | Cálculo | **bloqueante** |
-| 2 | Preço "à vista" configurável é ignorado | Cálculo | resolvido (PAMP-267) |
-| 3 | Desconto manual: escopo e exibição no PDF | Cálculo / PDF | **bloqueante** |
-| 4 | Deslocamento somado a todos os planos | Cálculo | **bloqueante** |
-| 5 | Validade calculada de duas origens | PDF / Histórico | resolvido (PAMP-267) |
-| 6 | PDF do plano 4 recalcula pizzas com pessoas brutas | PDF | resolvido (PAMP-267) |
-| 7 | "30% do valor no Pix" no PDF | PDF | resolvido (PAMP-267) |
-| 8 | Contagem de sabores ("26" vs 27 vs "30") | PDF / Cardápio | melhoria |
-| 9 | Hora extra após 22h | Condições | melhoria |
-| 10 | Quitação 1 dia antes | Condições | melhoria |
-| 11 | Adicionais de entrada e cento extra nunca somados | Cálculo / PDF | **bloqueante** |
-| 12 | Bônus "deslocamento até 25 km" nunca aplicado | Cálculo / PDF | melhoria |
-| 13 | Três mensagens de WhatsApp divergentes | Editor / PDF | **bloqueante** |
-| 14 | Nenhuma tela mostra o total ao vivo | Editor | resolvido (PAMP-267: não faremos) |
-| 15 | Campos obrigatórios do orçamento | Editor / PDF | **bloqueante** |
+| # | Pendência | Área | Classificação | Dono / decisão |
+|---|---|---|---|---|
+| 1 | Multiplicadores infantis (0–4 grátis, 5–9 meia) | Cálculo | **bloqueante** | Lucas Pamplona |
+| 2 | Preço "à vista" configurável é ignorado | Cálculo | resolvido (PAMP-267) | — |
+| 3 | Desconto manual: escopo e exibição no PDF | Cálculo / PDF | **bloqueante** | Lucas Pamplona |
+| 4 | Deslocamento somado a todos os planos | Cálculo | **bloqueante** | Lucas Pamplona |
+| 5 | Validade calculada de duas origens | PDF / Histórico | resolvido (PAMP-267) | — |
+| 6 | PDF do plano 4 recalcula pizzas com pessoas brutas | PDF | resolvido (PAMP-267) | — |
+| 7 | "30% do valor no Pix" no PDF | PDF | resolvido (PAMP-267) | — |
+| 8 | Contagem de sabores ("26" vs 27 vs "30") | PDF / Cardápio | melhoria | Lucas Pamplona |
+| 9 | Hora extra após 22h | Condições | melhoria | Lucas Pamplona |
+| 10 | Quitação 1 dia antes | Condições | melhoria | Lucas Pamplona |
+| 11 | Adicionais de entrada e cento extra nunca somados | Cálculo / PDF | **bloqueante** | Lucas Pamplona |
+| 12 | Bônus "deslocamento até 25 km" nunca aplicado | Cálculo / PDF | melhoria | Lucas Pamplona |
+| 13 | Três mensagens de WhatsApp divergentes | Editor / PDF | resolvido (PAMP-232) | — |
+| 14 | Nenhuma tela mostra o total ao vivo | Editor | resolvido (PAMP-267: não faremos) | — |
+| 15 | Campos obrigatórios do orçamento | Editor / PDF | **bloqueante** | Lucas Pamplona |
+
+> Itens abertos têm **dono explícito**: as decisões dependem do cliente, Lucas Pamplona. Os itens resolvidos apontam a issue que fechou a decisão, sem dono pendente.
 
 ### As mais bloqueantes de cada área (resolver primeiro)
 
 | Área | Item | Por quê |
 |---|---|---|
-| **Cálculo** | **#2 — preço "à vista" ignorado** | A tela de preços promete 8 valores configuráveis, mas metade deles não tem efeito; o atendente pode achar que configurou um preço e cobrar outro. Em seguida: #3 (escopo do desconto) e #4 (deslocamento). |
-| **PDF** | **#6 — plano 4 recalcula com pessoas brutas** | O texto impresso ("18 pizzas para 30 pessoas") contradiz o total cobrado (calculado com 15 pizzas). É o único defeito em que o próprio PDF se contradiz. Em seguida: #7 (30% vs 15%) e #11 (adicionais). |
-| **Editor** | **#14 — nenhuma tela mostra o total ao vivo** | Resolvido na PAMP-267: a promessa foi removida do `PRODUCT.md`; os totais seguem no Preview/PDF. |
+| **Cálculo** | **#1 — multiplicadores infantis** | Toda a receita dos planos 1–3 depende de uma regra que o `PRODUCT.md` marca como "a confirmar com Lucas". Em seguida: #3 (escopo do desconto) e #4 (deslocamento). |
+| **PDF** | **#11 — adicionais nunca somados** | Entrada (R$ 350) e cento extra (R$ 75) são vendas reais que não entram em nenhum total. Em seguida: #15 (campos obrigatórios). |
+| **Editor** | **#15 — campos obrigatórios** | Dá para gerar e baixar "Proposta para Cliente" sem nome, data ou local; o PDF preenche com fallbacks. |
 
 ---
 
@@ -96,9 +99,11 @@ os marca explicitamente como "inferido de padrão de mercado, **a confirmar com 
 documentadas como regra comercial acordada. Não abrir a configuração (opção 4) no MVP:
 aumenta a chance de erro do atendente e não há pedido do cliente.
 
+**Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
+
 ---
 
-## 2. Preço "à vista" configurável é ignorado — `bloqueante`
+## 2. Preço "à vista" configurável é ignorado — `resolvido` (PAMP-267)
 
 **Contexto.** A tela de Configurações tem 8 campos de preço (4 planos × parcelado/à vista,
 `src/components/SettingsPrecos/index.tsx:14-57`). Só `parcelado` entra no cálculo
@@ -122,11 +127,11 @@ com `avista` são ignoradas na leitura.
 
 ## 3. Desconto manual: escopo e exibição no PDF — `bloqueante`
 
-**Contexto.** O Editor diz que o desconto é "aplicado sobre o total do plano Premium
-(referência) e aparece no PDF" (`src/components/EditorDesconto/index.tsx:27-30`). O código
-aplica o desconto a **todos os 4 planos** (`src/contexts/OrcamentoProvider.tsx:19-27`). Desde
-o estágio 10 (PAMP-232) o valor é impresso no comparativo e na página do plano 4; o que
-continua em aberto é o **escopo** (todos vs só Premium).
+**Contexto.** O Editor afirma que o desconto é "aplicado sobre o total de cada plano e aparece
+no PDF" (`src/components/EditorDesconto/index.tsx:28-29`). O código aplica o desconto a
+**todos os 4 planos** (`src/utils/calculo.ts:74-75`). Desde o estágio 10 (PAMP-232) o valor é
+impresso no comparativo e na página do plano 4; o que continua em aberto é o **escopo
+comercial** (todos vs só Premium).
 
 **Opções.**
 1. Desconto em todos os planos e impresso em cada card/página (comportamento atual + copy
@@ -141,13 +146,15 @@ parte do que o cliente combinou; omiti-lo do PDF é o problema mais grave. A op�
 saber o que o cliente espera quando negocia "o orçamento" — provavelmente uma redução
 geral, não só no Premium.
 
+**Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
+
 ---
 
 ## 4. Deslocamento somado a todos os planos — `bloqueante`
 
 **Contexto.** `valorDeslocamento` entra na base de todos os planos
-(`src/utils/calculo.ts:74-75`) e antes do desconto. O PDF declara que o deslocamento está
-"já incluído nos valores abaixo" (`src/pdf/pages/PageComparativo.tsx:49-53`). Não há
+(`src/utils/calculo.ts:71-75`) e antes do desconto. O PDF declara que o deslocamento está
+"já incluído nos valores abaixo" (`src/pdf/pages/PageComparativo.tsx:50-54`). Não há
 cobrança por km nem limite aplicado.
 
 **Opções.**
@@ -161,9 +168,11 @@ atendente digita o valor manualmente (flexível). A opção 2 é uma pergunta co
 legítima: faz sentido cobrar deslocamento de um plano que já é self service? Registrar a
 resposta. A opção 3 é melhoria futura, não MVP.
 
+**Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
+
 ---
 
-## 5. Validade calculada de duas origens — `bloqueante`
+## 5. Validade calculada de duas origens — `resolvido` (PAMP-267)
 
 **Contexto.** O Preview/PDF calcula `agora + validade.horas`
 (`src/pages/Preview/index.tsx:23-26`); o Histórico calcula `criadoEm + validade.horas`
@@ -183,7 +192,7 @@ orçamento") para renovar o prazo. O status "Rascunho" foi removido.
 
 ---
 
-## 6. PDF do plano 4 recalcula pizzas com pessoas brutas — `bloqueante`
+## 6. PDF do plano 4 recalcula pizzas com pessoas brutas — `resolvido` (PAMP-267)
 
 **Contexto.** `src/pdf/pages/PageUnidade.tsx:28-32` calcula
 `pizzasSugeridas = ceil((adultos + criancas0a4 + criancas5a9) × 0,6)`, ignorando os
@@ -208,7 +217,7 @@ de `totais.unidade.pizzas`, os adultos equivalentes e os convidados brutos ("15 
 
 ---
 
-## 7. "30% do valor no Pix" no PDF — `bloqueante`
+## 7. "30% do valor no Pix" no PDF — `resolvido` (PAMP-267)
 
 **Contexto.** A página de condições imprime "Pagamento parcelado ou **30% do valor no
 Pix**" (`src/pdf/pages/PageCondicoes.tsx:20,50`), enquanto todo o resto do app fala em **15%
@@ -243,13 +252,16 @@ confirmada em **12h** em todo lugar.
 textos. É o menor risco e acaba com a divergência. Se o cliente disser que são 30, a
 opção 2 força a lista a refletir a realidade (melhor para o cliente final).
 
+**Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona. O código atual segue a
+opção 1 (contagem derivada); falta só a confirmação comercial de que 27 é o número certo.
+
 ---
 
 ## 9. Hora extra após 22h — `melhoria`
 
 **Contexto.** Só existe como frase no PDF (`src/pdf/pages/PageCondicoes.tsx:68`). O app não
 tem campo de horário do evento, não calcula adicional e `BATE_LIMITE_HORAS = 22`
-(`src/services/precos.ts:18`) é código morto.
+(`src/services/precos.ts:24`) não é usado em nenhum cálculo.
 
 **Opções.**
 1. Manter apenas informativo (texto no PDF), sem cálculo.
@@ -259,6 +271,8 @@ tem campo de horário do evento, não calcula adicional e `BATE_LIMITE_HORAS = 2
 **Recomendação.** Opção 1 no MVP (é o que existe e o atendente negocia à parte), mas
 registrar a decisão. Se o Lucas quiser cobrar automaticamente, opção 2 com uma regra
 explícita (valor/hora ou % do plano) — nunca inferir.
+
+**Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona.
 
 ---
 
@@ -275,6 +289,8 @@ data, lembrete ou status de pagamento.
 
 **Recomendação.** Opção 1 agora; opção 2 é uma melhoria barata e útil (aviso, não bloqueio,
 porque o atendente pode ter exceções). Opção 3 só na v2.
+
+**Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona.
 
 ---
 
@@ -298,6 +314,9 @@ Perguntar ao Lucas se o adicional é por evento (soma única) ou por plano. Enqu
 decisão não vem, a opção 1 é aceitável, mas o texto do PDF não deve sugerir que está
 incluído.
 
+**Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona. O texto atual do PDF
+já diz que os adicionais não estão incluídos no total (`textoCalculoUnidade`).
+
 ---
 
 ## 12. Bônus "deslocamento até 25 km" nunca aplicado — `melhoria`
@@ -317,17 +336,20 @@ write-only) e `validarDeslocamento` (código morto) foi removida.
 valor manualmente. A opção 2 depende de distância real, que o app não tem. Registrar para
 a v2.
 
+**Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona. O código atual segue a
+opção 1 (promessa impressa, sem cálculo por km).
+
 ---
 
-## 13. Três mensagens de WhatsApp divergentes — `bloqueante`
+## 13. Três mensagens de WhatsApp divergentes — `resolvido` (PAMP-232)
 
-**Contexto.** Preview (`src/pages/Preview/index.tsx:44-69`), Histórico
-(`src/pages/History/index.tsx:63-79`) e o preview das Configurações
-(`src/components/SettingsMensagem/index.tsx:30-40`) usam a função canônica
-`mensagemWhatsApp`, mas ainda montam a condição de formas diferentes: o Histórico acrescenta
-"· total a partir de R$ X" e o Preview ignora o total; o Preview e o Histórico fixam
-"15%" e "10x" em vez de derivar de `descontoAvista`/`parcelas`, enquanto a prévia das
-Configurações já deriva o percentual da config.
+**Contexto.** Preview (`src/pages/Preview/index.tsx:49-69`), Histórico
+(`src/pages/History/index.tsx:66-79`) e o preview das Configurações
+(`src/components/SettingsMensagem/index.tsx:29-40`) usam a mesma dupla canônica
+`condicaoPagamento` + `mensagemWhatsApp`; percentual e parcelas vêm de
+`config.pdf.adicionais`. A única diferença entre Preview e Histórico é explícita: o
+Histórico concatena "· total a partir de R$ X" ao texto, como parâmetro de exibição — não
+como uma segunda implementação.
 
 **Opções.**
 1. Uma única função `montarMensagemWhatsApp(...)` usada pelas três telas, derivando
@@ -336,13 +358,14 @@ Configurações já deriva o percentual da config.
 3. Remover a mensagem do Histórico e deixar só o Preview.
 
 **Recomendação.** Opção 1, com a variante do Histórico incluindo o total como opção
-explícita (parâmetro), não como implementação separada. Além disso, adicionar
-`{total}` como variável oficial do template — hoje ele só aparece por acidente no
-Histórico. A mensagem é o que o cliente recebe; divergência aqui é risco comercial direto.
+explícita (parâmetro), não como implementação separada. A mensagem é o que o cliente
+recebe; divergência aqui é risco comercial direto.
+
+**Status:** ✅ resolvida na PAMP-232 (consistência entre as três telas). Sem dono pendente.
 
 ---
 
-## 14. Nenhuma tela mostra o total ao vivo — `bloqueante`
+## 14. Nenhuma tela mostra o total ao vivo — `resolvido` (PAMP-267: não faremos)
 
 **Contexto.** Os totais dos 4 planos são calculados a cada mudança de estado
 (`src/contexts/OrcamentoProvider.tsx:19-27`), mas **nenhuma tela os exibe**: o Editor só
@@ -379,6 +402,8 @@ aceitam esses campos vazios.
 validade; local pode ser combinado depois e é comum o cliente ainda não saber. Bloquear o
 **download** (não a navegação nem o preenchimento) evita mandar "Proposta para Cliente"
 para o cliente final. Perguntar ao Lucas se ele concorda em travar a geração.
+
+**Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
 
 ---
 
