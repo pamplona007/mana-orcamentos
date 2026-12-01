@@ -46,6 +46,7 @@ docs/             # documentação do projeto
 - Cada componente/página tem **pasta própria** com `index.tsx` e `styles.module.scss`. Nunca crie classes globais para estilo de componente.
 - A camada de domínio (`utils/`) não deve importar de `pages/`, `components/`, `pdf/` nem `hooks/`. Estado via providers em `contexts/`; persistência e dados comerciais via `services/`.
 - Números comerciais têm **uma** origem: `src/services/precos.ts`. `CONFIG_DEFAULT` (`src/types/config.ts`) e `src/services/planos.ts` derivam dessas constantes — não duplique preço/adicional em outro lugar.
+- PDF: uma só árvore de páginas (`src/pdf/pages/`) é reaproveitada pelas variantes; `OrcamentoPDF` usa `PDF_THEME` e `OrcamentoPDFPrint` passa `theme={PRINT_THEME}`. As fontes do PDF são os `.ttf` de `src/pdf/assets/fonts/` (importados com `?inline`), embutidos como data URL no chunk lazy do Preview pela build; `public/fonts/` só tem `.woff2` da web. O shim do fontkit é `corrigirFontkit()` em `src/pdf/assets/fontkit.ts` — não edite `node_modules`.
 
 ## TypeScript e estilo
 

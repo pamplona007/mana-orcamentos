@@ -130,7 +130,9 @@ Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` s
 | `src/pdf/OrcamentoPDFPrint.tsx` | Documento P&B: as **mesmas** páginas, recebendo `theme={PRINT_THEME}`. |
 | `src/pdf/pages/*.tsx` | As cinco páginas únicas, compartilhadas pelas duas variantes via prop `theme`: Capa 362, Cardápio 359, Comparativo 354, Unidade 268, Condições 277 linhas. |
 
-Cada página recebe `{ orcamento, totais, validadeISO, config, theme? }`. O tema decide cores e se imagens aparecem (`showImages`); não há mais uma árvore `print/` duplicada (unificada no estágio 5, PAMP-241).
+Cada página recebe `{ orcamento, totais, validadeISO, config, theme? }`. O tema decide cores e se imagens aparecem (`showImages`); não há mais uma árvore duplicada para o P&B (unificada no estágio 5, PAMP-241).
+
+As fontes do PDF são os `.ttf` de `src/pdf/assets/fonts/`, importados com `?inline` em `src/pdf/assets/fonts/index.ts`; no build o Vite embute cada uma como `data:font/ttf;base64`. Como o `Preview` é o único módulo lazy, esses data URLs entram no chunk do Preview (onde o PDF é gerado) e nenhum `.ttf` é publicado em `dist/`.
 
 ### 8. Tipos (`src/types/`)
 
@@ -221,7 +223,7 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 
 ### Camada PDF
 
-1. ✅ **Resolvido no estágio 5 (PAMP-241).** As árvores colorido e P&B foram unificadas em `src/pdf/pages/`; não existe mais `src/pdf/print/`.
+1. ✅ **Resolvido no estágio 5 (PAMP-241).** As árvores colorido e P&B foram unificadas em `src/pdf/pages/`; não há mais árvore separada para o P&B.
 2. ✅ **Resolvido no estágio 5.** O P&B deixou de ter lista de sabores própria: a única `PageCardapio` lê `config.pdf.cardapio` nas duas variantes.
 3. ✅ **Resolvido no estágio 5.** Os sabores têm uma única origem em `src/services/cardapio.ts`; `src/services/planos.ts` importa `SABORES_PREMIUM` de lá.
 4. ✅ **Resolvido no estágio 5 (PAMP-242).** Os `.ttf` saíram de `public/fonts/` e são empacotados de `src/pdf/assets/fonts/`; `public/fonts/` só tem `.woff2` para a web.
