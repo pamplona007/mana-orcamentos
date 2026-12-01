@@ -1,0 +1,109 @@
+.brandPanel {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: var(--space-7);
+  min-height: 100vh;
+  padding: clamp(28px, 5vw, 64px);
+  background:
+    radial-gradient(120% 90% at 8% 0%, var(--rust-veil) 0%, transparent 55%),
+    radial-gradient(90% 80% at 100% 100%, var(--wine-veil) 0%, transparent 60%),
+    linear-gradient(160deg, var(--espresso) 0%, var(--ink-deep) 100%);
+  border-right: 1px solid var(--coal-3);
+}
+
+.brandPanel::after {
+  content: '';
+  position: absolute;
+  right: -18%;
+  bottom: -22%;
+  width: min(520px, 70%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--ochre-veil);
+  box-shadow:
+    0 0 0 40px var(--ochre-veil-soft),
+    0 0 0 90px var(--ochre-veil-faint);
+  pointer-events: none;
+}
+
+.brandTop {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.logo {
+  height: 48px;
+  width: auto;
+  display: block;
+  filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.45));
+}
+
+.brandName {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 500;
+  font-variation-settings: 'opsz' 48;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.brandTagline {
+  margin: 4px 0 0;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--cream-dim);
+}
+
+.brandBody {
+  position: relative;
+  z-index: 1;
+  max-width: 30ch;
+  margin-top: auto;
+  margin-bottom: auto;
+}
+
+.kicker {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ochre);
+}
+
+.brandText {
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--cream-dim);
+  text-wrap: pretty;
+}
+
+@media (max-width: 900px) {
+  .brandPanel {
+    min-height: auto;
+    padding: var(--space-6) var(--space-5);
+    border-right: none;
+    border-bottom: 1px solid var(--coal-3);
+  }
+
+  .brandPanel::after {
+    display: none;
+  }
+
+  .brandBody {
+    display: none;
+  }
+}

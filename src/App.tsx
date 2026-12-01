@@ -1,9 +1,12 @@
 import { lazy, Suspense } from 'react'
 import { createBrowserRouter, RouterProvider } from 'react-router-dom'
 import { AppShell } from '@/components/AppShell'
+import { RequireAuth } from '@/components/RequireAuth'
 import { Editor } from '@/pages/Editor'
 import { History } from '@/pages/History'
+import { Login } from '@/pages/Login'
 import { Settings } from '@/pages/Settings'
+import { AuthProvider } from '@/contexts/AuthProvider'
 import { OrcamentoProvider } from '@/contexts/OrcamentoProvider'
 import { ConfigProvider } from '@/contexts/ConfigProvider'
 
@@ -12,9 +15,14 @@ const Preview = lazy(() =>
 )
 
 const router = createBrowserRouter([
+  { path: '/login', element: <Login /> },
   {
     path: '/',
-    element: <AppShell />,
+    element: (
+      <RequireAuth>
+        <AppShell />
+      </RequireAuth>
+    ),
     children: [
       { index: true, element: <Editor /> },
       {
@@ -34,9 +42,11 @@ const router = createBrowserRouter([
 export function App() {
   return (
     <ConfigProvider>
-      <OrcamentoProvider>
-        <RouterProvider router={router} />
-      </OrcamentoProvider>
+      <AuthProvider>
+        <OrcamentoProvider>
+          <RouterProvider router={router} />
+        </OrcamentoProvider>
+      </AuthProvider>
     </ConfigProvider>
   )
 }

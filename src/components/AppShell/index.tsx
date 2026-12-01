@@ -1,8 +1,9 @@
 import { Outlet, NavLink, Link } from 'react-router-dom'
-import { IconSun, IconMoon } from '@tabler/icons-react'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { IconSun, IconMoon, IconLogout } from '@tabler/icons-react'
+import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import styles from './styles.module.scss'
 import { useTheme } from '@/hooks/useTheme'
+import { AuthContext } from '@/contexts/authContext'
 
 const SAVED_BADGE_DURATION_MS = 1600
 
@@ -11,6 +12,44 @@ type AppShellProps = {
 }
 
 export type AppShellCtx = { showSavedBadge: () => void }
+
+/**
+ * Usuário logado + sair. Lê o contexto direto (sem o hook que lança) para o
+ * AppShell continuar renderizável isolado em testes. O rascunho é limpo pelo
+ * `OrcamentoProvider` quando o `user` vira nulo — inclusive em logout externo.
+ */
+function AuthActions() {
+  const auth = useContext(AuthContext)
+
+  if (!auth?.user) return null
+
+  const { user, signOut } = auth
+
+  const sair = async () => {
+    try {
+      await signOut()
+    } catch {
+      // Falha ao encerrar a sessão: mantém o usuário logado e o rascunho.
+    }
+  }
+
+  return (
+    <div className={styles.account}>
+      <span className={styles.accountEmail} title={user.email ?? undefined}>
+        {user.email}
+      </span>
+      <button
+        type="button"
+        onClick={() => void sair()}
+        className={styles.signOut}
+        aria-label="Sair da conta"
+      >
+        <IconLogout size={16} aria-hidden="true" />
+        <span>Sair</span>
+      </button>
+    </div>
+  )
+}
 
 export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) {
   const { theme, toggle } = useTheme()
@@ -105,6 +144,7 @@ export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) 
               Configurações
             </NavLink>
           </nav>
+          <AuthActions />
           <button
             type="button"
             onClick={toggle}

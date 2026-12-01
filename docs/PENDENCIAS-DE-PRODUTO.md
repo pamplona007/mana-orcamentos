@@ -470,6 +470,29 @@ Pamplona.
 
 ---
 
+## Verificação de e-mail no cadastro
+
+**Contexto.** O login/cadastro por e-mail e senha foi implementado no estágio 2 do epic
+PAMP-288 (PAMP-291). Por decisão do MVP, **não há verificação de e-mail**: ao criar a conta,
+o usuário já entra no app e usa todas as rotas, mesmo que o endereço não exista ou tenha
+sido digitado errado.
+
+**Por que importa.** Contas com e-mail inválido não conseguem recuperar senha e podem
+dificultar o suporte; por outro lado, a verificação atrasa o primeiro acesso do atendente no
+balcão.
+
+**Opções.**
+1. Manter sem verificação (comportamento atual).
+2. Enviar e-mail de verificação, mas permitir uso imediato (aviso no app).
+3. Bloquear as rotas até o e-mail ser verificado.
+
+**Recomendação.** Opção 2 quando houver volume de contas: mantém a velocidade do primeiro
+acesso e cria um sinal de qualidade do cadastro.
+
+**Status:** pendência aberta (MVP segue na opção 1) · **Dono da decisão:** Lucas Pamplona.
+
+---
+
 ## Notas de ambiguidade encontradas na documentação
 
 Itens que não são decisão comercial, mas que a documentação do epic supunha diferentes do
