@@ -121,7 +121,7 @@ pizzasSugeridas = ceil(adultosEquivalentes × 0,6)
 
 A função só é usada em dois lugares que importam para dinheiro:
 `calcularSubtotal` do plano por unidade (`src/utils/calculo.ts:48-55`) e o PDF
-(`src/pdf/pages/PageUnidade.tsx:183`).
+(`src/pdf/pages/PageUnidade.tsx:28`).
 
 ✅ **Fonte única desde o estágio 10 (PAMP-232):** o `GuestBreakdown` passou a chamar
 `calcularPizzasSugeridas`, sem repetir `Math.ceil(total * 0.6)`.
@@ -348,7 +348,7 @@ de ~15,05–15,27% (arredondado), não os 15% exatos aplicados pelo cálculo.
 
 **Onde os 4 planos aparecem:**
 - Cálculo: `src/contexts/OrcamentoProvider.tsx:19-27`.
-- Comparativo no PDF: apenas os planos 1, 2 e 3 (`src/pdf/pages/PageComparativo.tsx:8`).
+- Comparativo no PDF: apenas os planos 1, 2 e 3 (`src/pdf/pages/PageComparativo.tsx:16`).
 - Página própria do plano 4: `src/pdf/pages/PageUnidade.tsx`.
 - **No app (telas), nenhum plano é exibido com total** — ver pendência 14.
 
@@ -385,7 +385,7 @@ validade = dataValidade(criadoEm, config.validade.horas)
 O PDF imprime: *"A quitação do serviço deverá ser realizada 1 dia antes da data do
 evento."*
 
-- `src/pdf/pages/PageCondicoes.tsx:250` (página única, compartilhada pelas variantes colorida e P&B).
+- `src/pdf/pages/PageCondicoes.tsx:60` (página única, compartilhada pelas variantes colorida e P&B).
 
 Não há nenhuma validação de data, cobrança, lembrete ou campo que implemente essa regra.
 O app aceita qualquer data (inclusive passada) e não bloqueia a geração. Ver pendência 10.
@@ -399,7 +399,7 @@ O app aceita qualquer data (inclusive passada) e não bloqueia a geração. Ver 
 O PDF imprime: *"A finalização do evento acontece até 22h. Após esse horário, o valor
 poderá sofrer alteração."*
 
-- `src/pdf/pages/PageCondicoes.tsx:257`.
+- `src/pdf/pages/PageCondicoes.tsx:68`.
 
 - `BATE_LIMITE_HORAS = 22` existe em `src/services/precos.ts:18` e **não é lido por ninguém**.
 - O app **não tem campo de horário do evento** — só a data (`src/components/EditorEvento/index.tsx`).
@@ -438,11 +438,11 @@ Dois adicionais opcionais existem no cardápio:
 | Cento extra | **R$ 75,00** | `pdf.adicionais.salgadoExtra` | cada cento de salgados adicional |
 
 - Padrões em `src/types/config.ts:134-140`; constantes em `src/services/precos.ts:13-14`.
-- Impressos no cardápio: `src/pdf/pages/PageCardapio.tsx:342-346`.
+- Impressos no cardápio: `src/pdf/pages/PageCardapio.tsx:82-90`.
 - **Não existe toggle** no Editor para incluí-los (o Editor só tem deslocamento e desconto).
 - **Nunca são somados a nenhum total**: `calcularTotais` (`src/utils/calculo.ts:65-97`)
   não os menciona. O PDF ainda diz "Adicionais opcionais não estão incluídos neste total"
-  (`src/pdf/pages/PageUnidade.tsx:263`).
+  (`src/pdf/pages/PageUnidade.tsx:124`).
 
 Ver pendência 11.
 
@@ -471,7 +471,7 @@ A lista canônica é `src/services/cardapio.ts:8-37` (`SABORES`), com as listas 
 
 Além disso:
 - O cardápio respeita `config.pdf.cardapio.salgadosCustomizados` /
-  `docesCustomizados` (`src/pdf/pages/PageCardapio.tsx:278-282`) nas duas variantes — a
+  `docesCustomizados` (`src/pdf/pages/PageCardapio.tsx:19-22`) nas duas variantes — a
   configuração passou a valer também no P&B no estágio 5.
 - A lista de sabores premium é única em `src/services/cardapio.ts` e essa mesma lista
   alimenta `Plano.saboresPremium` (`src/services/planos.ts:71`), embora o campo
@@ -624,9 +624,9 @@ PDF substitui por textos fixos:
 
 | Campo vazio | Fallback no PDF | Referência |
 |---|---|---|
-| `cliente.nome` | `'Cliente'` | `src/pdf/pages/PageCapa.tsx:246` |
-| `evento.data` | `'A agendar'` (capa) / `'A definir'` (`formatarData`) | `src/pdf/pages/PageCapa.tsx:253`; `src/utils/datas.ts:11-14` |
-| `evento.cidadeBairro` | `'Local a combinar'` | `src/pdf/pages/PageCapa.tsx:255` |
+| `cliente.nome` | `'Cliente'` | `src/pdf/pages/PageCapa.tsx:19` |
+| `evento.data` | `'A agendar'` (capa) / `'A definir'` (`formatarData`) | `src/pdf/pages/PageCapa.tsx:26`; `src/utils/datas.ts:11-14` |
+| `evento.cidadeBairro` | `'Local a combinar'` | `src/pdf/pages/PageCapa.tsx:28` |
 
 No Editor, os campos são livres: os schemas (`src/schemas/editorSchema.ts:27-36`) aceitam
 nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
@@ -654,8 +654,7 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
   `src/utils/datas.ts:11-21`).
 - Observação: `formatarData` fixa meio-dia quando recebe data sem hora
   (`src/utils/datas.ts:13`), para evitar deslocamento de fuso.
-- Um formato inline de moeda ainda existe em `src/pdf/pages/PageCapa.tsx:257,264`
-  (`toLocaleString` direto).
+- Formatação de moeda: a Capa passou a usar `formatBRL` de `src/utils/money.ts` (antes refazia `toLocaleString` inline).
 
 ---
 
@@ -677,7 +676,7 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 
 > **Não é código morto:** `Plano.destaquesPremium` (`src/services/planos.ts:43,72-88`) é
 > **renderizado** no card do Premium no comparativo
-> (`src/pdf/pages/PageComparativo.tsx:298`). Só `saboresPremium` está morto.
+> (`src/pdf/pages/PageComparativo.tsx:57`). Só `saboresPremium` está morto.
 
 ### Divergências entre telas, cálculo e PDF
 

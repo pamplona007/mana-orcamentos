@@ -128,7 +128,8 @@ Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` s
 | `src/pdf/utils.ts` | `pdfFormatBRL` (`:11-14`, monta `cifrao`/`inteiro`/`centavos` a partir de `formatBRLCompact`) e `pdfData` (reexporta `formatarData` de `src/utils/datas.ts`). |
 | `src/pdf/OrcamentoPDF.tsx` | Documento colorido: Capa → Cardápio → Comparativo → Unidade → Condições. |
 | `src/pdf/OrcamentoPDFPrint.tsx` | Documento P&B: as **mesmas** páginas, recebendo `theme={PRINT_THEME}`. |
-| `src/pdf/pages/*.tsx` | As cinco páginas únicas, compartilhadas pelas duas variantes via prop `theme`: Capa 362, Cardápio 359, Comparativo 354, Unidade 268, Condições 277 linhas. |
+| `src/pdf/pages/*.tsx` | As cinco páginas únicas, compartilhadas pelas duas variantes via prop `theme`: Capa 127, Cardápio 102, Comparativo 126, Unidade 128, Condições 88 linhas. |
+| `src/pdf/pages/*.styles.ts` | As fábricas de `StyleSheet` de cada página, separadas em módulo irmão (`PageCapa.styles.ts`, etc.) e resolvidas por tema (`color`/`print`). `PageCardapio.detalhe.styles.ts` isola os estilos do bloco Premium + Entrada para manter os arquivos pequenos. |
 
 Cada página recebe `{ orcamento, totais, validadeISO, config, theme? }`. O tema decide cores e se imagens aparecem (`showImages`); não há mais uma árvore duplicada para o P&B (unificada no estágio 5, PAMP-241).
 
@@ -169,6 +170,8 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | `HistoryHeader`, `HistoryItem`, `HistoryEmpty` | `History` | Cabeçalho/busca, item com status/ações e estado vazio. |
 | `SettingsHeader`, `SettingsEmpresa`, `SettingsValidade`, `SettingsPadroes`, `SettingsMensagem`, `SettingsPrecos`, `SettingsAdicionais`, `SettingsCapa`, `SettingsCardapio` | `Settings` | As nove seções de configuração (RHF + Zod). |
 | `SettingsSection`, `SettingsField`, `SettingsGrid`, `SettingsCheckbox`, `PriceField` | seções `Settings*` | Primitivos de layout e campo das Configurações. |
+
+**Isenção da convenção de pastas (componentes de composição).** A convenção do workspace pede `index.tsx` + `styles.module.scss` por componente. As seções `SettingsAdicionais`, `SettingsCardapio`, `SettingsEmpresa`, `SettingsPadroes`, `SettingsPrecos` e `SettingsValidade` são **isentas**: elas apenas compõem `SettingsSection`/`SettingsGrid`/`SettingsField`/`SettingsCheckbox`/`PriceField` e não têm estilo próprio — criar um `styles.module.scss` vazio seria ruído. Se alguma delas passar a ter estilo próprio, crie o módulo e remova-a desta lista.
 
 ### 11. Testes e configuração de projeto
 
