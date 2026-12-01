@@ -7,7 +7,7 @@ import { useOrcamento } from '@/hooks/useOrcamento'
 import { useConfig } from '@/hooks/useConfig'
 import { formatarData } from '@/utils/datas'
 import { dataValidade } from '@/utils/validade'
-import { assinaturaOrcamento } from '@/utils/orcamento'
+import { assinaturaOrcamento, verificarDownload } from '@/utils/orcamento'
 import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
 import { salvarOrcamento, type OrcamentoSalvo } from '@/services/orcamentos'
 import type { AppShellCtx } from '@/components/AppShell'
@@ -79,6 +79,13 @@ export function Preview() {
     [state.cliente.whatsapp, whatsappText],
   )
 
+  // Decisão PAMP-282 #15: nome, data e local são obrigatórios para baixar o
+  // PDF. Editar, salvar e enviar no WhatsApp continuam liberados.
+  const download = useMemo(
+    () => verificarDownload({ cliente: state.cliente, evento: state.evento }),
+    [state.cliente, state.evento],
+  )
+
   const fileName = `orcamento-mana-${(state.cliente.nome || 'sem-nome').toLowerCase().replace(/\s+/g, '-')}.pdf`
 
   const handleSalvar = () => {
@@ -100,6 +107,8 @@ export function Preview() {
           onSalvar={handleSalvar}
           fileName={fileName}
           whatsappLink={whatsappLink}
+          downloadBloqueado={!download.completo}
+          avisoDownload={download.mensagem}
           documentoColor={
             <OrcamentoPDF
               orcamento={orcamento}
