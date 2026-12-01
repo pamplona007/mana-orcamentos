@@ -1,5 +1,5 @@
 import { NumberStepper } from '@/components/NumberStepper'
-import { calcularConvidados } from '@/utils/calculo'
+import { calcularConvidados, calcularPizzasSugeridas } from '@/utils/calculo'
 import type { Convidado } from '@/types/orcamento'
 import styles from './styles.module.scss'
 
@@ -10,7 +10,7 @@ type GuestBreakdownProps = {
 
 export function GuestBreakdown({ value, onChange }: GuestBreakdownProps) {
   const total = calcularConvidados(value)
-  const pizzas = Math.ceil(total * 0.6)
+  const pizzas = calcularPizzasSugeridas(value)
 
   return (
     <div className={styles.breakdown}>

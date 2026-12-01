@@ -26,7 +26,7 @@ export function EditorDesconto() {
     <div className={styles.block}>
       <p className={styles.helperText}>
         Aplique um desconto manual quando o cliente pedir negociação no WhatsApp. O desconto é
-        aplicado sobre o total do plano Premium (referência) e aparece no PDF.
+        aplicado sobre o total de cada plano e aparece no PDF.
       </p>
       <div className={styles.fieldGrid}>
         <Controller

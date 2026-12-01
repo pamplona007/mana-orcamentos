@@ -10,7 +10,7 @@ import { useOrcamento } from '@/hooks/useOrcamento'
 import { useConfig } from '@/hooks/useConfig'
 import { formatBRL } from '@/utils/money'
 import { formatarData, formatarMes } from '@/utils/datas'
-import { mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
+import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
 import { HistoryHeader } from '@/components/HistoryHeader'
 import { HistoryItem } from '@/components/HistoryItem'
 import { HistoryEmpty } from '@/components/HistoryEmpty'
@@ -62,10 +62,11 @@ export function History() {
 
   const handleEnviarWhatsApp = (o: OrcamentoSalvo) => {
     const total = o.totais.livreSemBebida.totalAvista
-    const condicao =
-      o.pagamento === 'pix'
-        ? 'à vista no Pix com 15% de desconto'
-        : 'parcelado em 10x no cartão'
+    const condicao = condicaoPagamento(
+      o.pagamento,
+      config.pdf.adicionais.descontoAvista,
+      config.pdf.adicionais.parcelas,
+    )
     const texto = mensagemWhatsApp({
       template: config.whatsapp.template,
       nome: o.cliente.nome,

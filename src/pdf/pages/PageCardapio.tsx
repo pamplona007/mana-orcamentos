@@ -287,7 +287,9 @@ export function PageCardapio({ config, theme = PDF_THEME }: PageCardapioProps) {
       <View style={styles.header}>
         <View style={styles.headerText}>
           <Text style={styles.kicker}>O que sai do forno · todos os planos</Text>
-          <Text style={styles.title}>26 sabores no forno, massa maturada 12h</Text>
+          <Text style={styles.title}>
+            {salgados.length + doces.length} sabores no forno, massa maturada 12h
+          </Text>
           <Text style={styles.sub}>
             O mesmo cardápio roda em qualquer plano. Você muda o serviço, não a pizza.
           </Text>

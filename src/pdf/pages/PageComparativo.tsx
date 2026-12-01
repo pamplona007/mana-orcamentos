@@ -1,7 +1,14 @@
 import { Page, View, Text, StyleSheet, Image } from '@react-pdf/renderer'
 import { PDF_THEME, PRINT_THEME, type PdfTheme } from '../styles'
 import { PLANO_POR_ID } from '@/services/planos'
-import { pdfFormatBRL } from '../utils'
+import {
+  PLANO_TOTAL_KEY,
+  contarSabores,
+  linhaDesconto,
+  pdfFormatBRL,
+  substituirContagemSabores,
+  textoBonusDeslocamento,
+} from '../utils'
 import type { Orcamento, TotaisPorPlano, PlanoId } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 
@@ -162,6 +169,13 @@ function makeStyles(theme: PdfTheme) {
       color: theme.textMid,
       marginBottom: 10,
     },
+    cardDiscount: {
+      fontFamily: 'Inter',
+      fontSize: 8,
+      fontWeight: outlined ? 700 : 600,
+      color: theme.success,
+      marginBottom: 10,
+    },
     cardPixLabel: {
       fontFamily: 'Inter',
       fontSize: 7.5,
@@ -249,13 +263,6 @@ const STYLES = {
   print: makeStyles(PRINT_THEME),
 }
 
-const PLANO_TOTAL_KEY: Record<PlanoId, keyof TotaisPorPlano> = {
-  premium: 'premium',
-  'livre-bebida': 'livreBebida',
-  'livre-sem-bebida': 'livreSemBebida',
-  unidade: 'premium',
-}
-
 export type PageComparativoProps = {
   orcamento: Orcamento
   totais: TotaisPorPlano
@@ -271,6 +278,7 @@ export function PageComparativo(props: PageComparativoProps) {
   const deslocamento = pdfFormatBRL(props.totais.premium.deslocamento)
   const numParcelas = props.config.pdf.adicionais.parcelas
   const pctDesconto = Math.round(props.config.pdf.adicionais.descontoAvista * 100)
+  const totalSabores = contarSabores(props.config)
   return (
     <Page size="A4" style={styles.page}>
       <View style={styles.header}>
@@ -294,7 +302,10 @@ export function PageComparativo(props: PageComparativoProps) {
           const cardStyle = isDestaque ? styles.cardDestaque : styles.card
           const totalPix = pdfFormatBRL(totaisPlano.totalAvista)
           const parcela = pdfFormatBRL(totaisPlano.parcela10x)
-          const features = isDestaque ? plano.inclusos.slice(0, 4) : plano.inclusos
+          const desconto = linhaDesconto(totaisPlano)
+          const features = (isDestaque ? plano.inclusos.slice(0, 4) : plano.inclusos).map(
+            (item) => substituirContagemSabores(item, totalSabores),
+          )
           const destaqueItems = plano.destaquesPremium ?? []
 
           return (
@@ -320,6 +331,7 @@ export function PageComparativo(props: PageComparativoProps) {
                 <Text style={styles.cardParcela}>
                   ou {numParcelas}x de {parcela.cifrao} {parcela.inteiro},{parcela.centavos}
                 </Text>
+                {desconto && <Text style={styles.cardDiscount}>{desconto}</Text>}
 
                 <View style={styles.cardDivider} />
 
@@ -349,6 +361,7 @@ export function PageComparativo(props: PageComparativoProps) {
         })}
       </View>
 
+      <Text style={styles.displacementNote}>{textoBonusDeslocamento(props.config)}</Text>
     </Page>
   )
 }

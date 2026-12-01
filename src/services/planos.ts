@@ -52,7 +52,7 @@ export const PLANOS: readonly Plano[] = [
     nome: 'Premium',
     tagline: 'A verdadeira pizzaria italiana no seu evento',
     descricao:
-      'Massa maturada por 48h em trigo italiano importado, molho de tomate italiano, assada em pedra de alta temperatura.',
+      'Massa maturada por 12 horas em trigo italiano importado, molho de tomate italiano, assada em pedra de alta temperatura.',
     badge: 'RECOMENDADO',
     icone: IconCrown,
     iconeLabel: 'Coroa',
@@ -72,7 +72,7 @@ export const PLANOS: readonly Plano[] = [
     destaquesPremium: [
       {
         titulo: 'Trigo italiano importado',
-        corpo: 'Mesma farinha das pizzarias de Nápoles, maturada por 48 horas.',
+        corpo: 'Mesma farinha das pizzarias de Nápoles, maturada por 12 horas.',
       },
       {
         titulo: 'Muçarela de búfala à escolha',
@@ -179,6 +179,5 @@ export const OPCIONAIS = {
   deslocamento: {
     label: 'Deslocamento',
     descricao: 'Para eventos acima de 25 km do centro de Fortaleza',
-    valor: '~R$ 150,00',
   },
 } as const;

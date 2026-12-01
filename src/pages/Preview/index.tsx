@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { IconArrowLeft } from '@tabler/icons-react'
 import { Link, useOutletContext } from 'react-router-dom'
 import { OrcamentoPDF } from '@/pdf/OrcamentoPDF'
@@ -6,7 +6,8 @@ import { OrcamentoPDFPrint } from '@/pdf/OrcamentoPDFPrint'
 import { useOrcamento } from '@/hooks/useOrcamento'
 import { useConfig } from '@/hooks/useConfig'
 import { formatarData } from '@/utils/datas'
-import { mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
+import { assinaturaOrcamento } from '@/utils/orcamento'
+import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
 import { salvarOrcamento, type OrcamentoSalvo } from '@/services/orcamentos'
 import type { AppShellCtx } from '@/components/AppShell'
 import { PreviewActions } from '@/components/PreviewActions'
@@ -25,14 +26,15 @@ export function Preview() {
     [config.validade.horas],
   )
 
-  const orcamento = useMemo(() => toOrcamento(salvo?.id), [toOrcamento, salvo?.id])
+  // O "Salvo" só vale enquanto o snapshot gravado representa o estado atual:
+  // qualquer mudança em convidados, desconto, deslocamento, cliente, data etc.
+  // invalida o estado e a próxima gravação vira um novo registro.
+  const salvoAtual = useMemo(() => {
+    if (!salvo) return null
+    return assinaturaOrcamento(salvo) === assinaturaOrcamento(state) ? salvo : null
+  }, [salvo, state])
 
-  useEffect(() => {
-    if (!salvo) return
-    const mesmoCliente = salvo.cliente.nome === state.cliente.nome
-    const mesmaData = salvo.evento.data === state.evento.data
-    if (!mesmoCliente || !mesmaData) setSalvo(null)
-  }, [state.cliente.nome, state.evento.data, salvo])
+  const orcamento = useMemo(() => toOrcamento(salvoAtual?.id), [toOrcamento, salvoAtual?.id])
 
   const totaisPorPlano = {
     premium: totais.premium,
@@ -41,10 +43,11 @@ export function Preview() {
     unidade: totais.unidade,
   }
 
-  const condicaoPagamento =
-    state.pagamento === 'pix'
-      ? 'à vista no Pix com 15% de desconto'
-      : 'parcelado em 10x no cartão'
+  const condicao = condicaoPagamento(
+    state.pagamento,
+    config.pdf.adicionais.descontoAvista,
+    config.pdf.adicionais.parcelas,
+  )
 
   const whatsappText = useMemo(
     () =>
@@ -53,7 +56,7 @@ export function Preview() {
         nome: state.cliente.nome,
         data: formatarData(state.evento.data),
         cidade: state.evento.cidadeBairro,
-        condicao: condicaoPagamento,
+        condicao,
         empresa: config.empresa.nomeFantasia,
         validadeHoras: config.validade.horas,
       }),
@@ -64,7 +67,7 @@ export function Preview() {
       state.cliente.nome,
       state.evento.data,
       state.evento.cidadeBairro,
-      condicaoPagamento,
+      condicao,
     ],
   )
 
@@ -76,7 +79,7 @@ export function Preview() {
   const fileName = `orcamento-mana-${(state.cliente.nome || 'sem-nome').toLowerCase().replace(/\s+/g, '-')}.pdf`
 
   const handleSalvar = () => {
-    const novo = salvarOrcamento(toOrcamento(salvo?.id), totaisPorPlano)
+    const novo = salvarOrcamento(toOrcamento(salvoAtual?.id), totaisPorPlano)
     setSalvo(novo)
     shellCtx?.showSavedBadge()
   }
@@ -90,7 +93,7 @@ export function Preview() {
         </Link>
 
         <PreviewActions
-          salvo={Boolean(salvo)}
+          salvo={Boolean(salvoAtual)}
           onSalvar={handleSalvar}
           fileName={fileName}
           whatsappLink={whatsappLink}

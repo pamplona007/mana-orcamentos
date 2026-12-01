@@ -4,7 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { IconMessageDots } from '@tabler/icons-react'
 import { useConfig } from '@/hooks/useConfig'
 import { whatsappConfigSchema } from '@/schemas/configSchema'
-import { mensagemWhatsApp } from '@/utils/whatsapp'
+import { condicaoPagamento, mensagemWhatsApp } from '@/utils/whatsapp'
 import type { ConfigWhatsApp } from '@/types/config'
 import { SettingsSection } from '@/components/SettingsSection'
 import styles from './styles.module.scss'
@@ -13,7 +13,6 @@ const VARIAVEIS = ['{nome}', '{empresa}', '{deData}', '{emCidade}', '{condicao}'
 
 export function SettingsMensagem() {
   const { config, setWhatsApp } = useConfig()
-  const percentualDesconto = Math.round(config.pdf.adicionais.descontoAvista * 100)
   const { control } = useForm<ConfigWhatsApp>({
     resolver: zodResolver(whatsappConfigSchema),
     values: config.whatsapp,
@@ -33,14 +32,19 @@ export function SettingsMensagem() {
         empresa: config.empresa.nomeFantasia,
         data: '15/11/2026',
         cidade: 'Fortaleza, Aldeota',
-        condicao: `à vista no Pix com ${percentualDesconto}% de desconto`,
+        condicao: condicaoPagamento(
+          'pix',
+          config.pdf.adicionais.descontoAvista,
+          config.pdf.adicionais.parcelas,
+        ),
         validadeHoras: config.validade.horas,
       }),
     [
       config.whatsapp.template,
       config.empresa.nomeFantasia,
       config.validade.horas,
-      percentualDesconto,
+      config.pdf.adicionais.descontoAvista,
+      config.pdf.adicionais.parcelas,
     ],
   )
 

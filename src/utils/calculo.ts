@@ -109,20 +109,3 @@ function calcularDesconto(base: number, desconto: Desconto): number {
   return Math.min(base, Math.max(0, desconto.valor))
 }
 
-export function validarDeslocamento(cidadeBairro: string): boolean {
-  if (!cidadeBairro.trim()) return true
-  const lower = cidadeBairro.toLowerCase()
-  const termosDentro = [
-    'fortaleza',
-    'caucaia',
-    'maracanaú',
-    'maracanau',
-    'eusebio',
-    'euzébio',
-    'aquiraz',
-    'pacatuba',
-    'itaitinga',
-  ]
-  return termosDentro.some((t) => lower.includes(t))
-}
-
