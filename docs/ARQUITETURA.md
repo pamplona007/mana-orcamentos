@@ -187,7 +187,7 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | Caminho | Conteúdo |
 |---|---|
 | `tests/setup.ts` | Importa `@testing-library/jest-dom/vitest`. |
-| `tests/unit/` | **31 arquivos / 360 casos** com Vitest: domínio (`money`, `calculo`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `planos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`), páginas (`pages/`) e providers (`contexts/`), além do smoke de `App` e do teste de estrutura. |
+| `tests/unit/` | **31 arquivos / 362 casos** com Vitest: domínio (`money`, `calculo`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `planos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`), páginas (`pages/`) e providers (`contexts/`), além do smoke de `App` e do teste de estrutura. |
 | `e2e/` | Specs Playwright do fluxo do atendente: `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `theme.spec.ts`, `mobile.spec.ts` e `helpers.ts`. |
 | `vitest.config.ts` | Configuração do Vitest: `jsdom`, setup, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | Configuração do E2E: `testDir: e2e/`, porta 5180, Chromium, trace/screenshot em falha e `webServer` próprio. |
