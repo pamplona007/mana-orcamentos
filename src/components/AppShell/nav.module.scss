@@ -126,8 +126,8 @@
   background: var(--rust-wash-strong);
 }
 
-/* Desktop: a navegação fica inline e o botão de menu não aparece. */
-@media (min-width: 721px) {
+/* Navegação inline só quando o header inteiro cabe; abaixo disso vira menu. */
+@media (min-width: 1200px) {
   .menuToggle {
     display: none;
   }
@@ -142,7 +142,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@media (max-width: 1199px) {
   .nav {
     display: none;
     position: absolute;
@@ -155,8 +155,7 @@
     max-height: calc(100vh - var(--header-height));
     overflow-y: auto;
     padding: var(--space-4);
-    background: rgba(14, 11, 8, 0.97);
-    backdrop-filter: blur(12px);
+    background: var(--ink);
     border-bottom: 1px solid var(--coal-3);
     box-shadow: var(--shadow-md);
   }

@@ -55,9 +55,22 @@ function AuthActions() {
 
 export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) {
   const { theme, toggle } = useTheme()
+  const auth = useContext(AuthContext)
   const [savedVisible, setSavedVisible] = useState(initialShowSavedBadge)
   const [menuAberto, setMenuAberto] = useState(false)
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // Sem provider (render isolado em testes/showcase) a navegação é exibida
+  // inteira; com provider, itens que exigem autenticação só aparecem logado.
+  const autenticado = auth === null ? true : Boolean(auth.user)
+  const secoes = sectionsOrdenadas()
+    .map((section) => ({
+      ...section,
+      itens: itensOrdenados(section).filter(
+        (item) => !item.requiresAuth || autenticado,
+      ),
+    }))
+    .filter((section) => section.itens.length > 0)
 
   const fecharMenu = useCallback(() => setMenuAberto(false), [])
 
@@ -119,7 +132,7 @@ export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) 
             className={`${nav.nav} ${menuAberto ? nav.navOpen : ''}`}
             aria-label="Navegação principal"
           >
-            {sectionsOrdenadas().map((section) => (
+            {secoes.map((section) => (
               <div
                 key={section.id}
                 className={nav.navGroup}
@@ -127,7 +140,7 @@ export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) 
                 aria-label={section.label}
               >
                 <span className={nav.navGroupLabel}>{section.label}</span>
-                {itensOrdenados(section).map((item) => {
+                {section.itens.map((item) => {
                   const Icone = item.icon
                   return (
                     <NavLink

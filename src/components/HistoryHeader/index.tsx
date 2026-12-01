@@ -1,4 +1,5 @@
 import { IconSearch } from '@tabler/icons-react'
+import { useAreaAtiva } from '@/hooks/useAreaAtiva'
 import styles from './styles.module.scss'
 
 type HistoryHeaderProps = {
@@ -8,13 +9,16 @@ type HistoryHeaderProps = {
 }
 
 export function HistoryHeader({ total, busca, onBuscaChange }: HistoryHeaderProps) {
+  const dentroDaArea = useAreaAtiva()
+  const Titulo = dentroDaArea ? 'h2' : 'h1'
+
   return (
     <header className={styles.header}>
       <div>
         <span className={styles.eyebrow}>Histórico</span>
-        <h1 className={styles.title}>
+        <Titulo className={styles.title}>
           {total} {total === 1 ? 'orçamento salvo' : 'orçamentos salvos'}
-        </h1>
+        </Titulo>
       </div>
       <label className={styles.search}>
         <IconSearch size={16} aria-hidden="true" />

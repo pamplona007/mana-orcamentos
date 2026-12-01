@@ -1,4 +1,6 @@
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useOutletContext } from 'react-router-dom'
+import { AreaAtivaContext } from '@/contexts/areaContext'
+import type { AppShellCtx } from '@/components/AppShell'
 import { encontrarArea } from '@/config/navigation'
 import styles from './styles.module.scss'
 
@@ -13,6 +15,10 @@ type AreaShellProps = {
  */
 export function AreaShell({ areaId }: AreaShellProps) {
   const area = encontrarArea(areaId)
+  // Repassa o contexto do AppShell para as páginas da área continuarem
+  // enxergando `showSavedBadge` (o Outlet sem contexto o substituiria por
+  // `undefined`).
+  const appCtx = useOutletContext<AppShellCtx | null>()
 
   if (!area) {
     throw new Error(`Área de navegação desconhecida: ${areaId}`)
@@ -50,7 +56,9 @@ export function AreaShell({ areaId }: AreaShellProps) {
       </header>
 
       <div className={styles.content}>
-        <Outlet />
+        <AreaAtivaContext.Provider value>
+          <Outlet context={appCtx} />
+        </AreaAtivaContext.Provider>
       </div>
     </div>
   )
