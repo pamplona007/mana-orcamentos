@@ -27,6 +27,16 @@ const PACOTES_PDF = [
 // garante que o React fique no chunk comum, carregado uma única vez.
 const PACOTES_REACT = /node_modules[\\/](react|react-dom|scheduler)[\\/]/
 
+// O Firebase é carregado na entrada (o AuthProvider resolve a sessão antes de
+// renderizar a área logada). Ele compartilha utilitários (`@noble`, `fflate`)
+// com o renderer de PDF; sem um grupo próprio esses módulos caíam no chunk
+// lazy do PDF e a entrada passava a importá-lo estaticamente. Prioridade entre
+// o React (20) e o PDF (10) mantém o renderer fora da carga inicial.
+const PACOTES_FIREBASE =
+  /node_modules[\\/](@firebase|firebase|@grpc|@protobufjs|protobufjs|@noble|fflate|idb)[\\/]/
+
+export const ehPacoteFirebase = (id: string) => PACOTES_FIREBASE.test(id)
+
 export const ehPacotePdf = (id: string) => PACOTES_PDF.some((re) => re.test(id))
 export const ehPacoteReact = (id: string) => PACOTES_REACT.test(id)
 
@@ -41,6 +51,11 @@ export default defineConfig({
               name: 'react-vendor',
               test: ehPacoteReact,
               priority: 20,
+            },
+            {
+              name: 'firebase-vendor',
+              test: ehPacoteFirebase,
+              priority: 15,
             },
             {
               name: 'pdf-renderer',

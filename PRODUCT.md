@@ -35,7 +35,7 @@ O PDF antigo trata os 4 planos como opções equivalentes em um único quadro de
 - Quitação: 1 dia antes do evento
 - Após 22h o valor pode sofrer alteração (hora extra)
 - Histórico de orçamentos fica na máquina no MVP; a v2 migra para o Firestore (Firebase)
-- Não há login no MVP; a v2 adiciona login por e-mail/senha (Firebase Auth)
+- Login por **e-mail + senha** via Firebase Auth (estágio 2 do epic PAMP-288); **sem verificação de e-mail** no MVP — ver pendência em `docs/PENDENCIAS-DE-PRODUTO.md`
 
 ## Capabilities and Constraints
 
@@ -50,7 +50,7 @@ O PDF antigo trata os 4 planos como opções equivalentes em um único quadro de
 
 **Deliberately undecided:**
 - Persistência entre atendentes (v1: localStorage da máquina, v2: Firebase/Firestore — em implementação no epic PAMP-288)
-- Login (v1: sem, v2: Firebase Auth com e-mail/senha)
+- Login (Firebase Auth com e-mail/senha — implementado; sem verificação de e-mail no MVP)
 
 ## Brand Commitments
 

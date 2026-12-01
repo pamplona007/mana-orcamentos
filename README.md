@@ -2,11 +2,11 @@
 
 Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Maná Pizzas & Eventos. O atendente preenche os dados do evento, o app calcula os quatro planos comerciais e gera um PDF editorial — colorido ou preto e branco — pronto para ser enviado no WhatsApp.
 
-> **Estado atual: aplicação funcional em uso interno.** O app roda de ponta a ponta no navegador; o Firebase (Auth + Firestore) está configurado via SDK e variáveis de ambiente, mas a autenticação e a sincronização ainda não estão ligadas — o histórico continua no `localStorage` da máquina até os estágios seguintes do epic PAMP-288. A reorganização de código e a cobertura de testes do epic PAMP-221 foram concluídas: **37 arquivos / 403 casos** no Vitest, suíte E2E com Playwright e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
+> **Estado atual: aplicação funcional em uso interno, com login.** O app roda de ponta a ponta no navegador; o **Firebase Auth** já protege as rotas (login, cadastro, logout e sessão persistente) e o Firebase está configurado via SDK e variáveis de ambiente. A sincronização dos orçamentos no **Firestore** entra no estágio seguinte do epic PAMP-288 — por enquanto o histórico continua no `localStorage` da máquina. A cobertura de testes está em **44 arquivos / 470 casos** no Vitest, com suíte E2E Playwright e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
 
 ## Quem usa
 
-**Atendentes da pizzaria**, no balcão, durante o expediente — no celular ou no desktop. Não são designers nem programadores. O objetivo de cada atendimento é **sair do zero ao PDF em 1–2 minutos** e mandar o arquivo no WhatsApp para o cliente. Não há login: qualquer pessoa com acesso ao navegador usa o app e enxerga o histórico local.
+**Atendentes da pizzaria**, no balcão, durante o expediente — no celular ou no desktop. Não são designers nem programadores. O objetivo de cada atendimento é **sair do zero ao PDF em 1–2 minutos** e mandar o arquivo no WhatsApp para o cliente. O acesso é restrito à equipe por **login com e-mail e senha** (Firebase Auth); sem sessão, o app redireciona para `/login`.
 
 ## O que o app faz
 
@@ -39,11 +39,11 @@ Bibliotecas em uso:
 
 ### Validação de formulários
 
-`react-hook-form`, `zod` e `@hookform/resolvers` são usados nos formulários do Editor e das Configurações: os componentes de campo usam `useForm` + `zodResolver`, e os schemas ficam em `src/schemas/` (`editorSchema.ts`, `configSchema.ts`).
+`react-hook-form`, `zod` e `@hookform/resolvers` são usados nos formulários do Editor, das Configurações e do Login: os componentes de campo usam `useForm` + `zodResolver`, e os schemas ficam em `src/schemas/` (`editorSchema.ts`, `configSchema.ts`, `authSchema.ts`).
 
 ### Não existem neste projeto
 
-Sem **backend próprio** nem **API HTTP**: o app usa **Firebase** (Authentication + Firestore) como backend. O SDK está instalado e inicializado em `src/lib/firebase.ts`, configurado por **variáveis de ambiente** (`VITE_FIREBASE_*`). A autenticação e a persistência no Firestore entram nos estágios seguintes do epic PAMP-288; até lá, a persistência em uso continua sendo o `localStorage` do navegador. Não há Tailwind, Redux nem CSS-in-JS.
+Sem **backend próprio** nem **API HTTP**: o app usa **Firebase** (Authentication + Firestore) como backend. O SDK é inicializado em `src/lib/firebase.ts`, configurado por **variáveis de ambiente** (`VITE_FIREBASE_*`). O **Auth já está ligado** (`AuthProvider` + `RequireAuth`); a persistência dos orçamentos no Firestore entra no estágio seguinte do epic PAMP-288 — até lá, o histórico continua no `localStorage` do navegador. Não há Tailwind, Redux nem CSS-in-JS.
 
 ## Pré-requisitos
 
@@ -91,6 +91,17 @@ O app usa o SDK modular do Firebase (`firebase/app`, `firebase/auth`, `firebase/
 
 `vite` recarrega as variáveis ao reiniciar o `npm run dev`. `.env` e `.env.local` estão no `.gitignore`; só o `.env.example` (sem valores) é versionado.
 
+### Contas e autenticação
+
+O app exige login para acessar orçamentos. A autenticação é **e-mail + senha** pelo Firebase Auth (sem provedor social e **sem verificação de e-mail** no MVP — registre a pendência em [PENDENCIAS-DE-PRODUTO.md](docs/PENDENCIAS-DE-PRODUTO.md) se isso mudar).
+
+- **Criar conta:** abra `/login`, escolha **Criar conta**, informe e-mail, senha (mínimo de 6 caracteres) e confirme a senha. O cadastro já entra no app (sem etapa de verificação).
+- **Entrar:** use o mesmo e-mail e senha na aba **Entrar**. Depois do login o app volta para a rota que você tentou abrir (por exemplo `/history`).
+- **Sair:** o botão **Sair** no cabeçalho encerra a sessão e limpa o rascunho do orçamento em memória.
+- **Sessão persistente:** usamos `browserLocalPersistence` — a sessão sobrevive ao fechar a aba/navegador, o que combina com o uso no balcão. Em aparelho compartilhado, use **Sair**.
+- **Erros:** credenciais inválidas, e-mail já em uso, senha fraca, e-mail inválido, excesso de tentativas e falha de rede aparecem em pt-BR na própria tela.
+- **Rotas protegidas:** `/`, `/preview`, `/history` e `/settings` exigem usuário; `/login` fica fora do shell.
+
 ### Serviços e regras no Firebase
 
 No console, habilite:
@@ -116,7 +127,7 @@ O `firebase.json` já aponta para o `firestore.rules`. Se o repositório tiver u
 | `npm run build` | ✅ funciona | `tsc -b` (typecheck) + `vite build` para `dist/` |
 | `npm run preview` | ✅ funciona | Serve o `dist/` na porta **4173** |
 | `npm run lint` | ✅ funciona | `oxlint`; sai com código 0 |
-| `npm test` | ✅ funciona | `vitest run` — 37 arquivos, 403 casos |
+| `npm test` | ✅ funciona | `vitest run` — 44 arquivos, 470 casos |
 | `npm run test:watch` | ✅ funciona | Vitest em modo watch |
 | `npm run test:coverage` | ✅ funciona | Cobertura v8 com limiares por área (`vitest.config.ts`) |
 | `npm run test:ui` | ✅ funciona | Vitest UI (`@vitest/ui`) |
@@ -128,7 +139,7 @@ O `firebase.json` já aponta para o `firestore.rules`. Se o repositório tiver u
 
 - **Unitários e de componente:** `tests/unit/` (`components/`, `contexts/`, `pages/`, `pdf/`, `services/`, `utils/` e arquivos na raiz), com setup compartilhado em `tests/setup.ts`. A configuração fica em `vitest.config.ts` (`jsdom`, `include: tests/**`, `exclude: e2e/`), separada do `vite.config.ts`.
 - **Cobertura:** `npm run test:coverage` (provider v8) com limiares por área (`utils`, `services`, `schemas`, `contexts`).
-- **E2E:** `@playwright/test` com `playwright.config.ts` (`testDir: e2e/`, porta 5180, Chromium). Specs: `e2e/{editor,preview,history,theme,mobile}.spec.ts`; o Vitest ignora `e2e/` e o Playwright ignora `tests/unit/`.
+- **E2E:** `@playwright/test` com `playwright.config.ts` (`testDir: e2e/`, porta 5180, Chromium). Specs: `e2e/{auth,editor,preview,history,required-fields,theme,mobile}.spec.ts`; o Vitest ignora `e2e/` e o Playwright ignora `tests/unit/`. O E2E roda sem projeto Firebase real: o `playwright.config.ts` liga `VITE_AUTH_E2E=true` e o app usa um serviço de autenticação em memória (nunca ativo em produção).
 - **CI:** `.github/workflows/ci.yml` roda `npm ci` → typecheck → lint → `npm test` → cobertura → instalação do Chromium → `test:e2e` → build.
 
 ```bash
@@ -149,16 +160,16 @@ mana-orcamentos/
 ├── design/                # decisões de design (commit sheet da direção visual)
 ├── public/                # assets estáticos web: fontes (.woff2), imagens e logo
 ├── src/
-│   ├── components/        # componentes reutilizáveis, um por pasta (index.tsx + styles.module.scss)
-│   ├── contexts/          # providers React, contextos e reducer (ConfigProvider, OrcamentoProvider)
-│   ├── hooks/             # apenas hooks de consumo: useOrcamento, useConfig, useTheme
+│   ├── components/        # componentes reutilizáveis, um por pasta (inclui RequireAuth, SessionLoading e LoginBrandPanel)
+│   ├── contexts/          # providers React: ConfigProvider, OrcamentoProvider, AuthProvider
+│   ├── hooks/             # apenas hooks de consumo: useOrcamento, useConfig, useTheme, useAuth
 │   ├── lib/               # inicialização de serviços externos: firebase (app, auth, firestore)
-│   ├── pages/             # uma pasta por rota: Editor, Preview, History, Settings
+│   ├── pages/             # uma pasta por rota: Editor, Preview, History, Settings, Login
 │   ├── pdf/               # geração do PDF: documentos colorido e P&B, páginas e assets
 │   │   ├── pages/         # as cinco páginas + os *.styles.ts de cada uma
 │   │   └── assets/        # fontes (.ttf) e correção do fontkit consumidas pelo react-pdf
-│   ├── schemas/           # validação com Zod (formulários do Editor e da configuração)
-│   ├── services/          # dados comerciais e persistência: precos, planos, cardapio, config, orcamentos
+│   ├── schemas/           # validação com Zod (Editor, configuração e login/cadastro)
+│   ├── services/          # dados comerciais, persistência e auth: precos, planos, cardapio, config, orcamentos, auth
 │   ├── styles/            # tokens, fontes e estilos globais (SCSS)
 │   ├── types/             # contratos de domínio: Config, Orcamento, Totais, State
 │   └── utils/             # domínio puro: cálculo dos totais, datas, WhatsApp e moeda
@@ -195,6 +206,7 @@ O orçamento **só é persistido quando o atendente clica em "Salvar"** no Previ
 | `mana-config:v1` | Configuração da pizzaria (empresa, validade, preços, textos, cardápio) | `src/services/config.ts`, a cada alteração em Configurações | ao abrir o app, sanitizada contra o schema (Zod) e regravada se preciso |
 | `mana-orcamentos:v1` | Histórico de orçamentos salvos, com os totais calculados no momento do salvamento | `src/services/orcamentos.ts`, botão "Salvar" | telas de Histórico |
 | `mana:theme` | Tema `dark` ou `light` | `src/hooks/useTheme.ts` | ao abrir o app |
+| sessão do Firebase Auth | Usuário autenticado (UID + e-mail) | SDK do Firebase, no login | `AuthProvider`, via `onAuthStateChanged` (persistência local) |
 
 Implicações práticas:
 
@@ -202,6 +214,7 @@ Implicações práticas:
 - Limpar os dados do site apaga config e histórico.
 - A config é sanitizada na leitura contra `CONFIG_DEFAULT` e o schema Zod, então uma config antiga, parcial ou corrompida não quebra a tela.
 - A config pode ser transportada manualmente via **Exportar/Importar JSON** na tela de Configurações.
+- A sessão fica no armazenamento do Firebase Auth (persistência local). O **Sair** no cabeçalho remove a sessão do aparelho e zera o rascunho em memória; o `localStorage` de config/histórico continua no navegador até o estágio do Firestore.
 
 ## Documentação
 

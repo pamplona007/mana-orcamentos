@@ -21,6 +21,19 @@
   --flame: #FF6B35;      // energia alta: uso parcimonioso
   --success: #6B8E4E;    // autossave indicator
 
+  // Profundidades e véus derivados da paleta (evitam hex/rgba soltos na UI)
+  --ink-deep: #120d09;
+  --espresso-deep: #16100b;
+  --alert-text: #f2d3c4;
+  --rust-wash: rgba(181, 71, 27, 0.08);
+  --rust-wash-strong: rgba(181, 71, 27, 0.14);
+  --rust-border: rgba(181, 71, 27, 0.45);
+  --rust-veil: rgba(181, 71, 27, 0.28);
+  --wine-veil: rgba(107, 31, 42, 0.42);
+  --ochre-veil: rgba(212, 162, 74, 0.18);
+  --ochre-veil-soft: rgba(212, 162, 74, 0.04);
+  --ochre-veil-faint: rgba(212, 162, 74, 0.03);
+
   // ── Spacing (4px baseline) ───────────────────────────────────────────
   --space-1: 4px;
   --space-2: 8px;
