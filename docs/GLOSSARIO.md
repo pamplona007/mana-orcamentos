@@ -52,7 +52,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Preço à vista** | Preço de tabela com o desconto Pix global. É sempre derivado do preço parcelado; não há preço à vista digitado por plano. |
 | **Preço por pessoa / Preço por pizza** | Campo do plano que representa o preço unitário (parcelado). No plano 4, o preço por pessoa existe na tabela mas o app cobra por pizza. |
 | **Inclusos** | Lista do que cada plano oferece (garçom, bebidas, horas de serviço, descartáveis etc.). Aparece no comparativo do PDF. |
-| **Bônus** | Vantagem declarada do plano. Hoje todos os planos têm "Deslocamento até 25 km", mas o bônus **não é renderizado** em lugar nenhum. |
+| **Bônus** | Vantagem comercial de deslocamento. É **global** (não é campo do plano; o antigo `Plano.bonus` foi removido na PAMP-298) e **é impresso** no comparativo a partir de `config.pdf.adicionais.limiteKmDeslocamento` (padrão 25 km). |
 | **Destaques Premium** | Quatro blocos de texto ("O que muda no Premium") exibidos somente no card do Premium no comparativo. |
 | **Tagline** | Frase curta de venda de cada plano (ex.: "A verdadeira pizzaria italiana no seu evento"). |
 | **Badge** | Selo do card: `RECOMENDADO` (Premium) ou `MAIS VANTAJOSO` (previsto no tipo, não usado hoje). |

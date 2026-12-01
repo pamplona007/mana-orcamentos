@@ -45,11 +45,10 @@ O PDF antigo trata os 4 planos como opções equivalentes em um único quadro de
 - À vista = preço parcelado com 15% de desconto global (derivado, não digitado por plano)
 - Adicional entrada (2 centos salgados + 2kg batata) R$ 350, cento extra R$ 75
 - Bônus incluso: deslocamento até 25 km
-- Multiplicador crianças 5-9 anos: meia (inferido de padrão de mercado, **a confirmar com Lucas**)
-- Multiplicador crianças 0-4 anos: grátis (inferido de padrão de mercado, **a confirmar com Lucas**)
+- Multiplicador crianças 5-9 anos: meia (confirmado pelo Lucas em 2026-12-01, PAMP-274)
+- Multiplicador crianças 0-4 anos: grátis (confirmado pelo Lucas em 2026-12-01, PAMP-274)
 
 **Deliberately undecided:**
-- Multiplicadores infantis exatos (0-4 e 5-9): vou perguntar no início da Fase 1
 - Persistência entre atendentes (v1: localStorage da máquina, v2: Firebase/Firestore — em implementação no epic PAMP-288)
 - Login (v1: sem, v2: Firebase Auth com e-mail/senha)
 
