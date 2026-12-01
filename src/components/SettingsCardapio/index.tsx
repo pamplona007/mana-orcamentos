@@ -2,6 +2,7 @@ import { Controller, useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { IconPalette } from '@tabler/icons-react'
 import { useConfig } from '@/hooks/useConfig'
+import { SABORES_DOCES, SABORES_SALGADOS } from '@/services/cardapio'
 import { cardapioSchema } from '@/schemas/configSchema'
 import type { ConfigPdfCardapio } from '@/types/config'
 import { SettingsSection } from '@/components/SettingsSection'
@@ -53,7 +54,7 @@ export function SettingsCardapio() {
               <textarea
                 id="card-salgados"
                 name={field.name}
-                placeholder="Um por linha. Vazio = lista padrão (21 sabores)."
+                placeholder={`Um por linha. Vazio = lista padrão (${SABORES_SALGADOS.length} sabores).`}
                 value={field.value.join('\n')}
                 onBlur={field.onBlur}
                 onChange={(e) => {
@@ -78,7 +79,7 @@ export function SettingsCardapio() {
               <textarea
                 id="card-doces"
                 name={field.name}
-                placeholder="Um por linha. Vazio = lista padrão (6 sabores)."
+                placeholder={`Um por linha. Vazio = lista padrão (${SABORES_DOCES.length} sabores).`}
                 value={field.value.join('\n')}
                 onBlur={field.onBlur}
                 onChange={(e) => {

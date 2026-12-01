@@ -1,6 +1,7 @@
 import { Page, View, Text } from '@react-pdf/renderer'
 import { PDF_THEME, type PdfTheme } from '../styles'
 import { SABORES_DOCES, SABORES_PREMIUM, SABORES_SALGADOS } from '@/services/cardapio'
+import { contarSabores } from '../utils'
 import { formatBRL } from '@/utils/money'
 import { PAGE_CARDAPIO_STYLES } from './PageCardapio.styles'
 import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
@@ -29,7 +30,7 @@ export function PageCardapio({ config, theme = PDF_THEME }: PageCardapioProps) {
         <View style={styles.headerText}>
           <Text style={styles.kicker}>O que sai do forno · todos os planos</Text>
           <Text style={styles.title}>
-            {salgados.length + doces.length} sabores no forno, massa maturada 12h
+            {contarSabores(config)} sabores no forno, massa maturada 12h
           </Text>
           <Text style={styles.sub}>
             O mesmo cardápio roda em qualquer plano. Você muda o serviço, não a pizza.

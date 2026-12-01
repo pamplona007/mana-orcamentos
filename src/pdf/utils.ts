@@ -1,4 +1,4 @@
-import { SABORES_DOCES, SABORES_SALGADOS } from '@/services/cardapio'
+import { SABORES_DOCES, SABORES_PLACEHOLDER, SABORES_SALGADOS } from '@/services/cardapio'
 import { PIZZAS_POR_CONVIDADO, SINAL_RESERVA } from '@/services/precos'
 import type { Config } from '@/types/config'
 import type { Convidado, PlanoId, Totais, TotaisPorPlano } from '@/types/orcamento'
@@ -22,9 +22,9 @@ export function contarSabores(config: Config): number {
   return (salgados.length || SABORES_SALGADOS.length) + (doces.length || SABORES_DOCES.length)
 }
 
-/** Troca a contagem fixa ("30 sabores") pela contagem real do cardápio. */
-export function substituirContagemSabores(texto: string, total: number): string {
-  return texto.replace(/\b\d+\s+sabores\b/g, `${total} sabores`)
+/** Troca o marcador de sabores pela contagem real do cardápio configurado. */
+export function renderizarSabores(texto: string, config: Config): string {
+  return texto.replaceAll(SABORES_PLACEHOLDER, String(contarSabores(config)))
 }
 
 /** Relação "1 pizza a cada X pessoas", derivada do fator real de pizzas. */

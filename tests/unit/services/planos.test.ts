@@ -60,6 +60,17 @@ describe('tabela comercial dos 4 planos', () => {
   it('o Premium expõe os sabores premium', () => {
     expect(PLANO_POR_ID.premium.saboresPremium).toEqual(SABORES_PREMIUM)
   })
+
+  // Decisão PAMP-277 #8: a contagem de sabores é sempre derivada do cardápio,
+  // nunca escrita à mão nos textos.
+  it('não carrega número literal de sabores nos textos dos planos', () => {
+    for (const plano of PLANOS) {
+      for (const item of plano.inclusos) {
+        expect(item).not.toMatch(/\d+\s+sabores/)
+      }
+      expect(plano.descricao).not.toMatch(/\d+\s+sabores/)
+    }
+  })
 })
 
 describe('constantes comerciais', () => {

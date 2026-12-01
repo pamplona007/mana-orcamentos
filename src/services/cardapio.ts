@@ -1,5 +1,12 @@
 export type CategoriaSabor = 'salgada' | 'doce' | 'premium'
 
+/**
+ * Marcador usado nos textos dos planos para a contagem de sabores. Ele é
+ * substituído em tempo de render pela contagem derivada do cardápio
+ * (`contarSabores`), de modo que nenhum número fique escrito à mão.
+ */
+export const SABORES_PLACEHOLDER = '{{sabores}}'
+
 export type Sabor = {
   nome: string
   categoria: CategoriaSabor
