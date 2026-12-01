@@ -6,12 +6,13 @@ import {
   linhaDesconto,
   pdfFormatBRL,
   pessoasPorPizzaTexto,
-  substituirContagemSabores,
+  renderizarSabores,
   textoBonusDeslocamento,
   textoCalculoUnidade,
   textoCondicaoReserva,
   resumoUnidade,
 } from '@/pdf/utils'
+import { PLANO_POR_ID } from '@/services/planos'
 import { applyDescontoAvista } from '@/utils/money'
 import pageComparativo from '@/pdf/pages/PageComparativo.tsx?raw'
 import pageUnidade from '@/pdf/pages/PageUnidade.tsx?raw'
@@ -30,23 +31,94 @@ describe('PLANO_TOTAL_KEY', () => {
 })
 
 describe('contarSabores', () => {
-  // Regressão (PAMP-232 #20): a contagem vem das listas, não de um literal.
+  // Decisão PAMP-277 #8: a contagem vem das listas, não de um literal.
   it('soma salgados e doces padrão', () => {
     expect(contarSabores(makeConfig())).toBe(27)
   })
 
-  it('usa as listas customizadas da config quando existem', () => {
-    const config = makeConfig({ pdf: { cardapio: { salgadosCustomizados: ['A', 'B'] } } })
-    expect(contarSabores(config)).toBe(2 + 6)
+  it('soma salgados e doces customizados', () => {
+    const config = makeConfig({
+      pdf: {
+        cardapio: {
+          salgadosCustomizados: ['A', 'B', 'C'],
+          docesCustomizados: ['D', 'E'],
+        },
+      },
+    })
+    expect(contarSabores(config)).toBe(5)
   })
 
-  it('substitui a contagem fixa (30 sabores) pela real', () => {
-    expect(substituirContagemSabores('Mesa fixa com 30 sabores.', 27)).toBe(
-      'Mesa fixa com 27 sabores.',
+  it('usa a lista canônica quando a customizada está vazia', () => {
+    const config = makeConfig({ pdf: { cardapio: { salgadosCustomizados: [] } } })
+    expect(contarSabores(config)).toBe(21 + 6)
+  })
+})
+
+describe('renderizarSabores', () => {
+  const textoPlano23 = '{{sabores}} sabores tradicionais e especiais (doces e salgados)'
+  const textoPlano4 = '{{sabores}} sabores tradicionais e especiais'
+
+  it('preenche a contagem padrão sem mudar o texto comercial', () => {
+    expect(renderizarSabores(textoPlano23, makeConfig())).toBe(
+      '27 sabores tradicionais e especiais (doces e salgados)',
     )
-    expect(substituirContagemSabores('30 sabores tradicionais e especiais', 27)).toBe(
+    expect(renderizarSabores(textoPlano4, makeConfig())).toBe(
       '27 sabores tradicionais e especiais',
     )
+  })
+
+  it('preenche a contagem derivada do cardápio customizado', () => {
+    const config = makeConfig({
+      pdf: {
+        cardapio: {
+          salgadosCustomizados: ['A', 'B', 'C'],
+          docesCustomizados: ['D', 'E'],
+        },
+      },
+    })
+    expect(renderizarSabores(textoPlano23, config)).toBe(
+      '5 sabores tradicionais e especiais (doces e salgados)',
+    )
+    expect(renderizarSabores(textoPlano4, config)).toBe('5 sabores tradicionais e especiais')
+  })
+
+  // O comparativo exibe os planos 2 e 3; o plano 4 usa a mesma contagem.
+  it('renderiza a contagem derivada nos planos 2, 3 e 4', () => {
+    const casos = [
+      {
+        config: makeConfig(),
+        linha23: '27 sabores tradicionais e especiais (doces e salgados)',
+        linha4: '27 sabores tradicionais e especiais',
+      },
+      {
+        config: makeConfig({
+          pdf: {
+            cardapio: {
+              salgadosCustomizados: ['A', 'B', 'C'],
+              docesCustomizados: ['D', 'E'],
+            },
+          },
+        }),
+        linha23: '5 sabores tradicionais e especiais (doces e salgados)',
+        linha4: '5 sabores tradicionais e especiais',
+      },
+    ]
+
+    for (const { config, linha23, linha4 } of casos) {
+      for (const id of ['livre-bebida', 'livre-sem-bebida'] as const) {
+        const linhas = PLANO_POR_ID[id].inclusos.map((item) => renderizarSabores(item, config))
+        expect(linhas).toContain(linha23)
+      }
+      const linhasUnidade = PLANO_POR_ID.unidade.inclusos.map((item) =>
+        renderizarSabores(item, config),
+      )
+      expect(linhasUnidade).toContain(linha4)
+    }
+  })
+
+  it('o comparativo não usa mais remendo por regex', () => {
+    expect(pageComparativo).not.toContain('substituirContagemSabores')
+    expect(pageComparativo).toContain('renderizarSabores')
   })
 })
 
