@@ -6,8 +6,8 @@ Para regras de cálculo com fórmula e exemplos, ver [REGRAS-DE-NEGOCIO.md](REGR
 
 ## Visão em 30 segundos
 
-- **100% client-side.** Vite + React 19 + TypeScript servem uma SPA com quatro rotas. Não há servidor de aplicação, API, banco nem autenticação.
-- **Todo o estado é local.** O orçamento em edição vive em um `useReducer`; a configuração e o histórico vivem no `localStorage`.
+- **100% client-side.** Vite + React 19 + TypeScript servem uma SPA com quatro rotas. Não há servidor de aplicação nem API própria; o **Firebase** (Auth + Firestore) é o backend previsto e já está configurado via SDK, mas ainda não é consumido pelas telas.
+- **Todo o estado é local.** O orçamento em edição vive em um `useReducer`; a configuração e o histórico vivem no `localStorage`. A migração para o Firestore acontece nos estágios seguintes do epic PAMP-288.
 - **O número é calculado no cliente**, em `src/utils/calculo.ts`, a partir dos preços da configuração.
 - **O PDF é o produto.** `@react-pdf/renderer` monta um documento colorido e outro preto e branco a partir das mesmas páginas e dos mesmos totais.
 - **A entrega é o WhatsApp** (link `wa.me` com texto gerado por template).
@@ -53,8 +53,15 @@ O detalhe importante: **o Editor só alimenta o estado**. Ele não calcula nem e
 | `vite.config.ts` | Plugin React, alias `@ → ./src` e CORS em dev/preview. |
 | `vitest.config.ts` | Testes unitários: `jsdom`, `tests/setup.ts`, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | E2E: `testDir: e2e/`, porta fixa 5180, Chromium e `webServer` próprio. |
+| `src/lib/firebase.ts` | Inicialização única do Firebase: valida as variáveis `VITE_FIREBASE_*` (erro `FirebaseConfigError` em pt-BR quando faltam) e expõe `firebase.app` / `firebase.auth` / `firebase.db` como singleton preguiçoso (`initializeApp`, `getAuth`, `getFirestore`). |
+| `src/vite-env.d.ts` | Tipagem das variáveis de ambiente do Vite (`ImportMetaEnv`), incluindo as chaves `VITE_FIREBASE_*`. |
+| `firestore.rules` | Regras de segurança do Firestore: cada usuário só acessa `users/{uid}/**`; o resto é negado. Publicadas via console ou `firebase deploy --only firestore:rules`. |
+| `firebase.json` | Configuração da Firebase CLI, apontando o deploy das regras para `firestore.rules`. |
+| `.env.example` | Modelo das variáveis de ambiente do Firebase (sem valores); `.env` e `.env.local` ficam fora do git. |
 
 O `Preview` é o único carregamento lazy; é ele quem puxa `@react-pdf/renderer` para um chunk separado.
+
+**Firebase (estágio 1 do epic PAMP-288).** O módulo `src/lib/firebase.ts` é a **única** porta de entrada do SDK. Ele não inicializa no import: `lerConfigFirebase` valida as seis variáveis e `obterFirebase` cria `app`/`auth`/`db` no primeiro acesso, de modo que build, testes e o próprio app não quebram antes de o projeto Firebase estar configurado. Nenhuma config é logada. Os estágios 2 (Auth) e 3 (Firestore) consomem `firebase.auth` e `firebase.db`.
 
 ### 2. Páginas
 
@@ -291,7 +298,7 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 35. **Lint com um aviso.** `npm run lint` sai com código 0 e resta um aviso: `react/set-state-in-effect` em `src/components/AppShell/index.tsx` (sincronização do badge/tema). Os demais avisos dos estágios anteriores foram eliminados.
 36. ✅ **Resolvido na PAMP-285.** Cobertura ampla, mas não total: 31 arquivos / 360 casos; `npm run test:coverage` fecha em **97,65% statements, 88,98% branches, 97,98% functions e 99,18% lines**. O `vitest.config.ts` agora impõe limiar por área também para `src/components/**` (90/75/90/90), `src/pages/**` (90/85/90/90) e `src/pdf/**` (90/85/90/90), somados aos de `src/utils/**`, `src/services/**`, `src/schemas/**` e `src/contexts/**`; medição de referência: components 97,87/84,66/98,03/98,70, pages 100/95/100/100 e pdf 97,92/93,75/100/100 (statements/branches/functions/lines). O limiar de `src/pdf/**` mede a lógica do PDF (`utils.ts`, `fontkit.ts`, fontes), levada a 100% de linhas na PAMP-285 com testes de `pdfFormatBRL` e do fallback do fontkit; as páginas do documento (`src/pdf/pages/**`) seguem validadas por E2E e o V8 as reporta como 0/0 por serem lidas como `?raw` em `tests/unit/estrutura.test.ts` — o teste de consistência trava os textos/números derivados.
 37. ✅ **Resolvido na PAMP-286.** `vite.config.ts` passou a declarar `build.rolldownOptions.output.codeSplitting` (Vite 8/Rolldown) com dois grupos: `pdf-renderer` isola `@react-pdf/**` e suas dependências exclusivas de PDF (`pdfkit`, `fontkit`, `yoga-layout`, `linebreak`, `jay-peg`, `png-js`, `brotli`, `restructure`, `unicode-*`, `abs-svg-path`); `react-vendor` (`react`, `react-dom`, `scheduler`) fica com prioridade maior para o React compartilhado não ser arrastado para o chunk do PDF — sem isso o Rolldown o colocava no renderer e a entrada passava a baixá-lo. Resultado do `npm run build`: o chunk do Preview caiu de **1.819,55 kB (gzip 729,84 kB)** para **618,63 kB (gzip 285,08 kB)** e o renderer virou um chunk lazy de **1.197,24 kB (gzip 442,81 kB)**, importado só pela rota Preview. A carga inicial ficou praticamente igual — **index 279,11 kB (gzip 85,39 kB) + react-vendor 222,51 kB (gzip 69,61 kB) + runtime 0,71 kB = 502,33 kB (gzip 155,42 kB)**, contra **498,90 kB (gzip 153,39 kB)** antes — e o `index.html` não pré-carrega o `pdf-renderer`. `tests/unit/bundleSplit.test.ts` garante esse grafo rodando o build e checando que a entrada não importa o chunk de PDF.
-38. **Sem backend, auth, sync ou variáveis de ambiente.** Por design no MVP, mas significa que histórico e config são por navegador e se perdem ao limpar os dados do site.
+38. **Backend/auth/sync adiados no MVP — em resolução.** O estágio 1 do epic PAMP-288 (PAMP-290) já instalou o SDK do Firebase, adicionou o módulo de inicialização e as variáveis de ambiente (`VITE_FIREBASE_*`) e versionou as regras do Firestore. A autenticação (estágio 2) e a persistência no Firestore (estágio 3) ainda não estão ligadas: histórico e config continuam por navegador e se perdem ao limpar os dados do site até lá.
 39. ✅ **Resolvido no estágio 3.** `src/utils/whatsapp.ts`, `src/utils/datas.ts` e `src/utils/orcamento.ts` passaram a ser consumidos por Preview, Histórico e Configurações.
 
 ### Nota sobre o inventário do épico

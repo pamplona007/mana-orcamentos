@@ -4,7 +4,7 @@ Instruções específicas deste repositório. Complementa (e, onde a realidade d
 
 ## O que é este projeto
 
-SPA de orçamentos da Maná Pizzas & Eventos: React 19 + Vite 8 + TypeScript, sem backend, sem auth e sem variáveis de ambiente. O atendente monta o orçamento no Editor, revisa e baixa o PDF (colorido e P&B) no Preview, envia no WhatsApp e arquiva no Histórico local. Leia o [README](README.md) para o onboarding e o [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para o mapa de módulos e os débitos técnicos.
+SPA de orçamentos da Maná Pizzas & Eventos: React 19 + Vite 8 + TypeScript, sem backend próprio. O backend é o **Firebase** (Auth + Firestore), configurado em `src/lib/firebase.ts` pelas variáveis de ambiente `VITE_FIREBASE_*` (veja `.env.example`); a autenticação e a persistência no Firestore ainda não estão ligadas — o Histórico continua local até os estágios seguintes do epic PAMP-288. O atendente monta o orçamento no Editor, revisa e baixa o PDF (colorido e P&B) no Preview, envia no WhatsApp e arquiva no Histórico local. Leia o [README](README.md) para o onboarding e o [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para o mapa de módulos e os débitos técnicos.
 
 ## Comandos
 
@@ -59,7 +59,8 @@ docs/             # documentação do projeto
 - SCSS Modules por componente; tokens de cor/espaçamento vêm de `src/styles/tokens.scss` (variáveis CSS), não de hex solto na UI.
 - Ícones: `@tabler/icons-react`.
 - Formulários: `react-hook-form` + `zod` + `@hookform/resolvers`. Os schemas ficam em `src/schemas/` (`editorSchema.ts`, `configSchema.ts`); valide no schema, não no handler. Não introduza outra biblioteca de formulário.
-- Não há data fetching de servidor. React Query **não se aplica** aqui (não há servidor).
+- O Firebase é inicializado **só** por `src/lib/firebase.ts` (`firebase.auth`/`firebase.db`). Não crie outra instância de `initializeApp` nem leia `import.meta.env.VITE_FIREBASE_*` fora desse módulo; nunca logue a config.
+- Ainda não há data fetching de servidor ligado às telas. React Query **ainda não se aplica** (entra no estágio de persistência do epic PAMP-288).
 - Evite comentários; quando forem necessários, explique **por que**, não o que o código faz. Não edite `node_modules`.
 
 ## Como adicionar um componente

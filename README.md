@@ -2,7 +2,7 @@
 
 Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Maná Pizzas & Eventos. O atendente preenche os dados do evento, o app calcula os quatro planos comerciais e gera um PDF editorial — colorido ou preto e branco — pronto para ser enviado no WhatsApp.
 
-> **Estado atual: aplicação funcional em uso interno.** O app roda de ponta a ponta no navegador, mas não tem backend, autenticação nem sincronização — o histórico vive no `localStorage` da máquina. A reorganização de código e a cobertura de testes do epic PAMP-221 foram concluídas: **31 arquivos / 360 casos** no Vitest, suíte E2E com Playwright e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
+> **Estado atual: aplicação funcional em uso interno.** O app roda de ponta a ponta no navegador; o Firebase (Auth + Firestore) está configurado via SDK e variáveis de ambiente, mas a autenticação e a sincronização ainda não estão ligadas — o histórico continua no `localStorage` da máquina até os estágios seguintes do epic PAMP-288. A reorganização de código e a cobertura de testes do epic PAMP-221 foram concluídas: **31 arquivos / 360 casos** no Vitest, suíte E2E com Playwright e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
 
 ## Quem usa
 
@@ -28,6 +28,7 @@ Bibliotecas em uso:
 | TypeScript | ~6.0 | `strict` + `noUncheckedIndexedAccess` + `noUnusedLocals/Parameters` |
 | react-router-dom | 7 | rotas Editor / Preview / Histórico / Configurações (`src/App.tsx`) |
 | Sass (SCSS Modules) | 1.105 | um `styles.module.scss` por componente/página; tokens em `src/styles/` |
+| `firebase` | 13.4 | SDK modular: configuração em `src/lib/firebase.ts` (Auth + Firestore) |
 | `@react-pdf/renderer` | 4.9 | geração dos PDFs (`src/pdf/`) |
 | `@tabler/icons-react` | 3.48 | todos os ícones da UI |
 | Vitest | 5.0 | testes unitários (`tests/unit/`) |
@@ -42,13 +43,14 @@ Bibliotecas em uso:
 
 ### Não existem neste projeto
 
-Sem **backend**, sem **API HTTP**, sem **banco de dados**, sem **autenticação**, sem **variáveis de ambiente** (nenhum `.env`, nenhum `import.meta.env`). Não há Tailwind, Redux, React Query nem CSS-in-JS. A persistência é 100% `localStorage` do navegador.
+Sem **backend próprio** nem **API HTTP**: o app usa **Firebase** (Authentication + Firestore) como backend. O SDK está instalado e inicializado em `src/lib/firebase.ts`, configurado por **variáveis de ambiente** (`VITE_FIREBASE_*`). A autenticação e a persistência no Firestore entram nos estágios seguintes do epic PAMP-288; até lá, a persistência em uso continua sendo o `localStorage` do navegador. Não há Tailwind, Redux nem CSS-in-JS.
 
 ## Pré-requisitos
 
 - **Node.js 22 ou superior** (verificado com Node 24.21).
 - **npm 11** (o repositório tem `package-lock.json`; use `npm ci`).
-- Nenhum serviço externo, conta ou chave de API.
+- Um **projeto Firebase** com Authentication (Email/Password) e Firestore (Native mode) ativos — veja [Firebase](#firebase) abaixo.
+- As variáveis `VITE_FIREBASE_*` em `.env.local`.
 
 ## Rodando localmente
 
@@ -63,6 +65,48 @@ Para conferir a versão de produção localmente:
 npm run build
 npm run preview # Vite preview em http://localhost:4173
 ```
+
+## Firebase
+
+O app usa o SDK modular do Firebase (`firebase/app`, `firebase/auth`, `firebase/firestore`). A inicialização vive em **`src/lib/firebase.ts`**: ela lê as variáveis `VITE_FIREBASE_*`, valida se todas existem (falhando com uma mensagem em pt-BR que diz o que falta) e expõe o app, o `auth` e o Firestore (`db`) como um singleton preguiçoso — importar o módulo não quebra o build/testes antes de o projeto estar configurado; o primeiro acesso a `firebase.auth`/`firebase.db` é que valida as variáveis.
+
+### Configurar as variáveis de ambiente
+
+1. No [console do Firebase](https://console.firebase.google.com/), abra o projeto do Maná Orçamentos.
+2. **Project settings → Your apps → SDK setup and configuration** e copie os valores do app Web.
+3. Copie `.env.example` para `.env.local` e preencha:
+
+   ```bash
+   cp .env.example .env.local
+   ```
+
+   ```dotenv
+   VITE_FIREBASE_API_KEY=...
+   VITE_FIREBASE_AUTH_DOMAIN=...
+   VITE_FIREBASE_PROJECT_ID=...
+   VITE_FIREBASE_STORAGE_BUCKET=...
+   VITE_FIREBASE_MESSAGING_SENDER_ID=...
+   VITE_FIREBASE_APP_ID=...
+   ```
+
+`vite` recarrega as variáveis ao reiniciar o `npm run dev`. `.env` e `.env.local` estão no `.gitignore`; só o `.env.example` (sem valores) é versionado.
+
+### Serviços e regras no Firebase
+
+No console, habilite:
+
+- **Authentication → Sign-in method → Email/Password**;
+- **Firestore Database → Create database → Native mode**.
+
+As regras de segurança ficam versionadas em [`firestore.rules`](firestore.rules) e isolam cada usuário em `users/{uid}/...` (cada um só lê e escreve os próprios documentos). Publique-as pelo console (Firestore → Rules) ou pela CLI:
+
+```bash
+npm i -g firebase-tools   # uma vez
+firebase login
+firebase deploy --only firestore:rules --project <project-id>
+```
+
+O `firebase.json` já aponta para o `firestore.rules`. Se o repositório tiver um `.firebaserc`, o `--project` é opcional.
 
 ## Scripts
 
@@ -108,6 +152,7 @@ mana-orcamentos/
 │   ├── components/        # componentes reutilizáveis, um por pasta (index.tsx + styles.module.scss)
 │   ├── contexts/          # providers React, contextos e reducer (ConfigProvider, OrcamentoProvider)
 │   ├── hooks/             # apenas hooks de consumo: useOrcamento, useConfig, useTheme
+│   ├── lib/               # inicialização de serviços externos: firebase (app, auth, firestore)
 │   ├── pages/             # uma pasta por rota: Editor, Preview, History, Settings
 │   ├── pdf/               # geração do PDF: documentos colorido e P&B, páginas e assets
 │   │   ├── pages/         # as cinco páginas + os *.styles.ts de cada uma

@@ -34,8 +34,8 @@ O PDF antigo trata os 4 planos como opções equivalentes em um único quadro de
 - Validade: 48h a partir da data do orçamento (editável para renovar)
 - Quitação: 1 dia antes do evento
 - Após 22h o valor pode sofrer alteração (hora extra)
-- Histórico de orçamentos fica na máquina (sem backend no MVP)
-- Não há login no MVP. Qualquer atendente acessa e o histórico é local
+- Histórico de orçamentos fica na máquina no MVP; a v2 migra para o Firestore (Firebase)
+- Não há login no MVP; a v2 adiciona login por e-mail/senha (Firebase Auth)
 
 ## Capabilities and Constraints
 
@@ -50,8 +50,8 @@ O PDF antigo trata os 4 planos como opções equivalentes em um único quadro de
 
 **Deliberately undecided:**
 - Multiplicadores infantis exatos (0-4 e 5-9): vou perguntar no início da Fase 1
-- Persistência entre atendentes (v1: localStorage da máquina, v2: backend)
-- Login (v1: sem, v2: por senha da pizzaria)
+- Persistência entre atendentes (v1: localStorage da máquina, v2: Firebase/Firestore — em implementação no epic PAMP-288)
+- Login (v1: sem, v2: Firebase Auth com e-mail/senha)
 
 ## Brand Commitments
 
@@ -75,7 +75,7 @@ O PDF antigo trata os 4 planos como opções equivalentes em um único quadro de
 1. **O atendente termina em 2 minutos**. Qualquer fricção é falha. Auto-save, defaults sensatos, validação silenciosa.
 2. **O Premium precisa parecer Premium**. O app convence, não apenas informa. Comparação lado-a-lado é obrigatória; o Premium tem tratamento diferenciado real.
 3. **PDF é o produto**. Não é export de tela. Tipografia editorial, hierarquia clara, fechamento comercial com validade e condições.
-4. **Sem dependência de backend no MVP**. localStorage resolve. Adiar sync pra v2.
+4. **Sem dependência de backend próprio no MVP**. localStorage resolve no v1; a v2 usa Firebase (Auth + Firestore) como backend gerenciado, sem servidor dedicado.
 
 ## Accessibility & Inclusion
 
