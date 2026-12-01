@@ -119,5 +119,5 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Snapshot / congelado** | Cópia imutável dos dados no momento do salvamento. No histórico, os `totais` são congelados. |
 | **Tema** | `dark` (padrão) ou `light`; persistido em `mana:theme` e aplicado via `data-theme` no `<html>`. |
 | **Fallback** | Texto substituto quando um campo está vazio (`'Cliente'`, `'A agendar'`, `'Local a combinar'`, `'A definir'`). |
-| **Código morto** | Função/constante presente no repositório sem nenhum consumidor em produção (ex.: `dataValidade`, `BATE_LIMITE_HORAS`, `precoPessoaAvista`). |
-| **Write-only** | Configuração que pode ser editada e salva, mas que nenhum fluxo lê (ex.: `limiteKmDeslocamento`, preços "à vista"). |
+| **Código morto** | Função/constante presente no repositório sem nenhum consumidor em produção (ex.: `BATE_LIMITE_HORAS`, `precoPizzaParcelado`). |
+| **Write-only** | Configuração que pode ser editada e salva, mas que nenhum fluxo de saída (tela, PDF, mensagem) lê. |

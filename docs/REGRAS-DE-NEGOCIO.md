@@ -130,14 +130,14 @@ A função só é usada em dois lugares que importam para dinheiro:
 
 ## 4. Origem dos preços por plano
 
-✅ **Implementada** — com um campo ignorado (o preço "à vista", ver pendência 2)
+✅ **Implementada**
 
 Há **duas** tabelas de preço no repositório:
 
-1. `src/services/planos.ts:48-162` — tabela comercial fixa (`precoPessoaParcelado`,
-   `precoPessoaAvista`, e no plano 4 `precoPizzaParcelado`/`precoPizzaAvista`), com os
-   valores vindos das constantes de `src/services/precos.ts:6-12`.
-2. `config.pdf.precos` — os 8 campos da tela "Preços dos planos"
+1. `src/services/planos.ts:48-162` — tabela comercial fixa (`precoPessoaParcelado`
+   e, no plano 4, `precoPizzaParcelado`), com os valores vindos das constantes de
+   `src/services/precos.ts:6-12`.
+2. `config.pdf.precos` — os 4 campos `parcelado` da tela "Preços dos planos"
    (`src/components/SettingsPrecos/index.tsx:14-57`, tipo em `src/types/config.ts:44-50`,
    padrão em `src/types/config.ts:128-133`).
 
@@ -155,9 +155,8 @@ precoPlano(planoId) = config.pdf.precos[planoId]  se config existir
 ✅ **Resolvido na PAMP-267:** a tabela só tem o preço de tabela (`parcelado`). O valor
 à vista é sempre derivado do total pelo percentual de `config.pdf.adicionais.descontoAvista`
 (§9). Os campos "à vista" por plano e os valores `precoPessoaAvista`/`precoPizzaAvista`
-foram removidos; configs antigas com `avista` são ignoradas. Os 4 campos "parcelado" são
-a única fonte de preço
-preços da tela que entram no cálculo.
+foram removidos; configs antigas com `avista` são ignoradas. Os 4 campos `parcelado` são
+a única fonte de preço da tela que entra no cálculo.
 
 No plano 4, `precoPlano` devolve `precoPessoaParcelado` (R$ 78,50) — e **não**
 `precoPizzaParcelado` (`src/services/planos.ts:38,152`), que é declarado mas nunca lido.
@@ -596,7 +595,7 @@ Tudo em `Config` (`src/types/config.ts:79-85`), editável nas seções `Settings
 | `validade.horas` | inteiro ≥ 1 | usado no PDF (agora + horas) e no status do Histórico |
 | `editor` | convidados padrão, pagamento padrão, deslocamento padrão | preenche o Editor ao abrir/resetar |
 | `whatsapp.template` | texto | base da mensagem de WhatsApp |
-| `pdf.precos` | 4 planos × parcelado/à vista | **só `parcelado`** entra no cálculo (§4) |
+| `pdf.precos` | 4 planos × `parcelado` | entra no cálculo (§4); o Pix aplica o percentual global de desconto (§9) |
 | `pdf.adicionais` | entrada, cento extra, desconto à vista, parcelas, limite de km | desconto à vista e parcelas entram no cálculo; entrada/cento só no cardápio; limite de km alimenta o bônus impresso no comparativo |
 | `pdf.capa` | textos do "Sobre" + 3 promessas + rodapé | aparecem na capa |
 | `pdf.cardapio` | listas customizadas de salgados/doces | nas duas variantes do PDF (§17) |
