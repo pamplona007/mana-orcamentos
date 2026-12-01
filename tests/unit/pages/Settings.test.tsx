@@ -64,21 +64,15 @@ describe('Settings — estrutura', () => {
     expect(screen.getByRole('heading', { name: 'Mensagem do WhatsApp' })).toBeInTheDocument()
   })
 
-  it('mostra os oito preços configuráveis dos planos', () => {
+  // Decisão PAMP-267 #1: o preço Pix é derivado do percentual global; os
+  // antigos campos "à vista" por plano deixaram de existir.
+  it('mostra só os quatro preços de tabela (parcelado)', () => {
     montar()
 
-    for (const label of [
-      'Premium · parcelado',
-      'Premium · à vista',
-      'Rodízio livre · parcelado',
-      'Rodízio livre · à vista',
-      'Sem bebida · parcelado',
-      'Sem bebida · à vista',
-      'Por unidade · parcelado',
-      'Por unidade · à vista',
-    ]) {
+    for (const label of ['Premium', 'Rodízio livre', 'Sem bebida', 'Por unidade']) {
       expect(screen.getByLabelText(label)).toBeInTheDocument()
     }
+    expect(screen.queryByLabelText(/· à vista/)).not.toBeInTheDocument()
   })
 })
 
@@ -90,7 +84,7 @@ describe('Settings — preços refletem no total', () => {
     // 25 adultos × R$ 117,60 = R$ 2.940,00
     expect(screen.getByTestId('total-premium')).toHaveTextContent('2940')
 
-    const campo = screen.getByLabelText('Premium · parcelado')
+    const campo = screen.getByLabelText('Premium')
     await user.clear(campo)
     await user.type(campo, '200')
 
@@ -99,23 +93,6 @@ describe('Settings — preços refletem no total', () => {
     expect(obterConfig().pdf.precos.premium.parcelado).toBe(200)
   })
 
-  // Defeito registrado (PAMP-232, item 11): o preço "à vista" configurável é
-  // gravado mas nunca usado — totalAvista vem de parcelado × (1 − desconto
-  // à vista). Inverter este teste quando a correção chegar.
-  it('editar o preço à vista do Premium não muda o total à vista hoje (defeito documentado)', async () => {
-    const user = userEvent.setup()
-    montar()
-
-    // 25 × 117,60 = 2.940; 2.940 × 0,85 = 2.499
-    expect(screen.getByTestId('avista-premium')).toHaveTextContent('2499')
-
-    const campo = screen.getByLabelText('Premium · à vista')
-    await user.clear(campo)
-    await user.type(campo, '10')
-
-    await waitFor(() => expect(obterConfig().pdf.precos.premium.avista).toBe(10))
-    expect(screen.getByTestId('avista-premium')).toHaveTextContent('2499')
-  })
 
   it('editar o desconto à vista reflete no total à vista', async () => {
     const user = userEvent.setup()

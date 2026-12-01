@@ -27,15 +27,11 @@ describe('tabela comercial dos 4 planos', () => {
     )
   })
 
-  it('fixa os preços por pessoa de cada plano', () => {
+  it('fixa os preços de tabela por pessoa de cada plano', () => {
     expect(PLANO_POR_ID.premium.precoPessoaParcelado).toBe(117.6)
-    expect(PLANO_POR_ID.premium.precoPessoaAvista).toBe(99.9)
     expect(PLANO_POR_ID['livre-bebida'].precoPessoaParcelado).toBe(66)
-    expect(PLANO_POR_ID['livre-bebida'].precoPessoaAvista).toBe(55.92)
     expect(PLANO_POR_ID['livre-sem-bebida'].precoPessoaParcelado).toBe(58.8)
-    expect(PLANO_POR_ID['livre-sem-bebida'].precoPessoaAvista).toBe(49.92)
     expect(PLANO_POR_ID.unidade.precoPessoaParcelado).toBe(78.5)
-    expect(PLANO_POR_ID.unidade.precoPessoaAvista).toBe(66.67)
   })
 
   it('espelha PRECOS_PLANOS em cada plano', () => {

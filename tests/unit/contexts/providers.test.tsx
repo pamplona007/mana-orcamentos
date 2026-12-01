@@ -47,6 +47,7 @@ function ConsumidorOrcamento() {
       <button
         onClick={() =>
           load({
+            criadoEm: '2026-10-03T12:00:00.000Z',
             cliente: { nome: 'Carregado', whatsapp: '' },
             evento: { data: '', cidadeBairro: '', observacoes: '' },
             convidados: { adultos: 5, criancas0a4: 0, criancas5a9: 0 },
