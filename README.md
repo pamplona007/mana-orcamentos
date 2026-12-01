@@ -115,7 +115,7 @@ O `firebase.json` já aponta para o `firestore.rules`. Se o repositório tiver u
 | `npm run dev` | ✅ funciona | Dev server na porta **5173** |
 | `npm run build` | ✅ funciona | `tsc -b` (typecheck) + `vite build` para `dist/` |
 | `npm run preview` | ✅ funciona | Serve o `dist/` na porta **4173** |
-| `npm run lint` | ✅ funciona (com 1 aviso) | `oxlint`; sai com código 0 |
+| `npm run lint` | ✅ funciona | `oxlint`; sai com código 0 |
 | `npm test` | ✅ funciona | `vitest run` — 31 arquivos, 362 casos |
 | `npm run test:watch` | ✅ funciona | Vitest em modo watch |
 | `npm run test:coverage` | ✅ funciona | Cobertura v8 com limiares por área (`vitest.config.ts`) |
