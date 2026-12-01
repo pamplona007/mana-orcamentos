@@ -12,7 +12,7 @@ import {
   PIZZAS_POR_CONVIDADO,
   PRECOS_PLANOS,
 } from './precos';
-import { SABORES_PREMIUM } from './cardapio';
+import { SABORES_PLACEHOLDER, SABORES_PREMIUM } from './cardapio';
 
 export {
   ADICIONAL_ENTRADA,
@@ -105,7 +105,7 @@ export const PLANOS: readonly Plano[] = [
       '1 pizzaiolo',
       '1 garçom a cada 40 convidados',
       'Luvas, guardanapos e copos descartáveis',
-      '30 sabores tradicionais e especiais (doces e salgados)',
+      `${SABORES_PLACEHOLDER} sabores tradicionais e especiais (doces e salgados)`,
     ],
     duracao: '3 horas',
     bonus: ['Deslocamento até 25 km'],
@@ -127,7 +127,7 @@ export const PLANOS: readonly Plano[] = [
       '1 pizzaiolo',
       '1 garçom a cada 40 convidados',
       'Luvas, guardanapos e copos descartáveis',
-      '30 sabores tradicionais e especiais (doces e salgados)',
+      `${SABORES_PLACEHOLDER} sabores tradicionais e especiais (doces e salgados)`,
     ],
     duracao: '3 horas',
     bonus: ['Deslocamento até 25 km'],
@@ -138,7 +138,7 @@ export const PLANOS: readonly Plano[] = [
     nome: 'Pizzas por unidade',
     tagline: 'Self service, você controla a quantidade',
     descricao:
-      'Mesa fixa de self service com 30 sabores. Ideal para eventos com outras comidas ou lista de convidados aberta.',
+      'Mesa fixa de self service, ideal para eventos com outras comidas ou lista de convidados aberta.',
     icone: IconTarget,
     iconeLabel: 'Alvo',
     cor: 'cream',
@@ -148,7 +148,7 @@ export const PLANOS: readonly Plano[] = [
     inclusos: [
       'Self service: mesa fixa',
       'Luvas e guardanapos',
-      '30 sabores tradicionais e especiais',
+      `${SABORES_PLACEHOLDER} sabores tradicionais e especiais`,
     ],
     duracao: '3 horas',
     bonus: ['Deslocamento até 25 km'],

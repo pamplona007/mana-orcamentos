@@ -3,10 +3,9 @@ import { PDF_THEME, type PdfTheme } from '../styles'
 import { PLANO_POR_ID } from '@/services/planos'
 import {
   PLANO_TOTAL_KEY,
-  contarSabores,
   linhaDesconto,
   pdfFormatBRL,
-  substituirContagemSabores,
+  renderizarSabores,
   textoBonusDeslocamento,
 } from '../utils'
 import { PAGE_COMPARATIVO_STYLES } from './PageComparativo.styles'
@@ -37,7 +36,6 @@ export function PageComparativo(props: PageComparativoProps) {
   const deslocamento = pdfFormatBRL(props.totais.premium.deslocamento)
   const numParcelas = props.config.pdf.adicionais.parcelas
   const pctDesconto = Math.round(props.config.pdf.adicionais.descontoAvista * 100)
-  const totalSabores = contarSabores(props.config)
   return (
     <Page size="A4" style={styles.page}>
       <View style={styles.header}>
@@ -63,7 +61,7 @@ export function PageComparativo(props: PageComparativoProps) {
           const parcela = pdfFormatBRL(totaisPlano.parcela10x)
           const desconto = linhaDesconto(totaisPlano)
           const features = (isDestaque ? plano.inclusos.slice(0, 4) : plano.inclusos).map(
-            (item) => substituirContagemSabores(item, totalSabores),
+            (item) => renderizarSabores(item, props.config),
           )
           const destaqueItems = plano.destaquesPremium ?? []
 
