@@ -40,7 +40,6 @@ export type Plano = {
   saboresPremium?: readonly string[];
   destaquesPremium?: readonly { titulo: string; corpo: string }[];
   duracao: string;
-  bonus: readonly string[];
 };
 
 export const PLANOS: readonly Plano[] = [
@@ -85,7 +84,6 @@ export const PLANOS: readonly Plano[] = [
       },
     ],
     duracao: '3 horas',
-    bonus: ['Deslocamento até 25 km'],
   },
   {
     id: 'livre-bebida',
@@ -108,7 +106,6 @@ export const PLANOS: readonly Plano[] = [
       '30 sabores tradicionais e especiais (doces e salgados)',
     ],
     duracao: '3 horas',
-    bonus: ['Deslocamento até 25 km'],
   },
   {
     id: 'livre-sem-bebida',
@@ -130,7 +127,6 @@ export const PLANOS: readonly Plano[] = [
       '30 sabores tradicionais e especiais (doces e salgados)',
     ],
     duracao: '3 horas',
-    bonus: ['Deslocamento até 25 km'],
   },
   {
     id: 'unidade',
@@ -151,7 +147,6 @@ export const PLANOS: readonly Plano[] = [
       '30 sabores tradicionais e especiais',
     ],
     duracao: '3 horas',
-    bonus: ['Deslocamento até 25 km'],
   },
 ] as const;
 
@@ -171,6 +166,10 @@ export const OPCIONAIS = {
   },
   deslocamento: {
     label: 'Deslocamento',
-    descricao: 'Para eventos acima de 25 km do centro de Fortaleza',
   },
 } as const;
+
+/** Texto do toggle de deslocamento, derivado do limite configurado. */
+export function descricaoDeslocamento(limiteKm: number): string {
+  return `Para eventos acima de ${limiteKm} km do centro de Fortaleza`;
+}

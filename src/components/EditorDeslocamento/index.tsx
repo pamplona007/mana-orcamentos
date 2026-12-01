@@ -5,7 +5,7 @@ import { useConfig } from '@/hooks/useConfig'
 import { AddonToggle } from '@/components/AddonToggle'
 import { EditorField } from '@/components/EditorField'
 import { deslocamentoSchema } from '@/schemas/editorSchema'
-import { OPCIONAIS } from '@/services/planos'
+import { OPCIONAIS, descricaoDeslocamento } from '@/services/planos'
 import { formatBRL } from '@/utils/money'
 import type { Deslocamento } from '@/types/orcamento'
 import styles from './styles.module.scss'
@@ -34,7 +34,7 @@ export function EditorDeslocamento() {
         render={({ field }) => (
           <AddonToggle
             label={OPCIONAIS.deslocamento.label}
-            descricao={OPCIONAIS.deslocamento.descricao}
+            descricao={descricaoDeslocamento(config.pdf.adicionais.limiteKmDeslocamento)}
             valor={valorPadraoLabel}
             checked={field.value}
             onChange={(next) => {

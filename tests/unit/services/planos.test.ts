@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PLANO_POR_ID, PLANOS, OPCIONAIS } from '@/services/planos'
+import { PLANO_POR_ID, PLANOS, OPCIONAIS, descricaoDeslocamento } from '@/services/planos'
 import {
   ADICIONAL_ENTRADA,
   ADICIONAL_SALGADO_EXTRA,
@@ -45,10 +45,9 @@ describe('tabela comercial dos 4 planos', () => {
     expect(PLANO_POR_ID.unidade.precoPessoaParcelado).toBe(PRECOS_PLANOS.unidade.parcelado)
   })
 
-  it('todos os planos têm inclusos e o bônus de deslocamento', () => {
+  it('todos os planos têm inclusos', () => {
     for (const plano of PLANOS) {
       expect(plano.inclusos.length).toBeGreaterThan(0)
-      expect(plano.bonus).toContain('Deslocamento até 25 km')
       expect(plano.duracao).toBe('3 horas')
     }
   })
@@ -77,6 +76,13 @@ describe('constantes comerciais', () => {
   it('expõe os opcionais com os mesmos valores', () => {
     expect(OPCIONAIS.entrada.valor).toBe(ADICIONAL_ENTRADA)
     expect(OPCIONAIS.salgadoExtra.valor).toBe(ADICIONAL_SALGADO_EXTRA)
+  })
+
+  it('deriva a descrição do deslocamento do limite configurado', () => {
+    expect(descricaoDeslocamento(LIMITE_KM_DESLOCAMENTO)).toBe(
+      'Para eventos acima de 25 km do centro de Fortaleza',
+    )
+    expect(descricaoDeslocamento(40)).toBe('Para eventos acima de 40 km do centro de Fortaleza')
   })
 })
 
