@@ -51,20 +51,26 @@ const DADOS = {
   deslocamento: { ativo: false, valor: 150 },
 }
 
-function CarregarOrcamento() {
+const VAZIO = {
+  ...DADOS,
+  cliente: { nome: '', whatsapp: '' },
+  evento: { data: '', cidadeBairro: '', observacoes: '' },
+}
+
+function CarregarOrcamento({ dados }: { dados: typeof DADOS }) {
   const { load } = useOrcamento()
   const loadRef = useRef(load)
   useEffect(() => {
     loadRef.current = load
   }, [load])
   useEffect(() => {
-    loadRef.current(DADOS)
-  }, [])
+    loadRef.current(dados)
+  }, [dados])
   return null
 }
 
 function Controles() {
-  const { setCliente, setConvidados } = useOrcamento()
+  const { setCliente, setEvento, setConvidados } = useOrcamento()
   return (
     <>
       <button
@@ -79,14 +85,23 @@ function Controles() {
       >
         trocar convidados
       </button>
+      <button
+        type="button"
+        onClick={() => {
+          setCliente({ nome: 'Maria Silva', whatsapp: '' })
+          setEvento({ data: '2026-11-15', cidadeBairro: 'Fortaleza, Aldeota' })
+        }}
+      >
+        completar dados
+      </button>
     </>
   )
 }
 
-function montar() {
+function montar(dados = DADOS) {
   return renderWithProviders(
     <>
-      <CarregarOrcamento />
+      <CarregarOrcamento dados={dados} />
       <Controles />
       <Preview />
     </>,
@@ -221,10 +236,59 @@ describe('Preview', () => {
     )
   })
 
-  it('usa "sem-nome" no arquivo quando o cliente está vazio', async () => {
-    renderWithProviders(<Preview />)
+  // Decisão PAMP-282 #15: sem nome, data e local não há download — só um aviso.
+  it('bloqueia os dois PDFs e avisa quando nome, data e local estão vazios', async () => {
+    montar(VAZIO)
+
+    const colorido = await screen.findByRole('button', { name: 'Baixar PDF' })
+    const pb = screen.getByRole('button', { name: 'PDF preto e branco' })
+
+    expect(colorido).toBeDisabled()
+    expect(pb).toBeDisabled()
+    expect(colorido).toHaveAttribute('aria-disabled', 'true')
+    expect(pb).toHaveAttribute('aria-disabled', 'true')
+    expect(screen.queryByRole('link', { name: /Baixar PDF/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: /PDF preto e branco/ })).not.toBeInTheDocument()
+
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Preencha nome do cliente, data do evento e local para gerar o PDF.',
+    )
+  })
+
+  it('lista só o campo que falta', async () => {
+    montar({ ...DADOS, evento: { ...DADOS.evento, cidadeBairro: '' } })
+
+    expect(await screen.findByRole('button', { name: 'Baixar PDF' })).toBeDisabled()
+    expect(screen.getByRole('status')).toHaveTextContent(
+      'Preencha local para gerar o PDF.',
+    )
+  })
+
+  it('libera os PDFs e some com o aviso ao completar os campos', async () => {
+    const user = userEvent.setup()
+    montar(VAZIO)
+
+    expect(await screen.findByRole('button', { name: 'Baixar PDF' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'completar dados' }))
 
     const colorido = await screen.findByRole('link', { name: /Baixar PDF/ })
-    expect(colorido).toHaveAttribute('download', 'orcamento-mana-sem-nome.pdf')
+    const pb = screen.getByRole('link', { name: /PDF preto e branco/ })
+    expect(colorido).toHaveAttribute('download', 'orcamento-mana-maria-silva.pdf')
+    expect(pb).toHaveAttribute('download', 'orcamento-mana-maria-silva-pb.pdf')
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
+  })
+
+  it('mantém Salvar e WhatsApp disponíveis mesmo sem os dados obrigatórios', async () => {
+    const user = userEvent.setup()
+    montar(VAZIO)
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Salvar orçamento no histórico' }),
+    )
+    expect(screen.getByRole('button', { name: 'Salvar orçamento no histórico' })).toHaveTextContent(
+      'Salvo',
+    )
+    expect(screen.getByRole('link', { name: /Enviar no WhatsApp/ })).toBeInTheDocument()
   })
 })

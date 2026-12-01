@@ -7,6 +7,8 @@ import {
   editorSchema,
   eventoSchema,
   MENSAGEM_NUMERO,
+  MENSAGENS_OBRIGATORIAS_DOWNLOAD,
+  orcamentoParaDownloadSchema,
   pagamentoSchema,
 } from '@/schemas/editorSchema'
 import {
@@ -138,6 +140,73 @@ describe('editorSchema', () => {
 
   it('aceita cliente com strings livres', () => {
     expect(clienteSchema.parse({ nome: '', whatsapp: '' })).toEqual({ nome: '', whatsapp: '' })
+  })
+})
+
+describe('orcamentoParaDownloadSchema', () => {
+  // Decisão PAMP-282 #15: nome, data e local são obrigatórios para o download,
+  // mas o Editor continua aceitando campo vazio (coberto no bloco acima).
+  const completo = {
+    cliente: { nome: 'Maria Silva' },
+    evento: { data: '2026-11-15', cidadeBairro: 'Fortaleza, Aldeota' },
+  }
+
+  it('aceita nome, data e local preenchidos', () => {
+    expect(orcamentoParaDownloadSchema.safeParse(completo).success).toBe(true)
+  })
+
+  it('rejeita nome vazio ou só com espaços', () => {
+    const vazio = orcamentoParaDownloadSchema.safeParse({
+      ...completo,
+      cliente: { nome: '   ' },
+    })
+    expect(vazio.success).toBe(false)
+    if (!vazio.success) {
+      expect(vazio.error.issues[0]?.message).toBe(MENSAGENS_OBRIGATORIAS_DOWNLOAD.nome)
+    }
+  })
+
+  it('rejeita data vazia e data fora do formato ISO', () => {
+    const vazia = orcamentoParaDownloadSchema.safeParse({
+      ...completo,
+      evento: { ...completo.evento, data: '' },
+    })
+    expect(vazia.success).toBe(false)
+    if (!vazia.success) {
+      expect(vazia.error.issues[0]?.message).toBe(MENSAGENS_OBRIGATORIAS_DOWNLOAD.data)
+    }
+
+    const foraDoFormato = orcamentoParaDownloadSchema.safeParse({
+      ...completo,
+      evento: { ...completo.evento, data: '15/11/2026' },
+    })
+    expect(foraDoFormato.success).toBe(false)
+  })
+
+  it('rejeita local vazio ou só com espaços', () => {
+    const vazio = orcamentoParaDownloadSchema.safeParse({
+      ...completo,
+      evento: { ...completo.evento, cidadeBairro: '  ' },
+    })
+    expect(vazio.success).toBe(false)
+    if (!vazio.success) {
+      expect(vazio.error.issues[0]?.message).toBe(MENSAGENS_OBRIGATORIAS_DOWNLOAD.local)
+    }
+  })
+
+  it('acumula os três campos faltantes numa lista', () => {
+    const resultado = orcamentoParaDownloadSchema.safeParse({
+      cliente: { nome: '' },
+      evento: { data: '', cidadeBairro: '' },
+    })
+    expect(resultado.success).toBe(false)
+    if (!resultado.success) {
+      expect(resultado.error.issues.map((issue) => issue.path.join('.'))).toEqual([
+        'cliente.nome',
+        'evento.data',
+        'evento.cidadeBairro',
+      ])
+    }
   })
 })
 
