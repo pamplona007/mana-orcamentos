@@ -86,7 +86,9 @@ export function ConfigProvider({ children }: { children: ReactNode }) {
     return resultado
   }, [])
 
-  const exportarFn = useCallback(() => exportar(), [config])
+  // `exportar` lê o localStorage (já persistido por cada setter), então não
+  // depende do objeto `config` em memória.
+  const exportarFn = useCallback(() => exportar(), [])
 
   const value = useMemo<ConfigCtx>(
     () => ({ config, setEmpresa, setValidade, setEditor, setWhatsApp, setPdf, reset, importar: importarFn, exportar: exportarFn }),
