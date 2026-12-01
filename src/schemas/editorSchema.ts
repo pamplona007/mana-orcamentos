@@ -24,6 +24,34 @@ export function numeroDecimal(min: number, max = Number.MAX_SAFE_INTEGER) {
 
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/
 
+/**
+ * Regra de download do PDF (PAMP-282 #15): nome, data e local precisam estar
+ * preenchidos para liberar os botões. O formulário do Editor continua opcional
+ * — esta obrigatoriedade vale só para o download.
+ */
+export const MENSAGENS_OBRIGATORIAS_DOWNLOAD = {
+  nome: 'Informe o nome do cliente',
+  data: 'Informe a data do evento',
+  local: 'Informe a cidade ou o bairro',
+} as const
+
+export const orcamentoParaDownloadSchema = z.object({
+  cliente: z.object({
+    nome: z.string().trim().min(1, MENSAGENS_OBRIGATORIAS_DOWNLOAD.nome),
+  }),
+  evento: z.object({
+    data: z.string().regex(DATA_ISO, MENSAGENS_OBRIGATORIAS_DOWNLOAD.data),
+    cidadeBairro: z.string().trim().min(1, MENSAGENS_OBRIGATORIAS_DOWNLOAD.local),
+  }),
+})
+
+/** Rótulo curto de cada campo obrigatório, para listar o que falta ao usuário. */
+export const ROTULOS_CAMPOS_DOWNLOAD = {
+  'cliente.nome': 'nome do cliente',
+  'evento.data': 'data do evento',
+  'evento.cidadeBairro': 'local',
+} as const
+
 export const clienteSchema = z.object({
   nome: z.string(),
   whatsapp: z.string(),

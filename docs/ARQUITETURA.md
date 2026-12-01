@@ -93,7 +93,7 @@ As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig`
 | `src/utils/validade.ts` | `dataValidade` (`:1-5`), data + horas de validade. |
 | `src/utils/datas.ts` | `MESES` (`:1-4`), `formatarMes` (`:6-9`) e `formatarData` (`:11-21`, data por extenso em pt-BR). |
 | `src/utils/whatsapp.ts` | `condicaoPagamento` (fonte única da frase Pix/cartão, derivando percentual e parcelas da config), `mensagemWhatsApp` (interpolação do template) e `linkWhatsApp` (link `wa.me`). |
-| `src/utils/orcamento.ts` | `statusDoOrcamento` (Válido / Expirado) e `assinaturaOrcamento` (detecta se o snapshot salvo ainda representa o estado do editor). |
+| `src/utils/orcamento.ts` | `statusDoOrcamento` (Válido / Expirado), `assinaturaOrcamento` (detecta se o snapshot salvo ainda representa o estado do editor) e `verificarDownload` (campos obrigatórios para baixar o PDF, consumindo `orcamentoParaDownloadSchema`). |
 | `src/utils/money.ts` | Formatação BRL (`formatBRL`, `formatBRLCompact`, `formatCentavos`), parsing (`parseBRL`, que devolve `null` para entrada inválida), `roundParcela`, `distribuirParcelas` (última parcela absorve o arredondamento) e `applyDescontoAvista`. É a implementação canônica de moeda do app. |
 
 `calcularTotais` é a **única** fonte dos totais que alimentam o PDF e o Histórico (o `salvarOrcamento` grava os `totais` calculados por ele). Ainda assim, há números recalculados dentro do PDF fora desse caminho (ver débito 7). A ordem das operações é: subtotal → + deslocamento → − desconto manual → total; o total à vista aplica o desconto percentual configurado sobre esse total; a parcela é o total dividido pelo número de parcelas.

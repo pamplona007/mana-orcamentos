@@ -92,7 +92,7 @@ Estas regras são contrato comercial. Mudá-las altera o valor cobrado ou o que 
 6. **Parcelamento**: padrão 10× (`config.pdf.adicionais.parcelas`); a parcela é arredondada para 2 casas e o produto das parcelas pode diferir do total em centavos.
 7. **Validade**: padrão 48 h (`config.validade.horas`). Preview usa "agora + validade"; Histórico usa "criadoEm + validade". A divergência é conhecida — **não unifique as duas sem decisão**.
 8. **Preços**: os valores efetivos vêm de `config.pdf.precos` (4 planos × parcelado/à vista). `src/services/planos.ts` é fallback e fonte dos textos; `src/services/precos.ts` é a **origem única** dos números comerciais. Não edite preço "no código" para mudar o app: o caminho é a configuração.
-9. **Campos não obrigatórios**: hoje é possível gerar e baixar o PDF sem nome, data ou local. **Não torne campos obrigatórios** sem decisão do cliente (pendência registrada).
+9. **Campos obrigatórios para o download**: decisão tomada na PAMP-282 (#15) — **nome do cliente, data do evento e local (cidade/bairro) são obrigatórios para baixar o PDF**. WhatsApp e observações seguem opcionais. A obrigatoriedade vale **só para o download**: o formulário do Editor aceita campos vazios, e "Salvar"/"Enviar no WhatsApp" continuam liberados. A regra vive em `orcamentoParaDownloadSchema` (`src/schemas/editorSchema.ts`) + `verificarDownload` (`src/utils/orcamento.ts`). Não afrouxe essa trava sem nova decisão do cliente.
 
 ## Documentação que precisa acompanhar o código
 

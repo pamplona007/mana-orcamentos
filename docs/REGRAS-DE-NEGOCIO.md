@@ -49,7 +49,7 @@ para saber como um orçamento é calculado.
 19. [Mensagem de WhatsApp](#19-mensagem-de-whatsapp-)
 20. [Status do orçamento no histórico](#20-status-do-orçamento-no-histórico)
 21. [Persistência (localStorage)](#21-persistência-localstorage)
-22. [Campos opcionais e fallbacks](#22-campos-opcionais-e-fallbacks)
+22. [Campos obrigatórios para o download do PDF](#22-campos-obrigatórios-para-o-download-do-pdf)
 23. [Formatação de valores e datas](#23-formatação-de-valores-e-datas)
 24. [Código morto e divergências consolidadas](#24-código-morto-e-divergências-consolidadas)
 
@@ -615,21 +615,39 @@ Tudo em `Config` (`src/types/config.ts:79-85`), editável nas seções `Settings
 
 ---
 
-## 22. Campos opcionais e fallbacks
+## 22. Campos obrigatórios para o download do PDF
 
-⚠️ **Divergente em relação ao que se esperaria de um orçamento**
+✅ **Implementada (PAMP-282 #15)** — obrigatório apenas para baixar o PDF
 
-Nada é obrigatório. A geração e o download do PDF funcionam sem nome, data ou local, e o
-PDF substitui por textos fixos:
+Para **gerar/baixar o PDF** (os dois botões do Preview: "Baixar PDF" e "PDF preto e
+branco") estes três campos precisam estar preenchidos:
+
+| Campo | Regra | Regra pura |
+|---|---|---|
+| `cliente.nome` | texto não vazio (após `trim`) | `orcamentoParaDownloadSchema` |
+| `evento.data` | data ISO `YYYY-MM-DD` | `orcamentoParaDownloadSchema` |
+| `evento.cidadeBairro` | texto não vazio (após `trim`) | `orcamentoParaDownloadSchema` |
+
+- Schema (fonte da verdade): `orcamentoParaDownloadSchema` em
+  `src/schemas/editorSchema.ts`.
+- Predicado puro: `verificarDownload` em `src/utils/orcamento.ts` — devolve
+  `completo`, a lista de campos `faltando` e a `mensagem` para a tela.
+- Consumo: `src/pages/Preview/index.tsx` passa o resultado ao `PreviewActions`, que
+  desabilita os dois botões de PDF e mostra o aviso acessível enquanto faltar algum campo.
+
+**Continuam opcionais:** `cliente.whatsapp`, `evento.observacoes` e todo o resto. Editar o
+orçamento, navegar até o Preview, **Salvar** no histórico e **Enviar no WhatsApp** seguem
+disponíveis com campos vazios. O formulário do Editor continua aceitando campo vazio — a
+obrigatoriedade vale só para o download.
+
+Os fallbacks do PDF (`'Cliente'`, `'A agendar'`, `'Local a combinar'`) permanecem como
+código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 
 | Campo vazio | Fallback no PDF | Referência |
 |---|---|---|
 | `cliente.nome` | `'Cliente'` | `src/pdf/pages/PageCapa.tsx:19` |
 | `evento.data` | `'A agendar'` (capa) / `'A definir'` (`formatarData`) | `src/pdf/pages/PageCapa.tsx:26`; `src/utils/datas.ts:11-14` |
 | `evento.cidadeBairro` | `'Local a combinar'` | `src/pdf/pages/PageCapa.tsx:28` |
-
-No Editor, os campos são livres: os schemas (`src/schemas/editorSchema.ts:27-36`) aceitam
-nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 
 ---
 
@@ -696,7 +714,7 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 | 12 | Bônus de 25 km nunca aplicado | 12 |
 | 13 | ~~Condição de pagamento da mensagem de WhatsApp divergente~~ — resolvido (`condicaoPagamento`) | — |
 | 14 | ~~Nenhuma tela mostra o total ao vivo~~ — promessa removida; totais no Preview/PDF | — |
-| 15 | Nada é obrigatório no orçamento | 15 |
+| 15 | ~~Nada é obrigatório no orçamento~~ — resolvido: nome/data/local obrigatórios para o download do PDF (PAMP-282) | — |
 | 16 | ~~Parcelamento perde centavos~~ — resolvido (`ultimaParcela`); exibição pendente | — |
 | 17 | ~~Rótulos "15%" fixos~~ — resolvido (derivados da config) | — |
 
