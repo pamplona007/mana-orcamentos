@@ -147,7 +147,7 @@ geral, não só no Premium.
 
 **Contexto.** `valorDeslocamento` entra na base de todos os planos
 (`src/utils/calculo.ts:74-75`) e antes do desconto. O PDF declara que o deslocamento está
-"já incluído nos valores abaixo" (`src/pdf/pages/PageComparativo.tsx:282-285`). Não há
+"já incluído nos valores abaixo" (`src/pdf/pages/PageComparativo.tsx:49-53`). Não há
 cobrança por km nem limite aplicado.
 
 **Opções.**
@@ -185,7 +185,7 @@ orçamento") para renovar o prazo. O status "Rascunho" foi removido.
 
 ## 6. PDF do plano 4 recalcula pizzas com pessoas brutas — `bloqueante`
 
-**Contexto.** `src/pdf/pages/PageUnidade.tsx:179-183` calcula
+**Contexto.** `src/pdf/pages/PageUnidade.tsx:28-32` calcula
 `pizzasSugeridas = ceil((adultos + criancas0a4 + criancas5a9) × 0,6)`, ignorando os
 multiplicadores infantis. O total impresso vem de `totais.unidade`, que usa corretamente os
 adultos equivalentes. Resultado: o texto "X pizzas p/ Y pessoas" e o "Calculado com X
@@ -211,7 +211,7 @@ de `totais.unidade.pizzas`, os adultos equivalentes e os convidados brutos ("15 
 ## 7. "30% do valor no Pix" no PDF — `bloqueante`
 
 **Contexto.** A página de condições imprime "Pagamento parcelado ou **30% do valor no
-Pix**" (`src/pdf/pages/PageCondicoes.tsx:239`), enquanto todo o resto do app fala em **15%
+Pix**" (`src/pdf/pages/PageCondicoes.tsx:20,50`), enquanto todo o resto do app fala em **15%
 de desconto à vista**. São coisas diferentes: 30% de entrada no Pix não é o mesmo que 15% de
 desconto.
 
@@ -247,7 +247,7 @@ opção 2 força a lista a refletir a realidade (melhor para o cliente final).
 
 ## 9. Hora extra após 22h — `melhoria`
 
-**Contexto.** Só existe como frase no PDF (`src/pdf/pages/PageCondicoes.tsx:257`). O app não
+**Contexto.** Só existe como frase no PDF (`src/pdf/pages/PageCondicoes.tsx:68`). O app não
 tem campo de horário do evento, não calcula adicional e `BATE_LIMITE_HORAS = 22`
 (`src/services/precos.ts:18`) é código morto.
 
@@ -264,7 +264,7 @@ explícita (valor/hora ou % do plano) — nunca inferir.
 
 ## 10. Quitação 1 dia antes — `melhoria`
 
-**Contexto.** Só texto no PDF (`src/pdf/pages/PageCondicoes.tsx:250`). Nenhuma validação de
+**Contexto.** Só texto no PDF (`src/pdf/pages/PageCondicoes.tsx:60`). Nenhuma validação de
 data, lembrete ou status de pagamento.
 
 **Opções.**
@@ -281,10 +281,10 @@ porque o atendente pode ter exceções). Opção 3 só na v2.
 ## 11. Adicionais de entrada e cento extra nunca somados — `bloqueante`
 
 **Contexto.** Entrada (R$ 350) e cento extra (R$ 75) são exibidos no cardápio do PDF
-(`src/pdf/pages/PageCardapio.tsx:342-346`), configuráveis
+(`src/pdf/pages/PageCardapio.tsx:82-90`), configuráveis
 (`src/components/SettingsAdicionais/index.tsx:34-57`), mas **não há toggle no
 Editor** e **nunca entram em nenhum total** (`calcularTotais` não os conhece). O PDF
-chega a dizer que adicionais não estão incluídos (`src/pdf/pages/PageUnidade.tsx:263`).
+chega a dizer que adicionais não estão incluídos (`src/pdf/pages/PageUnidade.tsx:124`).
 
 **Opções.**
 1. Manter como catálogo informativo (cliente escolhe à parte, fora do total).
@@ -364,8 +364,8 @@ exibidos no Preview/PDF, e a promessa foi removida do `PRODUCT.md`.
 ## 15. Campos obrigatórios do orçamento — `bloqueante`
 
 **Contexto.** Hoje dá para gerar e baixar o PDF sem nome, data ou local; o PDF usa
-fallbacks "Cliente" (`src/pdf/pages/PageCapa.tsx:246`), "A agendar" (`:253`) e "Local a
-combinar" (`:255`). Os schemas do Editor (RHF + Zod, `src/schemas/editorSchema.ts:27-36`)
+fallbacks "Cliente" (`src/pdf/pages/PageCapa.tsx:19`), "A agendar" (`:26`) e "Local a
+combinar" (`:28`). Os schemas do Editor (RHF + Zod, `src/schemas/editorSchema.ts:27-36`)
 aceitam esses campos vazios.
 
 **Opções.**
