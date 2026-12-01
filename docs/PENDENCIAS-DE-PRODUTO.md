@@ -26,7 +26,7 @@ um, com o contexto, as opções e a recomendação já registradas aqui.
 | 1 | Confirmada: multiplicadores são literais fixos (`src/utils/convidados.ts:4-5`), sem configuração | PAMP-274 |
 | 2 | ✅ Confirmado resolvido (campos "à vista" removidos; só o percentual global) | — |
 | 3 | Parcial: a **exibição no PDF já foi corrigida** (PAMP-232); resta o **escopo comercial** | PAMP-275 |
-| 4 | Confirmada: deslocamento somado a todos os planos, antes do desconto, sem cálculo por km | PAMP-276 |
+| 4 | Decidida em 2026-12-01: **opção 1** (valor único, toggle no Editor, somado a todos os planos) — já é o comportamento do código | PAMP-276 (resolvida) |
 | 5 | ✅ Confirmado resolvido (fonte única `dataValidade(criadoEm, horas)`) | — |
 | 6 | ✅ Confirmado resolvido (PDF usa `totais.unidade.pizzas`) | — |
 | 7 | ✅ Confirmado resolvido (sinal de 30% separado do desconto à vista) | — |
@@ -34,7 +34,7 @@ um, com o contexto, as opções e a recomendação já registradas aqui.
 | 9 | Confirmada: só o texto do PDF; `BATE_LIMITE_HORAS` sem consumidor; sem campo de horário | PAMP-278 |
 | 10 | Confirmada: só o texto do PDF; o schema aceita qualquer data, inclusive passada | PAMP-279 |
 | 11 | Confirmada: adicionais **nunca** entram em qualquer total e não há toggle no Editor | PAMP-280 |
-| 12 | Parcial: o bônus **já é impresso** a partir de `limiteKmDeslocamento`; sobram literais "25 km" fixos | PAMP-281 |
+| 12 | Decidida em 2026-12-01: **opção 1** (só a promessa, sem cálculo por km) — resta eliminar literais "25 km" duplicados | PAMP-281 (resolvida; limpeza em PAMP-287) |
 | 13 | ✅ Confirmado resolvido (`condicaoPagamento` nas três telas) | — |
 | 14 | ✅ Confirmado resolvido (decisão de não fazer; a promessa já não existe no `PRODUCT.md`) | — |
 | 15 | Confirmada: todos os campos são opcionais, o PDF usa fallbacks e o download não é bloqueado | PAMP-282 |
@@ -87,7 +87,7 @@ do Premium).
 | 1 | Multiplicadores infantis (0–4 grátis, 5–9 meia) | Cálculo | **bloqueante** | Lucas Pamplona — PAMP-274 |
 | 2 | Preço "à vista" configurável é ignorado | Cálculo | resolvido (PAMP-267) | — |
 | 3 | Desconto manual: escopo (exibição no PDF já resolvida) | Cálculo / PDF | **bloqueante** | Lucas Pamplona — PAMP-275 |
-| 4 | Deslocamento somado a todos os planos | Cálculo | **bloqueante** | Lucas Pamplona — PAMP-276 |
+| 4 | Deslocamento somado a todos os planos | Cálculo | resolvido (PAMP-276: opção 1) | — |
 | 5 | Validade calculada de duas origens | PDF / Histórico | resolvido (PAMP-267) | — |
 | 6 | PDF do plano 4 recalcula pizzas com pessoas brutas | PDF | resolvido (PAMP-267) | — |
 | 7 | "30% do valor no Pix" no PDF | PDF | resolvido (PAMP-267) | — |
@@ -95,7 +95,7 @@ do Premium).
 | 9 | Hora extra após 22h | Condições | melhoria | Lucas Pamplona — PAMP-278 |
 | 10 | Quitação 1 dia antes | Condições | melhoria | Lucas Pamplona — PAMP-279 |
 | 11 | Adicionais de entrada e cento extra nunca somados | Cálculo / PDF | **bloqueante** | Lucas Pamplona — PAMP-280 |
-| 12 | Bônus "deslocamento até 25 km" nunca aplicado | Cálculo / PDF | melhoria | Lucas Pamplona — PAMP-281 |
+| 12 | Bônus "deslocamento até 25 km" nunca aplicado | Cálculo / PDF | resolvido (PAMP-281: opção 1) | — |
 | 13 | Três mensagens de WhatsApp divergentes | Editor / PDF | resolvido (PAMP-232) | — |
 | 14 | Nenhuma tela mostra o total ao vivo | Editor | resolvido (PAMP-267: não faremos) | — |
 | 15 | Campos obrigatórios do orçamento | Editor / PDF | resolvido (PAMP-282: exigir nome, data e local) | — |
@@ -185,7 +185,7 @@ geral, não só no Premium.
 
 ---
 
-## 4. Deslocamento somado a todos os planos — `bloqueante`
+## 4. Deslocamento somado a todos os planos — `resolvido` (PAMP-276)
 
 **Contexto.** `valorDeslocamento` entra na base de todos os planos
 (`src/utils/calculo.ts:71-75`) e antes do desconto. O PDF declara que o deslocamento está
@@ -203,9 +203,10 @@ atendente digita o valor manualmente (flexível). A opção 2 é uma pergunta co
 legítima: faz sentido cobrar deslocamento de um plano que já é self service? Registrar a
 resposta. A opção 3 é melhoria futura, não MVP.
 
-**Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
-**Issue de decisão:** PAMP-276 — reverificada em 2026-12-01: o deslocamento é somado a todos
-os planos, antes do desconto, e sem qualquer cálculo por km.
+**Status:** ✅ **resolvida em 2026-12-01 (PAMP-276)** · **Decisão:** opção 1 — o deslocamento
+é um **valor único digitado pelo vendedor**, somado a todos os planos quando o toggle do
+Editor está ativo, antes do desconto, e **sem nenhum cálculo por km**. Já era o
+comportamento vigente: nenhum código mudou.
 
 ---
 
@@ -365,7 +366,7 @@ entram em nenhum total (`src/utils/calculo.ts` não os conhece) e não há toggl
 
 ---
 
-## 12. Bônus "deslocamento até 25 km" nunca aplicado — `melhoria`
+## 12. Bônus "deslocamento até 25 km" nunca aplicado — `resolvido` (PAMP-281)
 
 **Contexto.** Todos os planos declaram o bônus (`src/services/planos.ts:91,115,138,161`),
 mas ele não é aplicado em cálculo. Desde o estágio 10 (PAMP-232) ele é **impresso** no
@@ -382,11 +383,13 @@ write-only) e `validarDeslocamento` (código morto) foi removida.
 valor manualmente. A opção 2 depende de distância real, que o app não tem. Registrar para
 a v2.
 
-**Status:** aberta (melhoria) · **Dono da decisão:** Lucas Pamplona. O código atual segue a
-opção 1 (promessa impressa, sem cálculo por km).
-**Issue de decisão:** PAMP-281 — reverificada em 2026-12-01: o bônus **já é impresso** a
-partir de `config.pdf.adicionais.limiteKmDeslocamento`; restam literais "25 km" fixos em
-`src/services/planos.ts` (inclusive o `OPCIONAIS.deslocamento.descricao` exibido no Editor).
+**Status:** ✅ **resolvida em 2026-12-01 (PAMP-281)** · **Decisão:** opção 1 — o bônus é
+**só promessa comercial**: é impresso no comparativo a partir de
+`config.pdf.adicionais.limiteKmDeslocamento` (padrão 25 km), **sem cobrança nem isenção
+por km**; o valor do deslocamento é sempre o que o vendedor digita, com o toggle do
+Editor. **Resta só** eliminar os literais "25 km" duplicados em `src/services/planos.ts`
+(inclusive o `OPCIONAIS.deslocamento.descricao` exibido no Editor) — despachado em
+PAMP-287; não altera o número.
 
 ---
 

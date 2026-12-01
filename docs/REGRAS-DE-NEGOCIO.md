@@ -685,7 +685,7 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 | 1 | Multiplicadores infantis são constantes não confirmadas | 1 | PAMP-274 |
 | 2 | ~~Preço "à vista" configurável é ignorado~~ — resolvido (campos removidos) | — | — |
 | 3 | Desconto manual vale para os 4 planos (exibição já corrigida; escopo em aberto) | 3 | PAMP-275 |
-| 4 | Deslocamento é somado a todos os planos | 4 | PAMP-276 |
+| 4 | Deslocamento é somado a todos os planos — **decidido: manter** (opção 1, PAMP-276) | — | PAMP-276 (resolvida) |
 | 5 | ~~Validade calculada de duas origens~~ — resolvido (`criadoEm + horas`) | — | — |
 | 6 | ~~PDF do plano 4 recalcula pizzas com pessoas brutas~~ — resolvido | — | — |
 | 7 | ~~"30% do valor no Pix" vs 15%~~ — resolvido (sinal × desconto separados) | — | — |
@@ -693,7 +693,7 @@ nome e data vazios, então não há validação que bloqueie. Ver pendência 15.
 | 9 | Hora extra após 22h é só texto | 9 | PAMP-278 |
 | 10 | Quitação 1 dia antes é só texto | 10 | PAMP-279 |
 | 11 | Adicionais nunca somados | 11 | PAMP-280 |
-| 12 | Bônus de 25 km já é impresso (sem cálculo por km); literais "25 km" fixos remanescentes | 12 | PAMP-281 |
+| 12 | Bônus de 25 km é só promessa (sem cálculo por km) — **decidido: manter** (opção 1, PAMP-281) | — | PAMP-281 (resolvida; limpeza dos literais em PAMP-287) |
 | 13 | ~~Condição de pagamento da mensagem de WhatsApp divergente~~ — resolvido (`condicaoPagamento`) | — | — |
 | 14 | ~~Nenhuma tela mostra o total ao vivo~~ — promessa removida; totais no Preview/PDF | — | — |
 | 15 | Nada é obrigatório no orçamento | 15 | PAMP-282 |
