@@ -24,6 +24,10 @@ describe('GuestBreakdown', () => {
     expect(screen.getByTestId('total-equivalentes')).toHaveTextContent('11.5')
   })
 
+  // Defeito registrado (PAMP-232, item 18 / PAMP-266, item 6): o componente
+  // repete Math.ceil(total * 0.6) em vez de chamar calcularPizzasSugeridas.
+  // O valor é o mesmo hoje, então este teste só trava o resultado visível — a
+  // duplicação em si não é observável por teste de comportamento.
   it('mostra a sugestão de "N pizzas" no plano por unidade', () => {
     montar({ adultos: 25, criancas0a4: 0, criancas5a9: 0 })
 

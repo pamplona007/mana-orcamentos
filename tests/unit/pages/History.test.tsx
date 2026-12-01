@@ -103,6 +103,9 @@ describe('History — lista e busca', () => {
 })
 
 describe('History — status do orçamento', () => {
+  // Defeito registrado (PAMP-232, item 23 / PAMP-266, item 5): "Rascunho" é
+  // uma janela arbitrária de 5 minutos, sem relação com a validade. Este teste
+  // trava o comportamento atual; inverter quando o critério de produto mudar.
   it('marca como Rascunho um orçamento recém-criado', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-11-20T12:00:00.000Z'))
@@ -196,6 +199,26 @@ describe('History — ações', () => {
     expect(url.origin + url.pathname).toBe('https://wa.me/')
     expect(url.searchParams.get('phone')).toBe('5585999998888')
     expect(url.searchParams.get('text')).toContain('Maria Silva')
+  })
+
+  it('usa a condição "à vista no Pix" e omite a data quando não há data', async () => {
+    const user = userEvent.setup()
+    const abrir = vi.spyOn(window, 'open').mockReturnValue(null)
+    semear({
+      cliente: { nome: 'Maria Silva', whatsapp: '(85) 99999-8888' },
+      evento: { data: '', cidadeBairro: 'Fortaleza', observacoes: '' },
+      pagamento: 'pix',
+    })
+    montar()
+
+    await user.click(
+      screen.getByRole('button', { name: 'Reenviar para Maria Silva no WhatsApp' }),
+    )
+
+    const url = new URL(String(abrir.mock.calls[0]?.[0]))
+    const texto = url.searchParams.get('text') ?? ''
+    expect(texto).toContain('à vista no Pix com 15% de desconto')
+    expect(texto).not.toMatch(/de\s+\d{1,2} de \w+ de \d{4}/)
   })
 
   it('rola a lista até o orçamento pelo botão "Abrir" do item', async () => {

@@ -29,8 +29,26 @@ function montar() {
   )
 }
 
+// URL.createObjectURL/revokeObjectURL podem não existir no jsdom; guardamos
+// os descritores originais para restaurar após cada caso (defineProperty não
+// é desfeito por vi.restoreAllMocks) e não vazar estado entre testes.
+const DESCRITORES_URL = new Map(
+  ['createObjectURL', 'revokeObjectURL'].map((nome) => [
+    nome,
+    Object.getOwnPropertyDescriptor(URL, nome),
+  ]),
+)
+
+function stubUrl(nome: 'createObjectURL' | 'revokeObjectURL', valor: unknown) {
+  Object.defineProperty(URL, nome, { configurable: true, writable: true, value: valor })
+}
+
 afterEach(() => {
   vi.useRealTimers()
+  for (const [nome, descritor] of DESCRITORES_URL) {
+    if (descritor) Object.defineProperty(URL, nome, descritor)
+    else Reflect.deleteProperty(URL, nome)
+  }
 })
 
 describe('Settings — estrutura', () => {
@@ -130,19 +148,14 @@ describe('Settings — exportar', () => {
   it('exporta a config atual como JSON', async () => {
     const user = userEvent.setup()
     let blobCapturado: Blob | null = null
-    Object.defineProperty(URL, 'createObjectURL', {
-      configurable: true,
-      writable: true,
-      value: vi.fn((blob: Blob) => {
+    stubUrl(
+      'createObjectURL',
+      vi.fn((blob: Blob) => {
         blobCapturado = blob
         return 'blob:teste'
       }),
-    })
-    Object.defineProperty(URL, 'revokeObjectURL', {
-      configurable: true,
-      writable: true,
-      value: vi.fn(),
-    })
+    )
+    stubUrl('revokeObjectURL', vi.fn())
     let nomeArquivo = ''
     vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (
       this: HTMLAnchorElement,

@@ -107,11 +107,17 @@ describe('Editor', () => {
     expect(screen.getByText(/~16 pizzas se for por unidade/)).toBeInTheDocument()
   })
 
-  it('ativa o deslocamento e edita o valor', async () => {
+  // Defeito registrado (PAMP-232, item 19 / PAMP-266, item 4): o rótulo do
+  // deslocamento é a string fixa "~R$ 150,00" e ignora
+  // config.editor.deslocamentoPadrao.valor. Este teste fixa o rótulo atual;
+  // ajustar quando o valor configurado passar a aparecer no toggle.
+  it('ativa o deslocamento e edita o valor (rótulo fixo ~R$ 150,00)', async () => {
     const user = userEvent.setup()
     montar()
 
-    const toggle = screen.getByRole('button', { name: /Deslocamento/ })
+    const toggle = screen.getByRole('button', {
+      name: /Deslocamento \(~R\$ 150,00\)/,
+    })
     expect(toggle).toHaveAttribute('aria-pressed', 'false')
 
     await user.click(toggle)
