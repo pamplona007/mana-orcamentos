@@ -36,8 +36,8 @@ describe('AppShell', () => {
     expect(screen.getByRole('navigation', { name: 'Navegação principal' })).toBeInTheDocument()
   })
 
-  it('mostra o badge "Salvo" quando showSavedBadge é true', () => {
-    montar({ showSavedBadge: true })
+  it('mostra o badge "Salvo" quando initialShowSavedBadge é true', () => {
+    montar({ initialShowSavedBadge: true })
     expect(screen.getByText('Salvo')).toBeInTheDocument()
   })
 
@@ -79,6 +79,47 @@ describe('AppShell', () => {
     })
 
     expect(screen.getByTestId('saved-badge')).toHaveAttribute('data-saved-visible', 'false')
+  })
+
+  it('esconde o badge inicial (via prop) automaticamente após o timeout', () => {
+    vi.useFakeTimers()
+    montar({ initialShowSavedBadge: true })
+
+    expect(screen.getByTestId('saved-badge')).toHaveAttribute('data-saved-visible', 'true')
+
+    act(() => {
+      vi.advanceTimersByTime(1600)
+    })
+
+    expect(screen.getByTestId('saved-badge')).toHaveAttribute('data-saved-visible', 'false')
+  })
+
+  it('não reinicia a janela de 1,6 s em salvamentos repetidos', () => {
+    vi.useFakeTimers()
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <Routes>
+          <Route element={<AppShell />}>
+            <Route index element={<DispararSalvar />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>,
+    )
+    const badge = () => screen.getByTestId('saved-badge')
+
+    fireEvent.click(screen.getByRole('button', { name: 'sinalizar salvo' }))
+    act(() => {
+      vi.advanceTimersByTime(1000)
+    })
+    expect(badge()).toHaveAttribute('data-saved-visible', 'true')
+
+    // Um segundo salvamento dentro da janela não estende a visibilidade:
+    // o badge some 1,6 s após o primeiro (comportamento original).
+    fireEvent.click(screen.getByRole('button', { name: 'sinalizar salvo' }))
+    act(() => {
+      vi.advanceTimersByTime(600)
+    })
+    expect(badge()).toHaveAttribute('data-saved-visible', 'false')
   })
 
   it('começa no tema escuro e o botão oferece trocar para o claro', () => {
