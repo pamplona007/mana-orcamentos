@@ -331,15 +331,18 @@ diferença (10,00 em 3x → 3,33 + 3,33 + 3,34 = 10,00). O PDF ainda não imprim
 ✅ **Implementada** — os dados comerciais vivem em `src/services/planos.ts:48-162` (valores
 comuns em `src/services/precos.ts`)
 
-| # | Plano (`PlanoId`) | Preço parcelado | Preço "à vista" de tabela* | Unidade | Duração | Bônus | O que inclui (resumo) |
-|---|---|---|---|---|---|---|---|
-| 1 | **Premium** (`premium`) | R$ 117,60 / pessoa | R$ 99,90 (não usado) | pessoa | 3h | Deslocamento até 25 km | Garçom para pizzas e bebidas; refrigerante, suco e água; serviço livre 3h; 1 pizzaiolo dedicado; 1 garçom a cada 40 convidados; descartáveis; sabores tradicionais, especiais, doces e salgados. Badge **RECOMENDADO**; 8 sabores premium com búfala; 4 "destaques Premium". |
-| 2 | **Rodízio Livre** (`livre-bebida`) | R$ 66,00 / pessoa | R$ 55,92 (não usado) | pessoa | 3h | Deslocamento até 25 km | Garçom para pizzas e bebidas; bebidas liberadas; 3h de serviço; 1 pizzaiolo; 1 garçom a cada 40; descartáveis; sabores (27 canônicos, contagem derivada no PDF). |
-| 3 | **Rodízio sem bebida** (`livre-sem-bebida`) | R$ 58,80 / pessoa | R$ 49,92 (não usado) | pessoa | 3h | Deslocamento até 25 km | Garçom só para pizzas; 3h de serviço; 1 pizzaiolo; 1 garçom a cada 40; descartáveis; sabores (27 canônicos, contagem derivada no PDF). Bebidas por conta do cliente. |
-| 4 | **Pizzas por unidade** (`unidade`) | R$ 78,50 / pizza | R$ 66,67 (não usado) | pizza | 3h | Deslocamento até 25 km | Mesa fixa de self service; luvas e guardanapos; sabores (27 canônicos). Estimativa de 0,6 pizza por adulto equivalente. |
+| # | Plano (`PlanoId`) | Preço parcelado | Preço "à vista" de tabela* | Unidade | Duração | O que inclui (resumo) |
+|---|---|---|---|---|---|---|
+| 1 | **Premium** (`premium`) | R$ 117,60 / pessoa | R$ 99,90 (não usado) | pessoa | 3h | Garçom para pizzas e bebidas; refrigerante, suco e água; serviço livre 3h; 1 pizzaiolo dedicado; 1 garçom a cada 40 convidados; descartáveis; sabores tradicionais, especiais, doces e salgados. Badge **RECOMENDADO**; 8 sabores premium com búfala; 4 "destaques Premium". |
+| 2 | **Rodízio Livre** (`livre-bebida`) | R$ 66,00 / pessoa | R$ 55,92 (não usado) | pessoa | 3h | Garçom para pizzas e bebidas; bebidas liberadas; 3h de serviço; 1 pizzaiolo; 1 garçom a cada 40; descartáveis; sabores (27 canônicos, contagem derivada no PDF). |
+| 3 | **Rodízio sem bebida** (`livre-sem-bebida`) | R$ 58,80 / pessoa | R$ 49,92 (não usado) | pessoa | 3h | Garçom só para pizzas; 3h de serviço; 1 pizzaiolo; 1 garçom a cada 40; descartáveis; sabores (27 canônicos, contagem derivada no PDF). Bebidas por conta do cliente. |
+| 4 | **Pizzas por unidade** (`unidade`) | R$ 78,50 / pizza | R$ 66,67 (não usado) | pizza | 3h | Mesa fixa de self service; luvas e guardanapos; sabores (27 canônicos). Estimativa de 0,6 pizza por adulto equivalente. |
 
 \* Os preços "à vista" da tabela são apenas referenciais (ver §4) e já embutem um desconto
 de ~15,05–15,27% (arredondado), não os 15% exatos aplicados pelo cálculo.
+
+O bônus de deslocamento até 25 km é **global** (não é campo do plano) e é impresso no
+comparativo a partir de `config.pdf.adicionais.limiteKmDeslocamento` (§15).
 
 **Exemplo — os 4 planos para 25 adultos, sem deslocamento nem desconto:**
 
@@ -423,10 +426,10 @@ informativo, alteramos noutra epic quando a dúvida for tirada com o cliente"). 
 
 📄 **Promessa impressa, sem cálculo por km**
 
-Os 4 planos declaram o bônus `'Deslocamento até 25 km'` (`src/services/planos.ts`). Desde o
-estágio 10 (PAMP-232) o comparativo imprime uma linha derivada de
-`config.pdf.adicionais.limiteKmDeslocamento` (padrão 25), então a configuração deixou de ser
-write-only.
+O bônus `'Deslocamento até 25 km'` **não é campo do plano** — o antigo `Plano.bonus` foi
+removido na PAMP-298. Ele é **global** e derivado de
+`config.pdf.adicionais.limiteKmDeslocamento` (padrão 25), impresso no comparativo desde o
+estágio 10 (PAMP-232), então a configuração deixou de ser write-only.
 
 - `validarDeslocamento` (código morto) foi removido.
 - O valor do deslocamento continua digitado manualmente e cobrado de todos os planos (§7),
@@ -434,8 +437,8 @@ write-only.
 
 ✅ **Opção 1 confirmada pelo cliente em 2026-12-01** (PAMP-281): o bônus é **só promessa
 comercial** — não isenta, não cobra, não é calculado por km. A pendência 12 está resolvida. A
-limpeza dos literais "25 km" duplicados em `src/services/planos.ts` (o número passa a vir só
-de `config.pdf.adicionais.limiteKmDeslocamento`) está em andamento na **PAMP-298**.
+limpeza dos literais "25 km" duplicados em `src/services/planos.ts` foi feita na **PAMP-298**
+(PR #33): o número passa a vir só de `config.pdf.adicionais.limiteKmDeslocamento`.
 
 ---
 
@@ -480,16 +483,18 @@ A lista canônica é `src/services/cardapio.ts:8-37` (`SABORES`), com as listas 
 | Lista canônica | 21 | 6 | **27** | `src/services/cardapio.ts` |
 | Título do cardápio | — | — | derivado (`contarSabores`) | `src/pdf/pages/PageCardapio.tsx` |
 | Página do plano 4 | — | — | derivado (`contarSabores`) | `src/pdf/pages/PageUnidade.tsx` |
-| `planos.ts` (inclusos) | — | — | texto substituído pelo real no PDF | `src/services/planos.ts` |
-| Tela de Configurações (placeholders) | **21** | **6** | 27 | `src/components/SettingsCardapio` |
+| `planos.ts` (inclusos) | — | — | placeholder substituído pela contagem real no PDF (`renderizarSabores`) | `src/services/planos.ts` |
+| Tela de Configurações (placeholders) | derivado | derivado | derivado | `src/components/SettingsCardapio` (`SABORES_SALGADOS.length` / `SABORES_DOCES.length`) |
 
 ✅ Desde o estágio 10 (PAMP-232) o PDF não usa mais literais "26"/"30": a contagem vem de
 `contarSabores(config)` em `src/pdf/utils.ts` (respeita o cardápio customizado).
 
 ✅ **Decisão do cliente em 2026-12-01** (PAMP-277 — "Faça a contagem ser dinâmica, a partir do
-número de sabores cadastrados"): a contagem exibida passa a ser **sempre** a do cardápio
-configurado, sem nenhum número escrito à mão. A limpeza dos literais residuais ("30 sabores"
-nos planos e os placeholders "21/6") está em andamento na **PAMP-297**.
+número de sabores cadastrados"): a contagem exibida é **sempre** a do cardápio configurado,
+sem nenhum número escrito à mão. Implementado na **PAMP-297** (PR #32): os literais
+"30 sabores" nos planos e os placeholders "21/6" das Configurações saíram do código, e o
+remendo por regex foi substituído por `renderizarSabores(texto, config)`
+(`src/pdf/utils.ts`).
 
 Além disso:
 - O cardápio respeita `config.pdf.cardapio.salgadosCustomizados` /
@@ -572,7 +577,7 @@ senão                   → "Válido"    (ok)
 
 ## 21. Persistência (localStorage)
 
-✅ **Implementada** — sem backend (MVP)
+✅ **Implementada** — persistência local no MVP; o backend gerenciado **Firebase** (Auth + Firestore) é o previsto na epic PAMP-288 (SDK já instalado na PAMP-290; auth e persistência nos estágios seguintes).
 
 | Chave | Conteúdo | Referência |
 |---|---|---|
@@ -712,8 +717,8 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 | `parseBRL`, `formatCentavos` | `src/utils/money.ts:20-30` | Só testes |
 | `precoPizzaParcelado` | `src/services/planos.ts:38,152` | Nunca lido: o plano 4 calcula com `precoPessoaParcelado` (`src/utils/calculo.ts:46`) |
 | `config.pdf.adicionais.limiteKmDeslocamento` | `src/types/config.ts` | Usado no bônus impresso no comparativo (`textoBonusDeslocamento`) |
-| Bônus `'Deslocamento até 25 km'` | `src/services/planos.ts` | Campo `Plano.bonus` **sem consumidor**; o bônus impresso no PDF vem de `config.pdf.adicionais.limiteKmDeslocamento`. Literal duplicado eliminado na PAMP-298 |
-| `Plano.descricao` | `src/services/planos.ts:31,141` | Nenhum fluxo lê; o texto do plano 4 carrega um literal de sabores — removido na PAMP-297 |
+| Bônus `'Deslocamento até 25 km'` | `src/services/planos.ts` | Campo `Plano.bonus` **removido** na PAMP-298 (não tinha consumidor); o bônus impresso no PDF vem de `config.pdf.adicionais.limiteKmDeslocamento` |
+| `Plano.descricao` | `src/services/planos.ts:31` | Nenhum fluxo lê; o literal de sabores do texto do plano 4 foi removido na PAMP-297 |
 
 > **Não é código morto:** `Plano.destaquesPremium` (`src/services/planos.ts:43,72-88`) é
 > **renderizado** no card do Premium no comparativo

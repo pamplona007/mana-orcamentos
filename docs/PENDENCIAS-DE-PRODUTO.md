@@ -25,7 +25,7 @@ mudam regra comercial**:
 - **Bônus de deslocamento (#12):** passou a ser renderizado no comparativo a partir de
   `config.pdf.adicionais.limiteKmDeslocamento` (opção 1: só a promessa, sem cálculo por km).
 - **Desconto manual (#3):** o PDF agora imprime o desconto negociado em cada plano. O
-  **escopo** comercial (todos os planos vs só Premium) continua em aberto para o Lucas.
+  **escopo** comercial (todos os planos vs só Premium) ainda estava em aberto antes da decisão de 2026-12-01.
 - **Mensagem de WhatsApp (#13):** as três telas usam a mesma função
   (`condicaoPagamento`) e derivam percentual e parcelas da config.
 - **Rótulo do deslocamento no Editor (#26 da ARQUITETURA):** deriva de
@@ -52,28 +52,29 @@ do Premium).
 
 ## Decisões fechadas no estágio 1 do epic PAMP-273 (PAMP-287)
 
-As 9 pendências que dependiam do Lucas foram respondidas em 2026-12-01. A coluna
-**Desfecho** diz o que cada resposta virou:
+As 9 pendências que dependiam do Lucas foram respondidas em 2026-12-01. Cada item foi
+**reverificado no código** antes de virar issue de decisão — a coluna **Estado real** é o
+que o código tinha, e **Desfecho** diz o que a resposta virou:
 
-| # | Pendência | Decisão do Lucas | Desfecho |
+| # | Estado real verificado no código | Decisão do Lucas | Desfecho |
 |---|---|---|---|
-| 1 | Multiplicadores infantis | "Mantemos como está" | Opção 1 confirmada: 0–4 grátis, 5–9 meia. **Sem mudança de código** — PAMP-274 |
-| 3 | Desconto manual | "Mantemos como está" | Opção 1: o desconto vale para **todos os planos** e é impresso em cada um. **Sem mudança de código** — PAMP-275 |
-| 4 | Deslocamento | (respondida na PAMP-281) | Valor único digitado pelo vendedor, somado a todos os planos, com toggle no Editor; **sem cálculo por km**. Já é o comportamento vigente — PAMP-276 |
-| 8 | Contagem de sabores | "Faça a contagem ser dinâmica, a partir do número de sabores cadastrados." | **Implementação: PAMP-297** |
-| 9 | Hora extra após 22h | "Mantemos somente informativo, alteramos noutra epic quando a dúvida for tirada com o cliente" | Segue **apenas informativo** (frase no PDF). **Sem mudança de código** — PAMP-278 |
-| 10 | Quitação 1 dia antes | "Vamos manter do jeito que está, somente informativo." | Segue **apenas informativa**. **Sem mudança de código** — PAMP-279 |
-| 11 | Adicionais de entrada e cento extra | "Vamos manter como catálogo informativo" | O adicional **não entra no total**; o cliente escolhe à parte. **Sem mudança de código** — PAMP-280 |
-| 12 | Bônus "deslocamento até 25 km" | "o valor final dos planos leve em consideração se está ativo ou não o bônus de deslocamento… é o vendedor quem decide" | Opção 1: **só promessa comercial**, sem cobrança nem isenção por km. Limpeza dos literais duplicados: **PAMP-298** — PAMP-281 |
-| 15 | Campos obrigatórios | "Vamos exigir nome, data e local" | Nome, data e local obrigatórios **no download do PDF**; WhatsApp e observações opcionais. **Implementação: PAMP-289** — PAMP-282 |
-| 38 (escopo) | Backend, auth e sync | "Isso será uma nova epic, primeiro precisamos polir o que temos agora." | **Adiado** para uma epic própria — PAMP-283 |
+| 1 | Multiplicadores são constantes literais (`src/utils/convidados.ts:4-5`), sem configuração | "Mantemos como está" | 0–4 grátis, 5–9 meia **confirmados** como contrato comercial. **Sem mudança de código** — PAMP-274 |
+| 3 | O desconto é aplicado aos 4 planos e já é impresso no PDF; só o escopo comercial estava em aberto | "Mantemos como está" | Desconto vale para **todos os planos** e é impresso em cada um. **Sem mudança de código** — PAMP-275 |
+| 4 | Valor único somado a todos os planos, antes do desconto, sem cálculo por km | (respondida na PAMP-281) | Já é o comportamento vigente. **Sem mudança de código** — PAMP-276 |
+| 8 | Contagem **derivada** (27 canônicos), mas com literais "30" residuais nos planos e remendo por regex | "Faça a contagem ser dinâmica, a partir do número de sabores cadastrados." | Contagem sempre derivada do cardápio cadastrado, sem literal. **Implementado: PAMP-297** (PR #32) |
+| 9 | Só a frase no PDF; `BATE_LIMITE_HORAS` sem consumidor; sem campo de horário | "Mantemos somente informativo, alteramos noutra epic quando a dúvida for tirada com o cliente" | Segue **apenas informativo**. **Sem mudança de código** — PAMP-278 |
+| 10 | Só a frase no PDF; o schema aceita qualquer data | "Vamos manter do jeito que está, somente informativo." | Segue **apenas informativa**. **Sem mudança de código** — PAMP-279 |
+| 11 | Entrada e cento extra **nunca** entram em nenhum total e não há toggle no Editor | "Vamos manter como catálogo informativo" | O adicional **não entra no total**; o cliente escolhe à parte. **Sem mudança de código** — PAMP-280 |
+| 12 | O bônus já é impresso a partir de `limiteKmDeslocamento`, mas "25 km" está escrito à mão em três lugares | "o valor final dos planos leve em consideração se está ativo ou não o bônus de deslocamento… é o vendedor quem decide" | Opção 1: **só promessa comercial**, sem cobrança nem isenção por km. Literais duplicados eliminados: **PAMP-298** (PR #33) — PAMP-281 |
+| 15 | Todos os campos opcionais; o PDF usa fallbacks e o download não é bloqueado | "Vamos exigir nome, data e local" | Nome, data e local obrigatórios **no download do PDF**; WhatsApp e observações opcionais. **Implementado: PAMP-289** (PR #30) — PAMP-282 |
+| 38 (escopo) | Backend/auth/sync: o SDK do Firebase já está instalado (PAMP-290), mas auth e Firestore ainda não estão ligados; histórico e config seguem por navegador | "Isso será uma nova epic, primeiro precisamos polir o que temos agora." | **Adiado** — a epic própria é a **PAMP-288** (Firebase): estágio 1 na `main` (PAMP-290), auth e persistência nos estágios seguintes. Registro da decisão: PAMP-283 |
 
 Decisões que responderam **"manter o comportamento atual"** não geraram issue de
 implementação — só a documentação. Duas exigiam mudança de código (#8 e #12) e foram
 despachadas no estágio 2 (PAMP-287); a #15 já tinha sido despachada na PAMP-289.
 
 **Pendências residuais** — sobras técnicas, não decisões: `BATE_LIMITE_HORAS` sem consumidor,
-`Plano.descricao` e `Plano.bonus` sem consumidor e o aviso "adicionais não incluídos" que
+`Plano.descricao` sem consumidor e o aviso "adicionais não incluídos" que
 aparece só na página do plano 4. Estão registradas no §24 de
 [`REGRAS-DE-NEGOCIO.md`](./REGRAS-DE-NEGOCIO.md).
 
@@ -115,8 +116,8 @@ aparece só na página do plano 4. Estão registradas no §24 de
 
 **Contexto.** A regra é `adultos + 0,5 × crianças 5–9 + 0 × crianças 0–4`
 (`src/utils/convidados.ts:4-12`). Os multiplicadores são constantes literais e o `PRODUCT.md`
-os marca explicitamente como "inferido de padrão de mercado, **a confirmar com Lucas**"
-(`PRODUCT.md:48-49`). Toda a receita dos planos 1–3 depende disso.
+os marcava, à época, como "inferido de padrão de mercado, **a confirmar com Lucas**"
+(`PRODUCT.md:48-49`; hoje já constam como confirmados). Toda a receita dos planos 1–3 depende disso.
 
 **Opções.**
 1. Manter 0–4 grátis e 5–9 meia (comportamento atual).
@@ -162,8 +163,8 @@ com `avista` são ignoradas na leitura.
 **Contexto.** O Editor afirma que o desconto é "aplicado sobre o total de cada plano e aparece
 no PDF" (`src/components/EditorDesconto/index.tsx:28-29`). O código aplica o desconto a
 **todos os 4 planos** (`src/utils/calculo.ts:74-75`). Desde o estágio 10 (PAMP-232) o valor é
-impresso no comparativo e na página do plano 4; o que continua em aberto é o **escopo
-comercial** (todos vs só Premium).
+impresso no comparativo e na página do plano 4; o que ainda estava em aberto antes da decisão
+de 2026-12-01 era o **escopo comercial** (todos vs só Premium).
 
 **Opções.**
 1. Desconto em todos os planos e impresso em cada card/página (comportamento atual + copy
@@ -369,10 +370,12 @@ aviso (residual registrado no §24 do `REGRAS-DE-NEGOCIO.md`). · **Dono:** Luca
 
 ## 12. Bônus "deslocamento até 25 km" nunca aplicado — `melhoria`
 
-**Contexto.** Todos os planos declaram o bônus (`src/services/planos.ts:91,115,138,161`),
-mas ele não é aplicado em cálculo. Desde o estágio 10 (PAMP-232) ele é **impresso** no
-comparativo a partir de `config.pdf.adicionais.limiteKmDeslocamento` (que deixou de ser
-write-only) e `validarDeslocamento` (código morto) foi removida.
+**Contexto (estado anterior à PAMP-298).** Os planos declaravam o bônus como campo
+(`Plano.bonus`, `'Deslocamento até 25 km'`), mas ele nunca foi aplicado em cálculo. Desde o
+estágio 10 (PAMP-232) o bônus é **impresso** no comparativo a partir de
+`config.pdf.adicionais.limiteKmDeslocamento` (que deixou de ser write-only). A PAMP-298
+removeu o campo `Plano.bonus` e os literais duplicados; hoje o texto do PDF e do toggle deriva
+só da config. `validarDeslocamento` (código morto) foi removida.
 
 **Opções.**
 1. Renderizar o bônus no comparativo/capa e não aplicar nenhum cálculo (só promessa).
@@ -386,9 +389,9 @@ a v2.
 
 **Status:** ✅ **resolvido** (PAMP-281) — opção 1: o bônus é **só promessa comercial**
 (não isenta, não cobra, não é calculado por km); o valor do deslocamento é sempre o que o
-vendedor digita. **Sem mudança de fórmula**; resta a limpeza dos literais "25 km" duplicados
-em `src/services/planos.ts` (o número passa a vir só de
-`config.pdf.adicionais.limiteKmDeslocamento`), que está em andamento na **PAMP-298**. ·
+vendedor digita. **Sem mudança de fórmula**; a limpeza dos literais "25 km" duplicados em
+`src/services/planos.ts` (o número passa a vir só de
+`config.pdf.adicionais.limiteKmDeslocamento`) foi **concluída na PAMP-298** (PR #33). ·
 **Dono:** Lucas Pamplona (decidido em 2026-12-01).
 
 ---
