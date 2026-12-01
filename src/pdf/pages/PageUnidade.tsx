@@ -6,6 +6,7 @@ import {
   pdfFormatBRL,
   pessoasPorPizzaTexto,
   resumoUnidade,
+  textoCalculoUnidade,
 } from '../utils'
 import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
@@ -199,6 +200,10 @@ export function PageUnidade(props: PageUnidadeProps) {
   const desconto = linhaDesconto(total)
   const pessoasPorPizza = pessoasPorPizzaTexto()
   const numero = (valor: number) => new Intl.NumberFormat('pt-BR').format(valor)
+  const faixaConvidados =
+    convidadosBrutos === adultosEquivalentes
+      ? `${convidadosBrutos} convidados`
+      : `${convidadosBrutos} convidados (${numero(adultosEquivalentes)} adultos equivalentes)`
 
   return (
     <Page size="A4" style={styles.page}>
@@ -251,10 +256,9 @@ export function PageUnidade(props: PageUnidadeProps) {
         <Text style={styles.paragraph}>
           Cobramos por pizza que sai do forno, não por convidado. A regra é simples:
           <Text style={styles.paragraphBold}> uma pizza a cada {pessoasPorPizza} pessoas </Text>
-          garante fartura sem desperdício. Para {convidadosBrutos} convidados
-          (<Text style={styles.paragraphBold}>{numero(adultosEquivalentes)} adultos equivalentes</Text>),
-          sugerimos <Text style={styles.paragraphBold}>{pizzasSugeridas} pizzas</Text>, mas você
-          paga só o que sair do forno.
+          garante fartura sem desperdício. Para {faixaConvidados}, sugerimos{' '}
+          <Text style={styles.paragraphBold}>{pizzasSugeridas} pizzas</Text>, mas você paga só o
+          que sair do forno.
         </Text>
         <Text style={styles.paragraph}>
           Os {totalSabores} sabores do cardápio (veja na página anterior) ficam expostos com nome e
@@ -275,10 +279,7 @@ export function PageUnidade(props: PageUnidadeProps) {
         <Text style={styles.calloutPriceLabel}>
           ou {numParcelas}x de {fmtParcela.cifrao} {fmtParcela.inteiro},{fmtParcela.centavos} no cartão
         </Text>
-        <Text style={styles.calloutBody}>
-          Calculado com {pizzasSugeridas} pizzas × {fmtPizza.cifrao} {fmtPizza.inteiro},
-          {fmtPizza.centavos}. Adicionais opcionais não estão incluídos neste total.
-        </Text>
+        <Text style={styles.calloutBody}>{textoCalculoUnidade(resumo, props.config)}</Text>
       </View>
     </Page>
   )

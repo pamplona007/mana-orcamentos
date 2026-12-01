@@ -24,7 +24,10 @@ export function formatarData(dataISO: string): string {
 export function dataParaInput(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return ''
-  return d.toLocaleDateString('en-CA')
+  const ano = d.getFullYear()
+  const mes = String(d.getMonth() + 1).padStart(2, '0')
+  const dia = String(d.getDate()).padStart(2, '0')
+  return `${ano}-${mes}-${dia}`
 }
 
 /** Converte `YYYY-MM-DD` em ISO ao meio-dia local, preservando o dia escolhido. */

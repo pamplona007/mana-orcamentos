@@ -91,3 +91,15 @@ export function textoCondicaoReserva(config: Config): string {
   const pctDesconto = Math.round(config.pdf.adicionais.descontoAvista * 100)
   return `Sinal de ${pctSinal}% do valor no Pix para reservar a data. À vista no Pix com ${pctDesconto}% de desconto.`
 }
+
+/**
+ * Rodapé de cálculo do plano 4. Mostra o preço de tabela e o desconto aplicado
+ * sobre o total agregado — não o produto "pizzas × preço Pix por unidade", que
+ * não fecha por causa do arredondamento por unidade.
+ */
+export function textoCalculoUnidade(resumo: ResumoUnidade, config: Config): string {
+  const pctDesconto = Math.round(config.pdf.adicionais.descontoAvista * 100)
+  return `Calculado com ${resumo.pizzas} pizzas ao preço de tabela de ${formatBRL(
+    resumo.precoPizzaCartao,
+  )} por pizza. No Pix, ${pctDesconto}% de desconto sobre o total. Adicionais opcionais não estão incluídos neste total.`
+}
