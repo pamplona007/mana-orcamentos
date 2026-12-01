@@ -5,6 +5,8 @@ test.describe('Navegação por módulos e áreas', () => {
     await page.goto('/orcamentos')
 
     await expect(page.getByRole('heading', { level: 1, name: 'Orçamentos' })).toBeVisible()
+    // O título da área é o único h1 da página (o Histórico rebaixa o dele).
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1)
     const subnav = page.getByRole('navigation', { name: 'Navegação da área Orçamentos' })
     await expect(subnav).toBeVisible()
 
@@ -66,5 +68,30 @@ test.describe('navegação no celular', () => {
       'aria-expanded',
       'false',
     )
+  })
+})
+
+test.describe('navegação em larguras intermediárias', () => {
+  test.use({ viewport: { width: 1024, height: 800 } })
+
+  test('não estoura a largura e usa o menu até o header caber', async ({ page }) => {
+    for (const width of [900, 1024, 1180]) {
+      await page.setViewportSize({ width, height: 800 })
+      await page.goto('/')
+      await expect(page.getByRole('heading', { name: 'Cliente e evento' })).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Abrir menu de navegação' })).toBeVisible()
+
+      const estouro = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(estouro, `header estourou em ${width}px`).toBeLessThanOrEqual(0)
+    }
+
+    await page.getByRole('button', { name: 'Abrir menu de navegação' }).click()
+    await page
+      .getByRole('navigation', { name: 'Navegação principal' })
+      .getByRole('link', { name: 'Orçamentos', exact: true })
+      .click()
+    await expect(page.getByRole('heading', { level: 1, name: 'Orçamentos' })).toBeVisible()
   })
 })

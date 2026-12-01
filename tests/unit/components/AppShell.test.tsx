@@ -310,6 +310,30 @@ describe('AppShell — conta do usuário', () => {
     expect(screen.getByText('atendente@mana.test')).toBeInTheDocument()
   })
 
+
+  it('esconde itens que exigem autenticação quando o provider está sem usuário', () => {
+    render(
+      <AuthContext.Provider
+        value={{
+          user: null,
+          loading: false,
+          signIn: vi.fn(),
+          signUp: vi.fn(),
+          signOut: vi.fn(),
+        }}
+      >
+        <MemoryRouter initialEntries={['/']}>
+          <AppShell />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+
+    const navegacao = screen.getByRole('navigation', { name: 'Navegação principal' })
+    expect(navegacao).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Editor' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Orçamentos' })).not.toBeInTheDocument()
+  })
+
   it('não mostra a conta sem contexto de autenticação', () => {
     montar()
     expect(screen.queryByRole('button', { name: 'Sair da conta' })).not.toBeInTheDocument()
