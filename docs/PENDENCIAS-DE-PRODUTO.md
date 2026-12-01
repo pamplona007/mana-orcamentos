@@ -68,7 +68,7 @@ do Premium).
 | 12 | Bônus "deslocamento até 25 km" nunca aplicado | Cálculo / PDF | melhoria | Lucas Pamplona |
 | 13 | Três mensagens de WhatsApp divergentes | Editor / PDF | resolvido (PAMP-232) | — |
 | 14 | Nenhuma tela mostra o total ao vivo | Editor | resolvido (PAMP-267: não faremos) | — |
-| 15 | Campos obrigatórios do orçamento | Editor / PDF | **bloqueante** | Lucas Pamplona |
+| 15 | Campos obrigatórios do orçamento | Editor / PDF | resolvido (PAMP-282: exigir nome, data e local) | — |
 
 > Itens abertos têm **dono explícito**: as decisões dependem do cliente, Lucas Pamplona. Os itens resolvidos apontam a issue que fechou a decisão, sem dono pendente.
 
@@ -77,8 +77,8 @@ do Premium).
 | Área | Item | Por quê |
 |---|---|---|
 | **Cálculo** | **#1 — multiplicadores infantis** | Toda a receita dos planos 1–3 depende de uma regra que o `PRODUCT.md` marca como "a confirmar com Lucas". Em seguida: #3 (escopo do desconto) e #4 (deslocamento). |
-| **PDF** | **#11 — adicionais nunca somados** | Entrada (R$ 350) e cento extra (R$ 75) são vendas reais que não entram em nenhum total. Em seguida: #15 (campos obrigatórios). |
-| **Editor** | **#15 — campos obrigatórios** | Dá para gerar e baixar "Proposta para Cliente" sem nome, data ou local; o PDF preenche com fallbacks. |
+| **PDF** | **#11 — adicionais nunca somados** | Entrada (R$ 350) e cento extra (R$ 75) são vendas reais que não entram em nenhum total. Em seguida: #15 (campos obrigatórios), já decidido (PAMP-282). |
+| **Editor** | **#15 — campos obrigatórios** (`resolvido`, PAMP-282) | Dá para gerar e baixar "Proposta para Cliente" sem nome, data ou local; o PDF preenche com fallbacks. Decidido: exigir nome, data e local no download (implementação em PAMP-289). |
 
 ---
 
@@ -384,7 +384,7 @@ exibidos no Preview/PDF, e a promessa foi removida do `PRODUCT.md`.
 
 ---
 
-## 15. Campos obrigatórios do orçamento — `bloqueante`
+## 15. Campos obrigatórios do orçamento — `resolvido` (PAMP-282)
 
 **Contexto.** Hoje dá para gerar e baixar o PDF sem nome, data ou local; o PDF usa
 fallbacks "Cliente" (`src/pdf/pages/PageCapa.tsx:19`), "A agendar" (`:26`) e "Local a
@@ -403,7 +403,15 @@ validade; local pode ser combinado depois e é comum o cliente ainda não saber.
 **download** (não a navegação nem o preenchimento) evita mandar "Proposta para Cliente"
 para o cliente final. Perguntar ao Lucas se ele concorda em travar a geração.
 
-**Status:** aberta (bloqueante) · **Dono da decisão:** Lucas Pamplona.
+**Decisão (PAMP-282):** opção 3 — exigir **nome do cliente, data do evento e local
+(cidade/bairro)**. Enquanto faltar algum desses três, o **download** do PDF fica bloqueado
+(os dois botões do Preview: colorido e P&B), com aviso visível dizendo o que falta.
+Preencher e navegar continuam livres, "Salvar" e "Enviar no WhatsApp" **não** são
+bloqueados, e o formulário do Editor não passa a acusar erro enquanto o usuário digita.
+WhatsApp e observações seguem **opcionais**.
+
+**Status:** resolvido (PAMP-282) — implementação em **PAMP-289** · **Dono da decisão:** Lucas
+Pamplona.
 
 ---
 
