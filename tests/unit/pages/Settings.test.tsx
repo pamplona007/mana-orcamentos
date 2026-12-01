@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Settings } from '@/pages/Settings'
 import { useConfig } from '@/hooks/useConfig'
@@ -15,6 +15,17 @@ function Sonda() {
       <p data-testid="total-premium">{totais.premium.total}</p>
       <p data-testid="avista-premium">{totais.premium.totalAvista}</p>
       <p data-testid="nome-empresa">{config.empresa.nomeFantasia}</p>
+      <p data-testid="validade-horas">{config.validade.horas}</p>
+      <p data-testid="adultos-padrao">{config.editor.convidadosPadrao.adultos}</p>
+      <p data-testid="pagamento-padrao">{config.editor.pagamentoPadrao}</p>
+      <p data-testid="deslocamento-padrao">{String(config.editor.deslocamentoPadrao.ativo)}</p>
+      <p data-testid="capa-titulo">{config.pdf.capa.sobreTitulo}</p>
+      <p data-testid="capa-promessa-1">{config.pdf.capa.promessas[0]?.titulo ?? ''}</p>
+      <p data-testid="cardapio-salgados">{config.pdf.cardapio.salgadosCustomizados.join('|')}</p>
+      <p data-testid="adicionais-entrada">{config.pdf.adicionais.entrada}</p>
+      <p data-testid="adicionais-parcelas">{config.pdf.adicionais.parcelas}</p>
+      <p data-testid="adicionais-km">{config.pdf.adicionais.limiteKmDeslocamento}</p>
+      <p data-testid="whatsapp-template">{config.whatsapp.template}</p>
     </div>
   )
 }
@@ -227,5 +238,217 @@ describe('Settings — restaurar padrão', () => {
     await user.click(screen.getByRole('button', { name: 'Restaurar padrão' }))
 
     expect(screen.getByLabelText('Nome fantasia')).toHaveValue('Maná Pizzas & Eventos')
+  })
+})
+
+describe('Settings — empresa, valor inválido barrado', () => {
+  it('não persiste um e-mail inválido e mostra o erro do schema', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    const campo = screen.getByLabelText('E-mail')
+    await user.clear(campo)
+    await user.type(campo, 'sem-arroba')
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Informe um e-mail válido')
+    expect(obterConfig().empresa.email).toBe('')
+  })
+})
+
+describe('Settings — validade', () => {
+  it('editar a validade persiste na config e reflete na tela', async () => {
+    montar()
+
+    const campo = screen.getByLabelText('Validade (em horas)')
+    fireEvent.change(campo, { target: { value: '12' } })
+
+    await waitFor(() => expect(obterConfig().validade.horas).toBe(12))
+    expect(screen.getByTestId('validade-horas')).toHaveTextContent('12')
+  })
+
+  it('respeita o mínimo de 1 hora definido no schema', async () => {
+    montar()
+
+    const campo = screen.getByLabelText('Validade (em horas)')
+    fireEvent.change(campo, { target: { value: '0' } })
+
+    await waitFor(() => expect(obterConfig().validade.horas).toBe(1))
+  })
+})
+
+describe('Settings — padrões do editor', () => {
+  it('editar convidados, pagamento e deslocamento padrão persiste na config', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    const adultos = screen.getByLabelText('Adultos')
+    await user.clear(adultos)
+    await user.type(adultos, '40')
+    await waitFor(() => expect(obterConfig().editor.convidadosPadrao.adultos).toBe(40))
+
+    await user.selectOptions(screen.getByLabelText('Pagamento padrão'), 'pix')
+    await waitFor(() => expect(obterConfig().editor.pagamentoPadrao).toBe('pix'))
+
+    const c0a4 = screen.getByLabelText('Crianças 0–4')
+    fireEvent.change(c0a4, { target: { value: '3' } })
+
+    const c5a9 = screen.getByLabelText('Crianças 5–9')
+    fireEvent.change(c5a9, { target: { value: '2' } })
+
+    await user.click(screen.getByRole('checkbox', { name: /Ativar por padrão/ }))
+
+    const valorDeslocamento = screen.getByLabelText('Valor do deslocamento (R$)')
+    fireEvent.change(valorDeslocamento, { target: { value: '200' } })
+
+    await waitFor(() =>
+      expect(screen.getByTestId('adultos-padrao')).toHaveTextContent('40'),
+    )
+    expect(screen.getByTestId('pagamento-padrao')).toHaveTextContent('pix')
+    expect(obterConfig().editor.convidadosPadrao).toEqual({
+      adultos: 40,
+      criancas0a4: 3,
+      criancas5a9: 2,
+    })
+    expect(obterConfig().editor.deslocamentoPadrao).toEqual({ ativo: true, valor: 200 })
+    expect(screen.getByTestId('deslocamento-padrao')).toHaveTextContent('true')
+  })
+})
+
+describe('Settings — adicionais', () => {
+  it('editar entrada, parcelas e limite de km persiste na config', async () => {
+    montar()
+
+    const entrada = screen.getByLabelText('Entrada (R$)')
+    fireEvent.change(entrada, { target: { value: '250' } })
+    await waitFor(() => expect(obterConfig().pdf.adicionais.entrada).toBe(250))
+
+    const parcelas = screen.getByLabelText('Parcelas')
+    fireEvent.change(parcelas, { target: { value: '6' } })
+
+    const km = screen.getByLabelText('Limite de km (deslocamento)')
+    fireEvent.change(km, { target: { value: '30' } })
+
+    const cento = screen.getByLabelText('Cento extra (R$)')
+    fireEvent.change(cento, { target: { value: '40' } })
+
+    await waitFor(() => expect(obterConfig().pdf.adicionais.parcelas).toBe(6))
+    expect(obterConfig().pdf.adicionais.limiteKmDeslocamento).toBe(30)
+    expect(obterConfig().pdf.adicionais.salgadoExtra).toBe(40)
+    expect(screen.getByTestId('adicionais-entrada')).toHaveTextContent('250')
+    expect(screen.getByTestId('adicionais-parcelas')).toHaveTextContent('6')
+    expect(screen.getByTestId('adicionais-km')).toHaveTextContent('30')
+  })
+
+  it('editar o desconto à vista reflete no total à vista', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    const campo = screen.getByLabelText('Desconto à vista (0–1)')
+    await user.clear(campo)
+    await user.type(campo, '0.2')
+
+    // 2.940 × 0,80 = 2.352
+    await waitFor(() => expect(screen.getByTestId('avista-premium')).toHaveTextContent('2352'))
+    expect(obterConfig().pdf.adicionais.descontoAvista).toBe(0.2)
+  })
+})
+
+describe('Settings — capa', () => {
+  it('editar o sobre e uma promessa persiste na config e reflete na tela', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    const titulo = screen.getByLabelText('Título do sobre')
+    await user.clear(titulo)
+    await user.type(titulo, 'Nossa história')
+
+    const promessa = screen.getByPlaceholderText('Título da promessa 1')
+    await user.clear(promessa)
+    await user.type(promessa, 'Massa artesanal')
+
+    await waitFor(() => expect(obterConfig().pdf.capa.sobreTitulo).toBe('Nossa história'))
+    expect(obterConfig().pdf.capa.promessas[0]?.titulo).toBe('Massa artesanal')
+    expect(screen.getByTestId('capa-titulo')).toHaveTextContent('Nossa história')
+    expect(screen.getByTestId('capa-promessa-1')).toHaveTextContent('Massa artesanal')
+  })
+
+  it('editar o corpo do sobre e o rodapé persiste na config', async () => {
+    montar()
+
+    const kicker = screen.getByLabelText('Kicker do sobre')
+    fireEvent.change(kicker, { target: { value: 'Desde 2010' } })
+
+    const corpo = screen.getByLabelText('Corpo do sobre')
+    fireEvent.change(corpo, { target: { value: 'Forno a lenha desde 2010.' } })
+
+    const rodape = screen.getByLabelText('Texto do rodapé')
+    fireEvent.change(rodape, { target: { value: '@manarodizio · Maná' } })
+
+    const promessaCorpo = screen.getByPlaceholderText('Corpo da promessa 1')
+    fireEvent.change(promessaCorpo, { target: { value: 'Fermentação lenta de 48h.' } })
+
+    await waitFor(() =>
+      expect(obterConfig().pdf.capa.sobreCorpo).toBe('Forno a lenha desde 2010.'),
+    )
+    expect(obterConfig().pdf.capa.sobreKicker).toBe('Desde 2010')
+    expect(obterConfig().pdf.capa.contatoRodape).toBe('@manarodizio · Maná')
+    expect(obterConfig().pdf.capa.promessas[0]?.corpo).toBe('Fermentação lenta de 48h.')
+  })
+})
+
+describe('Settings — cardápio', () => {
+  it('editar os salgados persiste uma linha por sabor, ignorando vazias', async () => {
+    montar()
+
+    // A textarea normaliza a cada tecla (uma linha por sabor), então o teste
+    // envia o conteúdo de uma vez — o equivalente a colar a lista.
+    const campo = screen.getByLabelText('Salgados customizados')
+    fireEvent.change(campo, { target: { value: 'Calabresa\nMargherita\n\nQuatro Queijos' } })
+
+    await waitFor(() =>
+      expect(obterConfig().pdf.cardapio.salgadosCustomizados).toEqual([
+        'Calabresa',
+        'Margherita',
+        'Quatro Queijos',
+      ]),
+    )
+    expect(screen.getByTestId('cardapio-salgados')).toHaveTextContent(
+      'Calabresa|Margherita|Quatro Queijos',
+    )
+  })
+
+  it('editar os doces persiste na config', async () => {
+    montar()
+
+    const campo = screen.getByLabelText('Doces customizados')
+    fireEvent.change(campo, { target: { value: 'Petit gateau' } })
+
+    await waitFor(() =>
+      expect(obterConfig().pdf.cardapio.docesCustomizados).toEqual(['Petit gateau']),
+    )
+  })
+})
+
+describe('Settings — mensagem do WhatsApp', () => {
+  it('editar o template persiste e atualiza o preview com os dados do orçamento', async () => {
+    montar()
+
+    // `{` e `}` são descritores de tecla para o user-event; enviamos o
+    // template de uma vez, como o atendente cola o texto.
+    const campo = screen.getByLabelText('Template')
+    fireEvent.change(campo, {
+      target: { value: 'Oi, aqui é a {empresa}. Válido por {validadeHoras}h.' },
+    })
+
+    await waitFor(() =>
+      expect(obterConfig().whatsapp.template).toBe(
+        'Oi, aqui é a {empresa}. Válido por {validadeHoras}h.',
+      ),
+    )
+    expect(screen.getByTestId('whatsapp-template')).toHaveTextContent(
+      'Oi, aqui é a {empresa}. Válido por {validadeHoras}h.',
+    )
+    // O preview renderiza as variáveis com os valores atuais da config.
+    expect(screen.getByText('Oi, aqui é a Maná Pizzas & Eventos. Válido por 48h.')).toBeInTheDocument()
   })
 })
