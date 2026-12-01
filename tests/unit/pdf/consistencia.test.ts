@@ -7,9 +7,11 @@ import {
   pessoasPorPizzaTexto,
   substituirContagemSabores,
   textoBonusDeslocamento,
+  textoCalculoUnidade,
   textoCondicaoReserva,
   resumoUnidade,
 } from '@/pdf/utils'
+import { applyDescontoAvista } from '@/utils/money'
 import pageComparativo from '@/pdf/pages/PageComparativo.tsx?raw'
 import pageUnidade from '@/pdf/pages/PageUnidade.tsx?raw'
 import { makeConfig, makeState } from '../../helpers'
@@ -103,6 +105,26 @@ describe('resumoUnidade', () => {
       precoPizzaCartao: 78.5,
       precoPizzaPix: 66.72,
     })
+  })
+
+  it('a linha do rodapé reconcilia com o total do Pix sem multiplicar o preço unitário', () => {
+    const config = makeConfig()
+    const total = calcularTotais('unidade', estado, {
+      precos: config.pdf.precos,
+      adicionais: config.pdf.adicionais,
+    })
+    const resumo = resumoUnidade(estado.convidados, total, config.pdf.adicionais.descontoAvista)
+    const texto = textoCalculoUnidade(resumo, config).replace(/\u00a0/g, ' ')
+
+    expect(texto).toContain('15 pizzas')
+    expect(texto).toContain('R$ 78,50 por pizza')
+    expect(texto).toContain('15% de desconto sobre o total')
+    // Não repete o preço Pix por unidade (66,72), cujo produto não fecha o total.
+    expect(texto).not.toContain('66,72')
+    // O total impresso é o desconto agregado sobre o preço de tabela.
+    expect(
+      applyDescontoAvista(resumo.pizzas * resumo.precoPizzaCartao, 0.15),
+    ).toBe(total.totalAvista)
   })
 
   it('deriva o preço por pizza da config, não do valor estático antigo', () => {
