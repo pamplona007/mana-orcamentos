@@ -9,7 +9,7 @@ import type {
 } from '@/types/orcamento'
 import type { ConfigPdfAdicionais, ConfigPdfPrecos } from '@/types/config'
 import { calcularConvidados, calcularPizzasSugeridas } from './convidados'
-import { applyDescontoAvista, roundParcela } from './money'
+import { applyDescontoAvista, distribuirParcelas } from './money'
 
 export { calcularConvidados, calcularPizzasSugeridas } from './convidados'
 export { dataValidade } from './validade'
@@ -79,7 +79,10 @@ export function calcularTotais(
   const totalParcelado = total
   const totalAvista = applyDescontoAvista(total, descontoAvista(adicionais))
   const numParcelas = parcelas(adicionais)
-  const parcela10x = roundParcela(totalParcelado, numParcelas)
+  const { parcela: parcela10x, ultimaParcela } = distribuirParcelas(
+    totalParcelado,
+    numParcelas,
+  )
   const { parcelado } = precoPlano(planoId, precos)
 
   return {
@@ -92,6 +95,7 @@ export function calcularTotais(
     totalParcelado,
     totalAvista,
     parcela10x,
+    ultimaParcela,
     precoPessoaUsado: parcelado,
   }
 }

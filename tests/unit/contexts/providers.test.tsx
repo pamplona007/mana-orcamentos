@@ -151,6 +151,31 @@ describe('ConfigProvider', () => {
     expect(obterConfig().validade.horas).toBe(48)
   })
 
+  // Regressão (PAMP-232 #10): exportar lê o storage e não deve trocar de
+  // identidade quando a config em memória muda (dependência desnecessária).
+  it('mantém a identidade de exportar após mudanças na config', async () => {
+    const user = userEvent.setup()
+    const referencias: Array<() => string> = []
+
+    function SondaExportar() {
+      const { exportar, setValidade } = useConfig()
+      referencias.push(exportar)
+      return <button onClick={() => setValidade({ horas: 12 })}>mudar validade</button>
+    }
+
+    render(
+      <ConfigProvider>
+        <SondaExportar />
+      </ConfigProvider>,
+    )
+
+    const antes = referencias[referencias.length - 1]
+    await user.click(screen.getByRole('button', { name: 'mudar validade' }))
+    const depois = referencias[referencias.length - 1]
+
+    expect(depois).toBe(antes)
+  })
+
   it('sincroniza a config quando outra aba dispara o evento storage', async () => {
     render(
       <ConfigProvider>
@@ -257,6 +282,34 @@ describe('OrcamentoProvider', () => {
 
     await user.click(screen.getByRole('button', { name: 'montar orçamento' }))
     expect(document.title).toBe('id-fixo')
+  })
+
+  // Regressão (PAMP-232 #17): toOrcamento não pode ser recriado a cada render
+  // se o estado do orçamento não mudou (o PDF re-renderizaria à toa).
+  it('mantém a identidade de toOrcamento quando só a config muda', async () => {
+    const user = userEvent.setup()
+    const referencias: Array<(id?: string) => { id: string }> = []
+
+    function SondaToOrcamento() {
+      const { setValidade } = useConfig()
+      const { toOrcamento } = useOrcamento()
+      referencias.push(toOrcamento)
+      return <button onClick={() => setValidade({ horas: 12 })}>mudar validade</button>
+    }
+
+    render(
+      <ConfigProvider>
+        <OrcamentoProvider>
+          <SondaToOrcamento />
+        </OrcamentoProvider>
+      </ConfigProvider>,
+    )
+
+    const antes = referencias[referencias.length - 1]
+    await user.click(screen.getByRole('button', { name: 'mudar validade' }))
+    const depois = referencias[referencias.length - 1]
+
+    expect(depois).toBe(antes)
   })
 
   it('usa o default quando não há ConfigProvider acima', () => {

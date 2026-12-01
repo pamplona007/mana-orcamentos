@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { calcularSubtotal, calcularTotais } from '@/utils/calculo'
 import type { ConfigPdfAdicionais, ConfigPdfPrecos } from '@/types/config'
-import { PRECOS_PLANOS } from '@/services/precos'
+import { DESCONTO_AVISTA, PARCELAS, PRECOS_PLANOS } from '@/services/precos'
 import { makeConfig, makeState } from '../../helpers'
 
 const VINTE_E_CINCO = { adultos: 25, criancas0a4: 0, criancas5a9: 0 }
@@ -61,6 +61,22 @@ describe('calcularSubtotal: preços configuráveis', () => {
       unidade: { parcelado: 100, avista: 90 },
     })
     expect(r.subtotal).toBe(1500)
+  })
+
+  // Regressão (PAMP-232 #6): os helpers de preço por plano precisam ler os
+  // quatro caminhos configuráveis, não só premium/unidade.
+  it('lê o preço configurado dos quatro planos', () => {
+    const configurados: ConfigPdfPrecos = {
+      premium: { parcelado: 100, avista: 90 },
+      livreBebida: { parcelado: 200, avista: 180 },
+      livreSemBebida: { parcelado: 300, avista: 270 },
+      unidade: { parcelado: 40, avista: 36 },
+    }
+
+    expect(calcularSubtotal('premium', VINTE_E_CINCO, configurados).subtotal).toBe(2500)
+    expect(calcularSubtotal('livre-bebida', VINTE_E_CINCO, configurados).subtotal).toBe(5000)
+    expect(calcularSubtotal('livre-sem-bebida', VINTE_E_CINCO, configurados).subtotal).toBe(7500)
+    expect(calcularSubtotal('unidade', VINTE_E_CINCO, configurados).subtotal).toBe(600)
   })
 })
 
@@ -166,6 +182,36 @@ describe('calcularTotais: pagamento à vista e parcelamento', () => {
     const t = calcularTotais('livre-bebida', makeState(), { adicionais })
     expect(t.total).toBe(1650)
     expect(t.parcela10x).toBe(235.71)
+  })
+
+  // Regressão (PAMP-232 #4): a última parcela absorve a diferença de
+  // arredondamento, então as parcelas fecham o total cobrado.
+  it('expõe a última parcela que fecha o total', () => {
+    const adicionais: ConfigPdfAdicionais = {
+      ...makeConfig().pdf.adicionais,
+      parcelas: 3,
+    }
+    const precos: ConfigPdfPrecos = {
+      ...makeConfig().pdf.precos,
+      premium: { parcelado: 10, avista: 9 },
+    }
+    const t = calcularTotais(
+      'premium',
+      makeState({ convidados: { adultos: 1, criancas0a4: 0, criancas5a9: 0 } }),
+      { precos, adicionais },
+    )
+
+    expect(t.total).toBe(10)
+    expect(t.parcela10x).toBe(3.33)
+    expect(t.ultimaParcela).toBe(3.34)
+    expect(t.parcela10x * 2 + t.ultimaParcela).toBe(10)
+  })
+
+  it('usa os padrões de desconto à vista e parcelas quando não há config', () => {
+    const t = calcularTotais('premium', makeState())
+
+    expect(t.totalAvista).toBe(Math.round(2940 * (1 - DESCONTO_AVISTA) * 100) / 100)
+    expect(t.parcela10x).toBe(Math.round((2940 / PARCELAS) * 100) / 100)
   })
 
   it('expõe o preço por pessoa efetivamente usado', () => {

@@ -61,6 +61,8 @@ export type Totais = {
   totalParcelado: number;
   totalAvista: number;
   parcela10x: number;
+  /** Última parcela, que absorve a diferença de arredondamento do total. */
+  ultimaParcela: number;
   precoPessoaUsado: number;
 };
 

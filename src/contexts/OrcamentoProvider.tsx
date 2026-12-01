@@ -1,7 +1,7 @@
-import { useContext, useMemo, useReducer, type ReactNode } from 'react'
+import { useCallback, useContext, useMemo, useReducer, type ReactNode } from 'react'
 import type { Config } from '@/types/config'
 import { CONFIG_DEFAULT } from '@/types/config'
-import type { TotaisPorPlano } from '@/types/orcamento'
+import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
 import { calcularTotais } from '@/utils/calculo'
 import { ConfigContext } from './configContext'
 import { buildInitialState, reducer } from './orcamentoReducer'
@@ -26,16 +26,21 @@ export function OrcamentoProvider({ children }: { children: ReactNode }) {
     }
   }, [state, config.pdf.precos, config.pdf.adicionais])
 
-  const toOrcamento = (id?: string) => ({
-    id: id ?? crypto.randomUUID(),
-    criadoEm: new Date().toISOString(),
-    cliente: state.cliente,
-    evento: state.evento,
-    convidados: state.convidados,
-    deslocamento: state.deslocamento,
-    pagamento: state.pagamento,
-    desconto: state.desconto,
-  })
+  // Identidade estável enquanto o estado não muda: evita recriar o objeto (e o
+  // documento do PDF) a cada render do provider.
+  const toOrcamento = useCallback(
+    (id?: string): Orcamento => ({
+      id: id ?? crypto.randomUUID(),
+      criadoEm: new Date().toISOString(),
+      cliente: state.cliente,
+      evento: state.evento,
+      convidados: state.convidados,
+      deslocamento: state.deslocamento,
+      pagamento: state.pagamento,
+      desconto: state.desconto,
+    }),
+    [state],
+  )
 
   const value: OrcamentoCtx = {
     state,
