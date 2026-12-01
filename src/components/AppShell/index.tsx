@@ -43,6 +43,8 @@ export function AppShell({ showSavedBadge: initialShowSavedBadge = false }: AppS
 
         <div className={styles.center} aria-live="polite">
           <span
+            data-testid="saved-badge"
+            data-saved-visible={String(savedVisible)}
             className={`${styles.savedBadge} ${savedVisible ? styles.savedBadgeVisible : ''}`}
           >
             <span className={styles.savedDot} aria-hidden="true" />

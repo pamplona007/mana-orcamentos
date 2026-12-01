@@ -68,7 +68,9 @@ export function GuestBreakdown({ value, onChange }: GuestBreakdownProps) {
             ~{pizzas} pizzas se for por unidade
           </div>
         </div>
-        <span className={styles.totalValue}>{total}</span>
+        <span className={styles.totalValue} data-testid="total-equivalentes">
+          {total}
+        </span>
       </div>
     </div>
   )
