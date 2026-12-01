@@ -50,7 +50,7 @@ describe('calcularSubtotal: preços configuráveis', () => {
     expect(
       calcularSubtotal('premium', VINTE_E_CINCO, {
         ...precos,
-        premium: { parcelado: 200, avista: 180 },
+        premium: { parcelado: 200 },
       }).subtotal,
     ).toBe(5000)
   })
@@ -58,7 +58,7 @@ describe('calcularSubtotal: preços configuráveis', () => {
   it('aplica o preço configurado também ao plano por unidade', () => {
     const r = calcularSubtotal('unidade', VINTE_E_CINCO, {
       ...precos,
-      unidade: { parcelado: 100, avista: 90 },
+      unidade: { parcelado: 100 },
     })
     expect(r.subtotal).toBe(1500)
   })
@@ -67,10 +67,10 @@ describe('calcularSubtotal: preços configuráveis', () => {
   // quatro caminhos configuráveis, não só premium/unidade.
   it('lê o preço configurado dos quatro planos', () => {
     const configurados: ConfigPdfPrecos = {
-      premium: { parcelado: 100, avista: 90 },
-      livreBebida: { parcelado: 200, avista: 180 },
-      livreSemBebida: { parcelado: 300, avista: 270 },
-      unidade: { parcelado: 40, avista: 36 },
+      premium: { parcelado: 100 },
+      livreBebida: { parcelado: 200 },
+      livreSemBebida: { parcelado: 300 },
+      unidade: { parcelado: 40 },
     }
 
     expect(calcularSubtotal('premium', VINTE_E_CINCO, configurados).subtotal).toBe(2500)
@@ -193,7 +193,7 @@ describe('calcularTotais: pagamento à vista e parcelamento', () => {
     }
     const precos: ConfigPdfPrecos = {
       ...makeConfig().pdf.precos,
-      premium: { parcelado: 10, avista: 9 },
+      premium: { parcelado: 10 },
     }
     const t = calcularTotais(
       'premium',

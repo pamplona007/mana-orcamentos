@@ -45,7 +45,6 @@ export const whatsappConfigSchema = z.object({
 
 const precoSchema = z.object({
   parcelado: numeroDecimal(0),
-  avista: numeroDecimal(0),
 })
 
 export const precosSchema = z.object({

@@ -103,17 +103,16 @@ describe('History — lista e busca', () => {
 })
 
 describe('History — status do orçamento', () => {
-  // Defeito registrado (PAMP-232, item 23 / PAMP-266, item 5): "Rascunho" é
-  // uma janela arbitrária de 5 minutos, sem relação com a validade. Este teste
-  // trava o comportamento atual; inverter quando o critério de produto mudar.
-  it('marca como Rascunho um orçamento recém-criado', () => {
+  // Decisão PAMP-267 #4: sem "Rascunho"; recém-criado já nasce Válido.
+  it('marca como Válido um orçamento recém-criado', () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-11-20T12:00:00.000Z'))
     semear({ criadoEm: '2026-11-20T12:00:00.000Z' })
 
     montar()
 
-    expect(screen.getByText('Rascunho')).toBeInTheDocument()
+    expect(screen.getByText('Válido')).toBeInTheDocument()
+    expect(screen.queryByText('Rascunho')).not.toBeInTheDocument()
   })
 
   it('marca como Válido um orçamento dentro da validade', () => {

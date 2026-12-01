@@ -3,11 +3,12 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useOrcamento } from '@/hooks/useOrcamento'
 import { EditorField } from '@/components/EditorField'
 import { eventoSchema } from '@/schemas/editorSchema'
+import { dataParaInput, isoDaData } from '@/utils/datas'
 import type { Evento } from '@/types/orcamento'
 import styles from './styles.module.scss'
 
 export function EditorEvento() {
-  const { state, setEvento } = useOrcamento()
+  const { state, setEvento, setCriadoEm } = useOrcamento()
   const { control } = useForm<Evento>({
     resolver: zodResolver(eventoSchema),
     values: state.evento,
@@ -63,6 +64,18 @@ export function EditorEvento() {
           </EditorField>
         )}
       />
+      <EditorField id="orcamento-data" label="Data do orçamento">
+        <input
+          id="orcamento-data"
+          name="criadoEm"
+          type="date"
+          value={dataParaInput(state.criadoEm)}
+          onChange={(e) => {
+            if (e.target.value) setCriadoEm(isoDaData(e.target.value))
+          }}
+          title="Data-base da validade. Altere para renovar o orçamento."
+        />
+      </EditorField>
       <Controller
         control={control}
         name="observacoes"

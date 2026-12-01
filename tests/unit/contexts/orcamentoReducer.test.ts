@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { buildInitialState, reducer } from '@/contexts/orcamentoReducer'
 import { makeConfig, makeState } from '../../helpers'
 
@@ -13,6 +13,7 @@ describe('buildInitialState', () => {
     })
 
     expect(buildInitialState(config)).toEqual({
+      criadoEm: expect.any(String),
       cliente: { nome: '', whatsapp: '' },
       evento: { data: '', cidadeBairro: '', observacoes: '' },
       convidados: { adultos: 40, criancas0a4: 3, criancas5a9: 5 },
@@ -32,6 +33,11 @@ describe('buildInitialState', () => {
 
 describe('reducer', () => {
   const inicial = makeState()
+
+  it('setCriadoEm altera a data-base da validade', () => {
+    const novo = reducer(inicial, { type: 'setCriadoEm', criadoEm: '2027-01-01T12:00:00.000Z' })
+    expect(novo.criadoEm).toBe('2027-01-01T12:00:00.000Z')
+  })
 
   it('setCliente substitui o cliente', () => {
     const novo = reducer(inicial, {
@@ -73,10 +79,21 @@ describe('reducer', () => {
   })
 
   it('reset reconstrói a partir da config', () => {
-    const config = makeConfig({ editor: { convidadosPadrao: { adultos: 7, criancas0a4: 0, criancas5a9: 0 } } })
-    const alterado = reducer(inicial, { type: 'setCliente', cliente: { nome: 'X', whatsapp: '' } })
-    const resetado = reducer(alterado, { type: 'reset', config })
-    expect(resetado).toEqual(buildInitialState(config))
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-10-03T12:00:00.000Z'))
+    try {
+      const config = makeConfig({
+        editor: { convidadosPadrao: { adultos: 7, criancas0a4: 0, criancas5a9: 0 } },
+      })
+      const alterado = reducer(inicial, {
+        type: 'setCliente',
+        cliente: { nome: 'X', whatsapp: '' },
+      })
+      const resetado = reducer(alterado, { type: 'reset', config })
+      expect(resetado).toEqual(buildInitialState(config))
+    } finally {
+      vi.useRealTimers()
+    }
   })
 
   it('load substitui o estado inteiro', () => {

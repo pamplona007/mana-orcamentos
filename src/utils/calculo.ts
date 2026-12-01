@@ -14,7 +14,7 @@ import { applyDescontoAvista, distribuirParcelas } from './money'
 export { calcularConvidados, calcularPizzasSugeridas } from './convidados'
 export { dataValidade } from './validade'
 
-type PrecoEntry = { parcelado: number; avista: number }
+type PrecoEntry = { parcelado: number }
 
 function precoPlano(planoId: PlanoId, precos?: ConfigPdfPrecos): PrecoEntry {
   if (precos) {
@@ -24,10 +24,7 @@ function precoPlano(planoId: PlanoId, precos?: ConfigPdfPrecos): PrecoEntry {
     if (planoId === 'unidade') return precos.unidade
   }
   const plano = PLANO_POR_ID[planoId]
-  return {
-    parcelado: plano.precoPessoaParcelado,
-    avista: plano.precoPessoaAvista,
-  }
+  return { parcelado: plano.precoPessoaParcelado }
 }
 
 function descontoAvista(adicionais?: ConfigPdfAdicionais): number {

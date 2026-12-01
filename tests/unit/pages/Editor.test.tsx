@@ -181,3 +181,15 @@ describe('Editor', () => {
     expect(screen.queryByText('Pizzas por unidade')).not.toBeInTheDocument()
   })
 })
+
+describe('Editor — data do orçamento', () => {
+  // Decisão PAMP-267 #5: a data do orçamento é editável para renovar a validade.
+  it('permite editar a data-base do orçamento', () => {
+    montar()
+
+    const data = screen.getByLabelText('Data do orçamento')
+    fireEvent.change(data, { target: { value: '2027-01-15' } })
+
+    expect(data).toHaveValue('2027-01-15')
+  })
+})

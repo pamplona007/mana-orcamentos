@@ -29,33 +29,44 @@ mudam regra comercial**:
   (`condicaoPagamento`) e derivam percentual e parcelas da config.
 - **Rótulo do deslocamento no Editor (#26 da ARQUITETURA):** deriva de
   `config.editor.deslocamentoPadrao.valor`.
-- **Rascunho (#5):** o critério continua sendo a janela de 5 min até a decisão do Lucas.
+- **Rascunho (#5):** removido na PAMP-267 — o Histórico só mostra Válido/Expirado.
 - **Defeitos objetivos de cálculo/persistência** (`parseBRL`, parcelamento, identidade de
   estado, `exportarFn`) foram corrigidos com testes de regressão.
 
-As decisões que ainda dependem do Lucas estão consolidadas na **PAMP-267** ("Decisões de
-produto pendentes do estágio de correções"): preço "à vista" (#2), pizzas do plano 4 (#6),
-total ao vivo no Editor (#14), critério de "Rascunho" (#5), origem da validade (#5), copy
-"30% no Pix" e maturação da massa (#7) e exibição da última parcela.
+As decisões que dependiam do Lucas foram fechadas na **PAMP-267** e implementadas no mesmo
+PR:
+
+| Tema | Decisão | Implementação |
+|---|---|---|
+| Preço "à vista" (#2) | Remover os 4 campos; um único percentual global define o Pix | `SettingsPrecos`, `types/config.ts`, `precos.ts`, `planos.ts`, `calculo.ts` |
+| Pizzas do plano 4 (#6) | Usar o total final de convidados (equivalentes) e o preço da config | `pdf/utils.ts` (`resumoUnidade`), `PageUnidade` |
+| Total ao vivo no Editor (#14) | Não haverá painel; promessa removida do `PRODUCT.md` | `PRODUCT.md` |
+| "Rascunho" (#5) | Remover o status; só Válido/Expirado | `utils/orcamento.ts`, `HistoryItem` |
+| Origem da validade (#5) | Fonte única: data do orçamento + horas, editável para renovar | `utils/validade.ts`, `Preview`, `History`, `EditorEvento` |
+| Copy "30% no Pix" (#7) | 30% é sinal de reserva; 15% é desconto à vista — separados | `pdf/utils.ts` (`textoCondicaoReserva`), `PageCondicoes` |
+| Última parcela | Imprimir só "Nx de R$ Y" | `PageComparativo`, `PageUnidade` |
+
+Maturação da massa confirmada em **12h** em todos os materiais (capa, cardápio e descrição
+do Premium).
 
 ## Resumo
 
 | # | Pendência | Área | Classificação |
 |---|---|---|---|
 | 1 | Multiplicadores infantis (0–4 grátis, 5–9 meia) | Cálculo | **bloqueante** |
-| 2 | Preço "à vista" configurável é ignorado | Cálculo | **bloqueante** |
+| 2 | Preço "à vista" configurável é ignorado | Cálculo | resolvido (PAMP-267) |
 | 3 | Desconto manual: escopo e exibição no PDF | Cálculo / PDF | **bloqueante** |
 | 4 | Deslocamento somado a todos os planos | Cálculo | **bloqueante** |
-| 5 | Validade calculada de duas origens | PDF / Histórico | **bloqueante** |
-| 6 | PDF do plano 4 recalcula pizzas com pessoas brutas | PDF | **bloqueante** |
-| 7 | "30% do valor no Pix" no PDF | PDF | **bloqueante** |
+| 5 | Validade calculada de duas origens | PDF / Histórico | resolvido (PAMP-267) |
+| 6 | PDF do plano 4 recalcula pizzas com pessoas brutas | PDF | resolvido (PAMP-267) |
+| 7 | "30% do valor no Pix" no PDF | PDF | resolvido (PAMP-267) |
 | 8 | Contagem de sabores ("26" vs 27 vs "30") | PDF / Cardápio | melhoria |
 | 9 | Hora extra após 22h | Condições | melhoria |
 | 10 | Quitação 1 dia antes | Condições | melhoria |
 | 11 | Adicionais de entrada e cento extra nunca somados | Cálculo / PDF | **bloqueante** |
 | 12 | Bônus "deslocamento até 25 km" nunca aplicado | Cálculo / PDF | melhoria |
 | 13 | Três mensagens de WhatsApp divergentes | Editor / PDF | **bloqueante** |
-| 14 | Nenhuma tela mostra o total ao vivo | Editor | **bloqueante** |
+| 14 | Nenhuma tela mostra o total ao vivo | Editor | resolvido (PAMP-267: não faremos) |
 | 15 | Campos obrigatórios do orçamento | Editor / PDF | **bloqueante** |
 
 ### As mais bloqueantes de cada área (resolver primeiro)
@@ -64,7 +75,7 @@ total ao vivo no Editor (#14), critério de "Rascunho" (#5), origem da validade 
 |---|---|---|
 | **Cálculo** | **#2 — preço "à vista" ignorado** | A tela de preços promete 8 valores configuráveis, mas metade deles não tem efeito; o atendente pode achar que configurou um preço e cobrar outro. Em seguida: #3 (escopo do desconto) e #4 (deslocamento). |
 | **PDF** | **#6 — plano 4 recalcula com pessoas brutas** | O texto impresso ("18 pizzas para 30 pessoas") contradiz o total cobrado (calculado com 15 pizzas). É o único defeito em que o próprio PDF se contradiz. Em seguida: #7 (30% vs 15%) e #11 (adicionais). |
-| **Editor** | **#14 — nenhuma tela mostra o total ao vivo** | Contraria o princípio central do produto ("o cálculo aparece ao vivo") e a razão de existir do app: hoje o atendente só vê o número dentro do PDF. |
+| **Editor** | **#14 — nenhuma tela mostra o total ao vivo** | Resolvido na PAMP-267: a promessa foi removida do `PRODUCT.md`; os totais seguem no Preview/PDF. |
 
 ---
 
@@ -103,10 +114,9 @@ percentual de desconto ao total (`§9`). Os valores "à vista" de `src/services/
 3. Manter os dois e definir uma precedência documentada (ex.: preço à vista da config
    vence o percentual global).
 
-**Recomendação.** Opção 1. É a que menos confunde: um único número (o percentual de
-desconto à vista) explica todos os preços Pix, e o campo parcelado continua sendo o preço
-de tabela. Se o Lucas quiser preços Pix diferentes por plano, aí sim a opção 2, com a tela
-avisa que o percentual global deixa de valer.
+**Decisão (PAMP-267):** opção 1. Os 4 campos "à vista" foram removidos; o preço de tabela
+(parcelado) e o percentual global de desconto são a fonte única do valor Pix. Configs antigas
+com `avista` são ignoradas na leitura.
 
 ---
 
@@ -167,11 +177,9 @@ arbitrária de 5 minutos (`src/utils/orcamento.ts:10`).
    Histórico/PDF usam esse campo.
 3. Manter como está e apenas documentar.
 
-**Recomendação.** Opção 2, se o negócio é "o orçamento vale 48h a partir de quando foi
-enviado" — e então persistir `validadeEm` no snapshot. Se a regra é "48h a partir da
-criação", opção 1 é mais simples e evita reemissão infinita. Perguntar ao Lucas qual é a
-regra comercial antes de corrigir. A janela de 5 minutos do "Rascunho" deve ser separada:
-ela não é validade e pode virar "criado agora" sem impacto fiscal.
+**Decisão (PAMP-267):** opção 1. A validade é sempre `data do orçamento + validade.horas`,
+no Histórico e no Preview/PDF. A data do orçamento é editável no Editor (campo "Data do
+orçamento") para renovar o prazo. O status "Rascunho" foi removido.
 
 ---
 
@@ -193,9 +201,10 @@ pizzas; o PDF imprime 30 pessoas / 18 pizzas, mas cobra 15 pizzas.
    preço).
 3. Mostrar as duas informações separadas ("30 convidados · 25 equivalentes · 15 pizzas").
 
-**Recomendação.** Opção 1 com um complemento da 3: o PDF deve dizer "15 pizzas para 25
-adultos equivalentes (30 convidados)". Nunca cobrar diferente do que o restante do app
-calcula. É correção de consistência, sem decisão comercial nova.
+**Decisão (PAMP-267):** opção 1 combinada com a 3. O PDF do plano 4 agora mostra as pizzas
+de `totais.unidade.pizzas`, os adultos equivalentes e os convidados brutos ("15 pizzas para
+25 adultos equivalentes (30 convidados)"), e o preço por pizza vem de
+`config.pdf.precos.unidade` com o desconto global.
 
 ---
 
@@ -213,11 +222,9 @@ desconto.
    desconto à vista é outro número; então o app precisa de dois campos.
 3. Remover a menção ao Pix da página de condições.
 
-**Recomendação.** Opção 1 se o "30%" foi erro de digitação; opção 2 se existe de fato uma
-entrada de 30% para reservar a data (o texto "Contrato e primeira condição de pagamento"
-sugere que sim). **Perguntar ao Lucas** — este é um número comercial que pode estar certo
-no PDF e errado no app. Enquanto não houver resposta, pelo menos derivar o percentual da
-config para o texto não contradizer o comparativo.
+**Decisão (PAMP-267):** opção 2. O PDF separa as duas condições: **sinal de 30% no Pix para
+reservar a data** e **desconto à vista** (percentual derivado da config). Maturação da massa
+confirmada em **12h** em todo lugar.
 
 ---
 
@@ -349,10 +356,8 @@ atendente digita" (`PRODUCT.md:27,73-78`).
    completo só no Preview.
 3. Não mostrar (comportamento atual) e remover a promessa do `PRODUCT.md`.
 
-**Recomendação.** Opção 1: um painel "Totais" no Editor (ou barra fixa no rodapé) com os 4
-planos, valor à vista e parcela. É a funcionalidade que justifica o app e a que o
-`PRODUCT.md` promete. Não é decisão comercial; é entrega do produto — mas depende de
-espaço/telas, então confirmar com o Lucas se quer o painel no Editor ou no Preview.
+**Decisão (PAMP-267):** opção 3. Não haverá painel ao vivo; os totais continuam sendo
+exibidos no Preview/PDF, e a promessa foi removida do `PRODUCT.md`.
 
 ---
 

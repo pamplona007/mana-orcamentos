@@ -42,10 +42,10 @@ export type ConfigWhatsApp = {
 }
 
 export type ConfigPdfPrecos = {
-  premium: { parcelado: number; avista: number }
-  livreBebida: { parcelado: number; avista: number }
-  livreSemBebida: { parcelado: number; avista: number }
-  unidade: { parcelado: number; avista: number }
+  premium: { parcelado: number }
+  livreBebida: { parcelado: number }
+  livreSemBebida: { parcelado: number }
+  unidade: { parcelado: number }
 }
 
 export type ConfigPdfAdicionais = {

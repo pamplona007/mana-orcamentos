@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { MESES, formatarData, formatarMes } from '@/utils/datas'
+import { MESES, dataParaInput, formatarData, formatarMes, isoDaData } from '@/utils/datas'
 
 describe('MESES', () => {
   it('tem os 12 meses em português', () => {
@@ -39,5 +39,21 @@ describe('formatarData', () => {
 
   it('trata data ISO com hora sem deslocar o dia', () => {
     expect(formatarData('2026-11-15T12:00:00.000Z')).toContain('15')
+  })
+})
+
+describe('dataParaInput / isoDaData', () => {
+  // O input nativo exige YYYY-MM-DD; não depender do locale do ICU.
+  it('converte ISO em YYYY-MM-DD sem depender de locale', () => {
+    expect(dataParaInput('2026-12-01T12:00:00.000Z')).toBe('2026-12-01')
+    expect(dataParaInput('2027-01-15T12:00:00.000Z')).toBe('2027-01-15')
+  })
+
+  it('devolve vazio para ISO inválido', () => {
+    expect(dataParaInput('não-é-data')).toBe('')
+  })
+
+  it('faz round-trip de ida e volta preservando o dia escolhido', () => {
+    expect(dataParaInput(isoDaData('2027-01-15'))).toBe('2027-01-15')
   })
 })

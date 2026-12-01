@@ -22,6 +22,7 @@ import { CONFIG_DEFAULT } from '@/types/config'
 import type { State } from '@/types/orcamento'
 
 const estadoValido: State = {
+  criadoEm: '2026-10-03T12:00:00.000Z',
   cliente: { nome: 'Maria Silva', whatsapp: '(85) 99999-9999' },
   evento: { data: '2026-11-15', cidadeBairro: 'Fortaleza, Aldeota', observacoes: '' },
   convidados: { adultos: 25, criancas0a4: 1, criancas5a9: 2 },
@@ -38,6 +39,7 @@ describe('editorSchema', () => {
 
   it('aceita um estado totalmente vazio (nenhum campo é obrigatório)', () => {
     const vazio: State = {
+      criadoEm: '2026-10-03T12:00:00.000Z',
       cliente: { nome: '', whatsapp: '' },
       evento: { data: '', cidadeBairro: '', observacoes: '' },
       convidados: { adultos: 0, criancas0a4: 0, criancas5a9: 0 },
@@ -173,14 +175,14 @@ describe('configSchema', () => {
     })
   })
 
-  it('clampa os preços negativos para zero', () => {
+  it('clampa os preços negativos para zero (só preço parcelado de tabela)', () => {
     const parsed = precosSchema.parse({
-      premium: { parcelado: -1, avista: 99.9 },
-      livreBebida: { parcelado: 66, avista: 55.92 },
-      livreSemBebida: { parcelado: 58.8, avista: 49.92 },
-      unidade: { parcelado: 78.5, avista: 66.67 },
+      premium: { parcelado: -1 },
+      livreBebida: { parcelado: 66 },
+      livreSemBebida: { parcelado: 58.8 },
+      unidade: { parcelado: 78.5 },
     })
-    expect(parsed.premium).toEqual({ parcelado: 0, avista: 99.9 })
+    expect(parsed.premium).toEqual({ parcelado: 0 })
   })
 
   it('valida e-mail apenas quando preenchido', () => {
@@ -213,13 +215,23 @@ describe('sanitizarConfig', () => {
     const sanitizada = sanitizarConfig({
       empresa: { nomeFantasia: 'Pizzaria Teste' },
       validade: { horas: 12 },
-      pdf: { precos: { premium: { parcelado: 200, avista: 180 } } },
+      pdf: { precos: { premium: { parcelado: 200 } } },
     })
     expect(sanitizada.empresa.nomeFantasia).toBe('Pizzaria Teste')
     expect(sanitizada.empresa.whatsapp).toBe(CONFIG_DEFAULT.empresa.whatsapp)
     expect(sanitizada.validade.horas).toBe(12)
-    expect(sanitizada.pdf.precos.premium).toEqual({ parcelado: 200, avista: 180 })
+    expect(sanitizada.pdf.precos.premium).toEqual({ parcelado: 200 })
     expect(sanitizada.pdf.precos.unidade).toEqual(CONFIG_DEFAULT.pdf.precos.unidade)
+  })
+
+  // Decisão PAMP-267 #1: configs antigas com "avista" são ignoradas na leitura;
+  // o preço Pix passa a ser sempre derivado do percentual global.
+  it('descarta o antigo campo "avista" de configs persistidas', () => {
+    const sanitizada = sanitizarConfig({
+      pdf: { precos: { premium: { parcelado: 200, avista: 10 } } },
+    })
+    expect(sanitizada.pdf.precos.premium).toEqual({ parcelado: 200 })
+    expect('avista' in sanitizada.pdf.precos.premium).toBe(false)
   })
 
   it('cai para o default no campo inválido sem perder os irmãos válidos', () => {

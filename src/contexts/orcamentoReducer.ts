@@ -11,6 +11,7 @@ import type {
 } from '@/types/orcamento'
 
 export type Action =
+  | { type: 'setCriadoEm'; criadoEm: string }
   | { type: 'setCliente'; cliente: Cliente }
   | { type: 'setEvento'; evento: Partial<Evento> }
   | { type: 'setConvidados'; convidados: Convidado }
@@ -22,6 +23,7 @@ export type Action =
 
 export function buildInitialState(config: Config): State {
   return {
+    criadoEm: new Date().toISOString(),
     cliente: { nome: '', whatsapp: '' },
     evento: { data: '', cidadeBairro: '', observacoes: '' },
     convidados: {
@@ -40,6 +42,8 @@ export function buildInitialState(config: Config): State {
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
+    case 'setCriadoEm':
+      return { ...state, criadoEm: action.criadoEm }
     case 'setCliente':
       return { ...state, cliente: action.cliente }
     case 'setEvento':

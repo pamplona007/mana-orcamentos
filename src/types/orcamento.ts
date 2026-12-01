@@ -41,6 +41,7 @@ export type Orcamento = {
 };
 
 export type LoadableState = {
+  criadoEm: string;
   cliente: Cliente;
   evento: Evento;
   convidados: Convidado;

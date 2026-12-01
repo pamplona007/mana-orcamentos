@@ -28,14 +28,17 @@ vi.mock('@react-pdf/renderer', () => ({
 }))
 
 vi.mock('@/pdf/OrcamentoPDF', () => ({
-  OrcamentoPDF: () => createElement('div', { 'data-testid': 'documento-colorido' }),
+  OrcamentoPDF: ({ validadeISO }: { validadeISO: string }) =>
+    createElement('div', { 'data-testid': 'documento-colorido', 'data-validade': validadeISO }),
 }))
 
 vi.mock('@/pdf/OrcamentoPDFPrint', () => ({
-  OrcamentoPDFPrint: () => createElement('div', { 'data-testid': 'documento-pb' }),
+  OrcamentoPDFPrint: ({ validadeISO }: { validadeISO: string }) =>
+    createElement('div', { 'data-testid': 'documento-pb', 'data-validade': validadeISO }),
 }))
 
 const DADOS = {
+  criadoEm: '2026-10-03T12:00:00.000Z',
   cliente: { nome: 'Maria Silva', whatsapp: '(85) 99999-8888' },
   evento: {
     data: '2026-11-15',
@@ -156,6 +159,8 @@ describe('Preview', () => {
     // Premium parcelado: 20 adultos + 4 crianças 5–9 como meia = 22 equivalentes
     // × R$ 117,60 = R$ 2.587,20 (crianças 0–4 não entram).
     expect(salvos[0]?.totais.premium.total).toBeCloseTo(2587.2, 2)
+    // A data do orçamento carregada é preservada ao salvar (base da validade).
+    expect(salvos[0]?.criadoEm).toBe(DADOS.criadoEm)
 
     expect(screen.getByRole('button', { name: 'Salvar orçamento no histórico' })).toHaveTextContent(
       'Salvo',
@@ -196,6 +201,15 @@ describe('Preview', () => {
         screen.getByRole('button', { name: 'Salvar orçamento no histórico' }),
       ).toHaveTextContent('Salvar'),
     )
+  })
+
+  // Decisão PAMP-267 #5: a validade sai da data do orçamento + horas da config,
+  // a mesma conta do Histórico — não de "agora + horas".
+  it('deriva a validade do PDF da data do orçamento, não do relógio', async () => {
+    montar()
+
+    const documento = await screen.findByTestId('documento-colorido')
+    expect(documento).toHaveAttribute('data-validade', '2026-10-04T12:00:00.000Z')
   })
 
   it('leva de volta ao editor', async () => {

@@ -45,6 +45,7 @@ function mergeProfundo<T>(base: T, overrides?: DeepPartial<T>): T {
 export function makeState(overrides: DeepPartial<State> = {}): State {
   return mergeProfundo<State>(
     {
+      criadoEm: '2026-10-03T12:00:00.000Z',
       cliente: { nome: '', whatsapp: '' },
       evento: { data: '', cidadeBairro: '', observacoes: '' },
       convidados: { adultos: 25, criancas0a4: 0, criancas5a9: 0 },

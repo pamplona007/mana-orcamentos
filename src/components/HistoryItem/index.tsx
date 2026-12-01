@@ -12,6 +12,7 @@ import type { OrcamentoSalvo } from '@/services/orcamentos'
 import { formatBRL } from '@/utils/money'
 import { formatarData } from '@/utils/datas'
 import { statusDoOrcamento } from '@/utils/orcamento'
+import { dataValidade } from '@/utils/validade'
 import styles from './styles.module.scss'
 
 type HistoryItemProps = {
@@ -36,10 +37,8 @@ export function HistoryItem({
     orcamento.convidados.criancas0a4 +
     orcamento.convidados.criancas5a9
   const totalAvista = orcamento.totais.livreSemBebida.totalAvista
-  const validadeISO = new Date(
-    new Date(orcamento.criadoEm).getTime() + validadeHoras * 60 * 60 * 1000,
-  ).toISOString()
-  const status = statusDoOrcamento(orcamento, validadeISO)
+  const validadeISO = dataValidade(orcamento.criadoEm, validadeHoras)
+  const status = statusDoOrcamento(validadeISO)
 
   return (
     <li className={styles.item}>

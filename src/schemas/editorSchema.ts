@@ -68,6 +68,7 @@ export const pagamentoSchema = z.enum(['pix', 'parcelado'], {
 })
 
 export const editorSchema = z.object({
+  criadoEm: z.string(),
   cliente: clienteSchema,
   evento: eventoSchema,
   convidados: convidadosSchema,

@@ -1,6 +1,6 @@
 import { Page, View, Text, StyleSheet } from '@react-pdf/renderer'
 import { PDF_THEME, PRINT_THEME, type PdfTheme } from '../styles'
-import { pdfData } from '../utils'
+import { pdfData, textoCondicaoReserva } from '../utils'
 import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 
@@ -207,6 +207,7 @@ export function PageCondicoes({ orcamento, validadeISO, config, theme = PDF_THEM
   const styles = STYLES[theme.variant]
   const dataEvento = pdfData(orcamento.evento.data)
   const validade = pdfData(validadeISO)
+  const condicaoReserva = textoCondicaoReserva(config)
 
   return (
     <Page size="A4" style={styles.page}>
@@ -236,7 +237,7 @@ export function PageCondicoes({ orcamento, validadeISO, config, theme = PDF_THEM
           <View style={styles.paymentItem}>
             <Text style={styles.paymentNumber}>02</Text>
             <Text style={styles.paymentText}>
-              Pagamento parcelado ou 30% do valor no Pix.
+              {condicaoReserva}
             </Text>
           </View>
         </View>

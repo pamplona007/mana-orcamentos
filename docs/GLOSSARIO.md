@@ -29,10 +29,10 @@ de config ou um trecho de código correspondente, ele é citado.
 |---|---|
 | **Orçamento** | Documento comercial de um cliente para um evento: dados do cliente, data/local, convidados, deslocamento, desconto, pagamento e os totais dos 4 planos. Saída final = PDF + mensagem de WhatsApp. Tipo: `Orcamento`. |
 | **Orçamento salvo** | Orçamento arquivado no Histórico, **com os totais congelados** no momento em que foi salvo. Tipo: `OrcamentoSalvo` (`Orcamento & { totais }`). |
-| **Rascunho** | Status exibido no Histórico para orçamentos criados nos últimos **5 minutos**. Não tem relação com a validade nem com estar salvo. Ver `REGRAS-DE-NEGOCIO.md §20`. |
+| **Rascunho** | Status removido na PAMP-267. O Histórico mostra apenas **Válido** ou **Expirado**. |
 | **Válido** | Status do Histórico para orçamento ainda dentro da validade (`criadoEm + validade.horas`). |
 | **Expirado** | Status do Histórico para orçamento fora da validade. O orçamento continua no histórico; só muda o rótulo. |
-| **Validade** | Prazo em horas durante o qual o orçamento vale (padrão 48h). Configurável em Configurações. É calculada de formas diferentes no PDF e no Histórico — ver `REGRAS-DE-NEGOCIO.md §12`. |
+| **Validade** | Prazo em horas durante o qual o orçamento vale (padrão 48h). Configurável em Configurações. Calculada sempre como `data do orçamento + horas`, no PDF e no Histórico. |
 | **Evento** | A festa/ocasião do cliente: `data`, `cidadeBairro` e `observacoes` (ex.: restrições alimentares). Não há horário nem número de convidados mínimo. |
 | **Duplicar** | Criar uma cópia de um orçamento salvo, com novo `id`, nova data de criação e sufixo "(cópia)" no nome do cliente. |
 | **Histórico** | Tela que lista os orçamentos salvos na máquina, agrupados por mês, com busca, abrir, reenviar no WhatsApp, duplicar e excluir. |
@@ -49,7 +49,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Por pessoa** | Unidade de cobrança dos planos 1–3: preço × adultos equivalentes. |
 | **Por pizza** | Unidade de cobrança do plano 4: preço × pizzas sugeridas. |
 | **Preço parcelado** | Preço cheio, usado como base do cálculo dos 4 planos. É o único preço configurável que realmente entra na conta. |
-| **Preço à vista** | Preço de tabela com desconto Pix. **Não é usado no cálculo**; o app deriva o à vista do total aplicando o percentual de desconto à vista. |
+| **Preço à vista** | Preço de tabela com o desconto Pix global. É sempre derivado do preço parcelado; não há preço à vista digitado por plano. |
 | **Preço por pessoa / Preço por pizza** | Campo do plano que representa o preço unitário (parcelado). No plano 4, o preço por pessoa existe na tabela mas o app cobra por pizza. |
 | **Inclusos** | Lista do que cada plano oferece (garçom, bebidas, horas de serviço, descartáveis etc.). Aparece no comparativo do PDF. |
 | **Bônus** | Vantagem declarada do plano. Hoje todos os planos têm "Deslocamento até 25 km", mas o bônus **não é renderizado** em lugar nenhum. |
@@ -89,7 +89,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Cardápio** | Página do PDF com os sabores salgados, doces e premium, além dos adicionais de entrada e cento extra. |
 | **Sabor salgado / doce** | Itens das duas listas padrão do cardápio (21 salgados e 6 doces em `src/services/cardapio.ts`). Podem ser substituídos nas Configurações por listas customizadas; a substituição vale nas duas variantes do PDF. |
 | **Sabor premium** | Sabores exclusivos do plano Premium, preparados com muçarela de búfala ("escolha 3 sabores"). Aparecem numa lista própria de 8 itens. |
-| **Massa maturada** | Argumento de qualidade do produto: fermentação longa. O número de horas varia entre 12h e 48h nos textos do app/PDF (inconsistência conhecida). |
+| **Massa maturada** | Argumento de qualidade do produto: fermentação longa de **12h**, exibida em todos os materiais. |
 | **Muçarela de búfala** | Ingrediente premium citado no cardápio e nos destaques. |
 | **Forno a lenha / pedra** | Referência ao modo de assar; aparece em textos de venda, sem efeito no cálculo. |
 | **Búfala** | Ver "Muçarela de búfala". |
