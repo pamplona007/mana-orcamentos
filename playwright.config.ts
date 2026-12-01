@@ -5,7 +5,7 @@ import { defineConfig, devices } from '@playwright/test'
  * nem com o preview do build (4173). Pode reutilizar um servidor já aberto
  * nessa porta localmente; no CI sempre sobe um novo.
  */
-const PORT = 5180
+const PORT = Number(process.env['PLAYWRIGHT_PORT'] ?? 5180)
 const BASE_URL = `http://127.0.0.1:${PORT}`
 
 export default defineConfig({
@@ -37,6 +37,9 @@ export default defineConfig({
   webServer: {
     command: `npm run dev -- --host 127.0.0.1 --port ${PORT} --strictPort`,
     url: BASE_URL,
+    // O E2E não usa um projeto Firebase real: o stub de auth entra no lugar do
+    // SDK e começa a sessão já autenticada. Nunca definido em produção.
+    env: { ...process.env, VITE_AUTH_E2E: 'true' } as Record<string, string>,
     reuseExistingServer: !process.env['CI'],
     timeout: 120_000,
   },

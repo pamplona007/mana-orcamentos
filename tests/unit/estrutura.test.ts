@@ -33,6 +33,7 @@ describe('estrutura do código', () => {
       'SettingsPadroes',
       'SettingsPrecos',
       'SettingsValidade',
+      'RequireAuth',
     ])
     const prefixo = '../../src/components/'
     const comIndex = nomes

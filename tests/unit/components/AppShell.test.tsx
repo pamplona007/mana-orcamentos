@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useOutletContext } from 'react-router-dom'
 import { AppShell, type AppShellCtx } from '@/components/AppShell'
+import { AuthContext, type AuthCtx } from '@/contexts/authContext'
 
 function montar(props: Parameters<typeof AppShell>[0] = {}, route = '/') {
   render(
@@ -201,3 +202,66 @@ function DispararSalvar() {
     </button>
   )
 }
+
+describe('AppShell — conta do usuário', () => {
+  function montarComConta(auth: AuthCtx) {
+    render(
+      <AuthContext.Provider value={auth}>
+        <MemoryRouter initialEntries={['/']}>
+          <AppShell />
+        </MemoryRouter>
+      </AuthContext.Provider>,
+    )
+  }
+
+  it('mostra o e-mail do usuário logado e o botão de sair', () => {
+    montarComConta({
+      user: { uid: 'u1', email: 'atendente@mana.test' },
+      loading: false,
+      signIn: vi.fn(),
+      signUp: vi.fn(),
+      signOut: vi.fn(),
+    })
+
+    expect(screen.getByText('atendente@mana.test')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Sair da conta' })).toBeInTheDocument()
+  })
+
+  it('encerra a sessão ao clicar em Sair', async () => {
+    const user = userEvent.setup()
+    const signOut = vi.fn().mockResolvedValue(undefined)
+    montarComConta({
+      user: { uid: 'u1', email: 'atendente@mana.test' },
+      loading: false,
+      signIn: vi.fn(),
+      signUp: vi.fn(),
+      signOut,
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Sair da conta' }))
+
+    await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1))
+  })
+
+  it('não derruba o shell quando o signOut falha', async () => {
+    const user = userEvent.setup()
+    const signOut = vi.fn().mockRejectedValue(new Error('rede'))
+    montarComConta({
+      user: { uid: 'u1', email: 'atendente@mana.test' },
+      loading: false,
+      signIn: vi.fn(),
+      signUp: vi.fn(),
+      signOut,
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Sair da conta' }))
+
+    await waitFor(() => expect(signOut).toHaveBeenCalledTimes(1))
+    expect(screen.getByText('atendente@mana.test')).toBeInTheDocument()
+  })
+
+  it('não mostra a conta sem contexto de autenticação', () => {
+    montar()
+    expect(screen.queryByRole('button', { name: 'Sair da conta' })).not.toBeInTheDocument()
+  })
+})
