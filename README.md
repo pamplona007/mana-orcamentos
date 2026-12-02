@@ -109,7 +109,17 @@ Sem uma imagem enviada (ou se a URL configurada falhar ao carregar), o editor e 
 
 No PDF, as URLs configuradas são baixadas e convertidas em **data URL** antes de renderizar (`prepararImagensPacotesParaPdf`). Se o download falhar — objeto apagado, sem CORS ou resposta que não é imagem — a chave é removida e a arte padrão entra no lugar, sem abortar a geração do documento.
 
-Para o PDF usar a imagem enviada (e não a arte padrão), o bucket precisa permitir **CORS** para o domínio do app — o download é feito por `fetch` antes de embutir a imagem. Sem CORS o app continua funcionando, mas cai no fallback; isso entra na PAMP-300 junto com a publicação das regras.
+Para o PDF usar a imagem enviada (e não a arte padrão), o bucket precisa permitir **CORS** — o download é feito por `fetch` antes de embutir a imagem. Sem CORS o app continua funcionando, mas cai no fallback. O bucket `mana-orcamentos.firebasestorage.app` já tem CORS aplicado (origem `*`, métodos `GET`/`HEAD`, `maxAgeSeconds` 3600), porque o app roda em domínios diferentes (dev, E2E e o ambiente interno). Para restringir a um domínio só, atualize o bucket:
+
+```bash
+gcloud storage buckets update gs://<bucket> --cors-file=cors.json
+```
+
+com `cors.json` no formato:
+
+```json
+[{ "origin": ["https://exemplo.com"], "method": ["GET", "HEAD"], "responseHeader": ["Content-Type"], "maxAgeSeconds": 3600 }]
+```
 
 ### Contas e autenticação
 
@@ -138,6 +148,18 @@ firebase deploy --only firestore:rules --project <project-id>
 ```
 
 O `firebase.json` já aponta para o `firestore.rules`. Se o repositório tiver um `.firebaserc`, o `--project` é opcional.
+
+As regras **publicadas no projeto são o que protege os dados** — o arquivo no repositório sozinho não protege nada. As regras do `mana-orcamentos` foram publicadas em **2026-12-02**; confira depois de qualquer mudança:
+
+```bash
+curl -o /dev/null -w '%{http_code}\n' \
+  "https://firestore.googleapis.com/v1/projects/<project-id>/databases/(default)/documents/users/probe"
+```
+
+- **403** = regras publicadas (o acesso anônimo está bloqueado) — é o estado esperado;
+- **404** = o documento não existe **e** o acesso foi permitido: as regras **não** estão publicadas, e quem tiver o `projectId` (público por design) lê e escreve o banco inteiro.
+
+A mesma checagem vale para o Storage: com as regras publicadas, um envio anônimo para `users/{uid}/pacotes/...` devolve **403**.
 
 ## Scripts
 
