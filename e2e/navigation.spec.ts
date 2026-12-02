@@ -1,5 +1,12 @@
 import { expect, test } from '@playwright/test'
 
+const semEstouro = async (page: import('@playwright/test').Page) => {
+  const estouro = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+  )
+  expect(estouro, 'a página não pode rolar na horizontal').toBeLessThanOrEqual(0)
+}
+
 test.describe('Navegação por módulos e áreas', () => {
   test('a área de orçamentos tem subnavegação com item ativo', async ({ page }) => {
     await page.goto('/orcamentos')
@@ -20,7 +27,7 @@ test.describe('Navegação por módulos e áreas', () => {
     await expect(novo).toHaveAttribute('aria-current', 'page')
     await expect(lista).not.toHaveAttribute('aria-current', 'page')
 
-    // A área continua marcada na navegação principal.
+    // A área continua marcada na navegação principal (sidebar).
     await expect(
       page.getByRole('navigation', { name: 'Navegação principal' }).getByRole('link', {
         name: 'Orçamentos',
@@ -44,54 +51,82 @@ test.describe('Navegação por módulos e áreas', () => {
   })
 })
 
-test.describe('navegação no celular', () => {
-  test.use({ viewport: { width: 390, height: 844 } })
+test.describe('navegação no desktop', () => {
+  test.use({ viewport: { width: 1280, height: 800 } })
 
-  test('abre o menu, navega para uma área e fecha o menu', async ({ page }) => {
+  test('sidebar fixa à esquerda, sem botão de menu e sem estouro', async ({ page }) => {
     await page.goto('/')
 
-    const abrir = page.getByRole('button', { name: 'Abrir menu de navegação' })
-    await expect(abrir).toBeVisible()
-    await expect(abrir).toHaveAttribute('aria-expanded', 'false')
+    await expect(
+      page.getByRole('navigation', { name: 'Navegação principal' }),
+    ).toBeVisible()
+    await expect(
+      page.getByRole('complementary', { name: 'Barra lateral de navegação' }),
+    ).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Abrir menu de navegação' })).toBeHidden()
 
-    await abrir.click()
-    await expect(page.getByRole('button', { name: 'Fechar menu de navegação' })).toHaveAttribute(
-      'aria-expanded',
-      'true',
+    const grupo = page.getByRole('group', { name: 'Rodízio em casa' })
+    await expect(grupo.getByRole('link', { name: 'Editor', exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
     )
 
-    const nav = page.getByRole('navigation', { name: 'Navegação principal' })
-    await nav.getByRole('link', { name: 'Orçamentos', exact: true }).click()
-
-    await expect(page.getByRole('heading', { level: 1, name: 'Orçamentos' })).toBeVisible()
-    await expect(page.getByRole('button', { name: 'Abrir menu de navegação' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    )
+    await semEstouro(page)
   })
 })
 
 test.describe('navegação em larguras intermediárias', () => {
-  test.use({ viewport: { width: 1024, height: 800 } })
+  test.use({ viewport: { width: 900, height: 800 } })
 
-  test('não estoura a largura e usa o menu até o header caber', async ({ page }) => {
+  test('usa o drawer abaixo de 1024 e a sidebar a partir de 1024, sem estouro', async ({
+    page,
+  }) => {
     for (const width of [900, 1024, 1180]) {
       await page.setViewportSize({ width, height: 800 })
       await page.goto('/')
       await expect(page.getByRole('heading', { name: 'Cliente e evento' })).toBeVisible()
-      await expect(page.getByRole('button', { name: 'Abrir menu de navegação' })).toBeVisible()
+      await semEstouro(page)
 
-      const estouro = await page.evaluate(
-        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-      )
-      expect(estouro, `header estourou em ${width}px`).toBeLessThanOrEqual(0)
+      const abrir = page.getByRole('button', { name: 'Abrir menu de navegação' })
+      if (width < 1024) {
+        await expect(abrir).toBeVisible()
+        await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeHidden()
+      } else {
+        await expect(abrir).toBeHidden()
+        await expect(page.getByRole('navigation', { name: 'Navegação principal' })).toBeVisible()
+      }
     }
+  })
+})
 
-    await page.getByRole('button', { name: 'Abrir menu de navegação' }).click()
-    await page
-      .getByRole('navigation', { name: 'Navegação principal' })
-      .getByRole('link', { name: 'Orçamentos', exact: true })
-      .click()
+test.describe('navegação no celular', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  test('drawer abre, fecha com Esc e fecha ao navegar', async ({ page }) => {
+    await page.goto('/')
+
+    const abrir = page.getByRole('button', { name: 'Abrir menu de navegação' })
+    const nav = page.getByRole('navigation', { name: 'Navegação principal' })
+
+    await expect(abrir).toBeVisible()
+    await expect(abrir).toHaveAttribute('aria-expanded', 'false')
+    await expect(nav).toBeHidden()
+
+    await abrir.click()
+    await expect(abrir).toHaveAttribute('aria-expanded', 'true')
+    await expect(nav).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Fechar menu de navegação' })).toBeVisible()
+
+    await page.keyboard.press('Escape')
+    await expect(nav).toBeHidden()
+    await expect(abrir).toHaveAttribute('aria-expanded', 'false')
+    await expect(abrir).toBeFocused()
+
+    await abrir.click()
+    await nav.getByRole('link', { name: 'Orçamentos', exact: true }).click()
     await expect(page.getByRole('heading', { level: 1, name: 'Orçamentos' })).toBeVisible()
+    await expect(nav).toBeHidden()
+    await expect(abrir).toHaveAttribute('aria-expanded', 'false')
+    await semEstouro(page)
   })
 })

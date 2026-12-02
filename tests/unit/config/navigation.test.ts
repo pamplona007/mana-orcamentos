@@ -3,6 +3,7 @@ import {
   NAVIGATION,
   encontrarArea,
   encontrarItem,
+  encontrarItemAtivo,
   itensOrdenados,
   sectionsOrdenadas,
 } from '@/config/navigation'
@@ -58,5 +59,21 @@ describe('registro de navegação', () => {
     expect(encontrarItem('editor')?.label).toBe('Editor')
     expect(encontrarItem('orcamentos-novo')?.label).toBe('Novo orçamento')
     expect(encontrarItem('inexistente')).toBeUndefined()
+  })
+
+  it('agrupa as etapas sob o tipo de orçamento', () => {
+    const [tipo] = sectionsOrdenadas()
+    expect(tipo?.eyebrow).toBe('Tipo de orçamento')
+    expect(tipo?.label).toBe('Rodízio em casa')
+    expect(tipo?.items.map((item) => item.path)).toEqual(['/', '/preview', '/history'])
+  })
+
+  it('resolve o item ativo por rota, inclusive dentro de uma área', () => {
+    expect(encontrarItemAtivo('/')?.item.label).toBe('Editor')
+    expect(encontrarItemAtivo('/preview')?.section.label).toBe('Rodízio em casa')
+    expect(encontrarItemAtivo('/orcamentos')?.item.label).toBe('Orçamentos')
+    expect(encontrarItemAtivo('/orcamentos/novo')?.item.label).toBe('Novo orçamento')
+    expect(encontrarItemAtivo('/settings')?.item.label).toBe('Configurações')
+    expect(encontrarItemAtivo('/inexistente')).toBeUndefined()
   })
 })

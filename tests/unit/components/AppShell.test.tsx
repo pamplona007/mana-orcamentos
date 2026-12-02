@@ -22,7 +22,7 @@ describe('AppShell', () => {
   it('renderiza o logo e a tagline da Maná', () => {
     montar()
     expect(screen.getByText('Maná Pizzas')).toBeInTheDocument()
-    expect(screen.getByText('Rodízio em casa')).toBeInTheDocument()
+    expect(screen.getByText('Pizzas & Eventos')).toBeInTheDocument()
   })
 
   it('renderiza os links de navegação', () => {
@@ -38,7 +38,7 @@ describe('AppShell', () => {
     montar()
 
     expect(
-      screen.getByRole('group', { name: 'Orçamento' }),
+      screen.getByRole('group', { name: 'Rodízio em casa' }),
     ).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Gestão' })).toBeInTheDocument()
 
@@ -52,34 +52,55 @@ describe('AppShell', () => {
     }
   })
 
-  it('expõe o botão de menu com estado acessível e abre/fecha a navegação', async () => {
+  it('expõe o botão de menu com estado acessível e abre/fecha o drawer', async () => {
     const user = userEvent.setup()
     montar()
 
     const abrir = screen.getByRole('button', { name: 'Abrir menu de navegação' })
     expect(abrir).toHaveAttribute('aria-expanded', 'false')
     expect(abrir).toHaveAttribute('aria-controls', 'primary-navigation')
+    expect(
+      screen.queryByRole('button', { name: 'Fechar menu de navegação' }),
+    ).not.toBeInTheDocument()
 
     await user.click(abrir)
 
+    expect(abrir).toHaveAttribute('aria-expanded', 'true')
     const fechar = screen.getByRole('button', { name: 'Fechar menu de navegação' })
-    expect(fechar).toHaveAttribute('aria-expanded', 'true')
 
     await user.click(fechar)
-    expect(screen.getByRole('button', { name: 'Abrir menu de navegação' })).toHaveAttribute(
-      'aria-expanded',
-      'false',
-    )
+    expect(abrir).toHaveAttribute('aria-expanded', 'false')
+    expect(
+      screen.queryByRole('button', { name: 'Fechar menu de navegação' }),
+    ).not.toBeInTheDocument()
   })
 
-  it('fecha o menu ao navegar por um link', async () => {
+  it('fecha o drawer com Escape e devolve o foco ao botão de menu', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    const abrir = screen.getByRole('button', { name: 'Abrir menu de navegação' })
+    await user.click(abrir)
+    expect(abrir).toHaveAttribute('aria-expanded', 'true')
+
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('button', { name: 'Fechar menu de navegação' })).not.toBeInTheDocument()
+    expect(document.activeElement).toBe(abrir)
+  })
+
+  it('fecha o drawer ao navegar por um link', async () => {
     const user = userEvent.setup()
     montar()
 
     await user.click(screen.getByRole('button', { name: 'Abrir menu de navegação' }))
+    expect(screen.getByRole('button', { name: 'Fechar menu de navegação' })).toBeInTheDocument()
+
     await user.click(screen.getByRole('link', { name: /configurações/i }))
 
-    expect(screen.getByRole('button', { name: 'Abrir menu de navegação' })).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', { name: 'Fechar menu de navegação' }),
+    ).not.toBeInTheDocument()
   })
 
   it('expõe a navegação principal como landmark rotulado', () => {
