@@ -48,7 +48,7 @@ para saber como um orçamento é calculado.
 18. [Condição de pagamento no PDF](#18-condição-de-pagamento-no-pdf-)
 19. [Mensagem de WhatsApp](#19-mensagem-de-whatsapp-)
 20. [Status do orçamento no histórico](#20-status-do-orçamento-no-histórico)
-21. [Persistência (localStorage)](#21-persistência-localstorage)
+21. [Persistência (Firestore + localStorage)](#21-persistência-firestore--localstorage)
 22. [Campos obrigatórios para o download do PDF](#22-campos-obrigatórios-para-o-download-do-pdf)
 23. [Formatação de valores e datas](#23-formatação-de-valores-e-datas)
 24. [Código morto e divergências consolidadas](#24-código-morto-e-divergências-consolidadas)
@@ -575,41 +575,51 @@ senão                   → "Válido"    (ok)
 
 ---
 
-## 21. Persistência (localStorage)
+## 21. Persistência (Firestore + localStorage)
 
-✅ **Implementada** — persistência local no MVP; o backend gerenciado **Firebase** (Auth + Firestore) é o previsto na epic PAMP-288 (SDK já instalado na PAMP-290; auth e persistência nos estágios seguintes).
+✅ **Implementada (PAMP-292).** Os orçamentos do usuário autenticado vivem no **Firestore**, em `users/{uid}/orcamentos/{id}`, e chegam às telas por **React Query**. O `localStorage` guarda apenas a **configuração** e o **tema** — além do **legado** de orçamentos, importado uma vez por navegador.
 
 | Chave | Conteúdo | Referência |
 |---|---|---|
 | `mana-config:v1` | config completa (`Config`) | `src/services/config.ts:4` (leitura/escrita `:22-29`) |
-| `mana-orcamentos:v1` | array de orçamentos salvos (`OrcamentoSalvo[]`) | `src/services/orcamentos.ts:7` |
 | `mana:theme` | `'dark'` ou `'light'` | `src/hooks/useTheme.ts:5` |
+| `mana-orcamentos:v1` | **Legado** — array de orçamentos locais, lido apenas pela migração | `src/services/orcamentos.ts:20` |
+| `mana-orcamentos:migrado` | `uid` que já reivindicou o legado neste navegador (evita reimportar entre contas) | `src/services/firestoreOrcamentos.ts:32` |
+
+Os orçamentos são acessados por `src/hooks/useOrcamentos.ts`: `useOrcamentos` (query `['orcamentos', uid]`, só habilitada com usuário) e as mutations `useSalvarOrcamento`, `useRemoverOrcamento` e `useDuplicarOrcamento`, que invalidam a lista após cada escrita. O serviço Firestore fica em `src/services/firestoreOrcamentos.ts` e escopa toda operação pelo `uid`; as regras (`users/{uid}/**`) confirmam o isolamento no servidor.
+
+### Migração do legado
+
+No login, `src/App.tsx:43` chama `migrarLocais(uid)`: se `mana-orcamentos:migrado` ainda não existe, os orçamentos de `mana-orcamentos:v1` são gravados no Firestore reutilizando o próprio `id` (upsert idempotente) e a chave de migração é marcada. Reexecutar a migração não duplica documentos e não leva o legado de uma conta para outra no mesmo computador.
 
 ### O que é congelado no histórico
 
-Ao salvar no Preview (`handleSalvar`, `src/pages/Preview/index.tsx:78-82`), o app grava
-um **snapshot** do orçamento **mais** os totais calculados naquele momento:
+Ao salvar no Preview (`handleSalvar`, `src/pages/Preview/index.tsx:96`), o app grava no Firestore um **snapshot** do orçamento **mais** os totais calculados naquele momento. `OrcamentoSalvo` é uma **união discriminada** por `tipo` — o payload e os totais variam conforme a modalidade, não é `Orcamento & { totais }`:
 
 ```ts
-OrcamentoSalvo = Orcamento & { totais: TotaisPorPlano }   // src/services/orcamentos.ts:3-5
+OrcamentoSalvoRodizio = OrcamentoRodizio & { totais: TotaisPorPlano }
+OrcamentoSalvoIlha    = OrcamentoIlha    & { totais: TotaisIlha }
+type OrcamentoSalvo = OrcamentoSalvoRodizio | OrcamentoSalvoIlha
+// src/services/orcamentos.ts:11-18
 ```
 
-- `salvarOrcamento` insere ou atualiza por `id` (`src/services/orcamentos.ts:48-59`).
+- `useSalvarOrcamento` insere ou atualiza por `id` (`setDoc` em `users/{uid}/orcamentos/{id}`).
 - Os `totais` ficam **congelados**: mudar preços nas Configurações depois não altera os
   totais já salvos. É isso que o Histórico exibe (`HistoryItem`) e o que a mensagem
-  do Histórico usa (`src/pages/History/index.tsx:64,75`).
-- **Porém**, ao clicar em "Abrir" (`src/pages/History/index.tsx:40-50`), o app recarrega os
-  **dados** no `OrcamentoProvider` e navega para o Preview, que **recalcula** os totais com
-  a config atual. Ou seja: o orçamento salvo mostra um valor no Histórico e pode mostrar
-  outro no Preview/PDF depois de uma mudança de preço.
-- `listarOrcamentos` ordena por `criadoEm` descendente (`src/services/orcamentos.ts:38-42`).
-- `duplicarOrcamento` cria novo `id`, novo `criadoEm` e sufixo `" (cópia)"` no nome
-  (`src/services/orcamentos.ts:65-78`).
-- `removerOrcamento` filtra o array por id e só regrava o `localStorage` quando algo foi
-  removido (`src/services/orcamentos.ts:61-66`) — id inexistente não escreve.
-- Leitura tolerante: `isOrcamentoSalvo` filtra entradas corrompidas
-  (`src/services/orcamentos.ts:27-36`); `readAll` engole `JSON.parse` inválido
-  (`:9-20`).
+  do Histórico usa (`src/pages/History/index.tsx`).
+- **Porém**, ao clicar em "Abrir" (`handleAbrir`, `src/pages/History/index.tsx:64`), o app
+  recarrega os **dados** no provider correspondente (`OrcamentoProvider`/`IlhaProvider`) e
+  navega para o Preview, que **recalcula** os totais com a config atual. Ou seja: o orçamento
+  salvo mostra um valor no Histórico e pode mostrar outro no Preview/PDF depois de uma mudança
+  de preço.
+- `useOrcamentos` ordena por `criadoEm` descendente (`ordenarPorCriadoEm` em
+  `src/services/firestoreOrcamentos.ts`).
+- `useDuplicarOrcamento` cria novo `id`, novo `criadoEm` e sufixo `" (cópia)"` no nome
+  (`src/services/firestoreOrcamentos.ts`).
+- `useRemoverOrcamento` apaga o documento (`deleteDoc`) — id inexistente não escreve.
+- Leitura tolerante: `normalizarOrcamentoSalvo` (`src/services/orcamentos.ts`) valida os
+  documentos do Firestore e do legado; documentos antigos sem `tipo` são lidos como
+  `'rodizio'` e o payload da Ilha é completado com zero.
 
 ### O que é configurável
 

@@ -114,8 +114,8 @@ de config ou um trecho de código correspondente, ele é citado.
 | **`sanitizarConfig`** | Normalização da config na leitura (`src/schemas/configSchema.ts`): valida campo a campo com Zod e cai no default quando o valor é inválido; `obterConfig` regrava o resultado para o `localStorage` convergir. |
 | **Estado (`State`)** | Dados do orçamento em edição no Editor. |
 | **Totais por plano (`TotaisPorPlano`)** | Objeto com os totais calculados de `premium`, `livreBebida`, `livreSemBebida` e `unidade`. |
-| **`localStorage`** | Armazenamento do navegador. Único banco de dados do MVP: config, histórico e tema. Não há sincronização entre dispositivos. |
-| **Chave de storage** | Identificador da entrada no `localStorage`: `mana-config:v1`, `mana-orcamentos:v1`, `mana:theme`. |
+| **`localStorage`** | Armazenamento do navegador usado para **configuração e tema** (e para o **legado** de orçamentos + marcador de migração). Os orçamentos vivem no **Firestore**, por usuário (`users/{uid}/orcamentos/{id}`), e sincronizam entre dispositivos. |
+| **Chave de storage** | Identificador da entrada no `localStorage`: `mana-config:v1` (config), `mana:theme` (tema), `mana-orcamentos:v1` (**legado**, só leitura pela migração) e `mana-orcamentos:migrado` (marcador de que o legado já foi importado). |
 | **Snapshot / congelado** | Cópia imutável dos dados no momento do salvamento. No histórico, os `totais` são congelados. |
 | **Tema** | `dark` (padrão) ou `light`; persistido em `mana:theme` e aplicado via `data-theme` no `<html>`. |
 | **Fallback** | Texto substituto quando um campo está vazio (`'Cliente'`, `'A agendar'`, `'Local a combinar'`, `'A definir'`). |

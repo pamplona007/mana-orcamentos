@@ -507,14 +507,16 @@ Configurações → Imagens dos pacotes. O arquivo vai para o **Firebase Storage
 configuração. Sem imagem (ou com URL quebrada), o app usa a arte padrão — nenhuma regra
 comercial depende da imagem.
 
-**Ainda depende de operação:** habilitar o bucket no projeto Firebase e **publicar**
-`storage.rules`/`firestore.rules` no projeto real e configurar **CORS** do bucket (o PDF baixa
-a imagem via `fetch`; sem CORS ele cai na arte padrão). Isso é a **PAMP-300** (estágio 8), que
-espera a autorização do titular da conta Google. A referência da imagem continua no
-`localStorage` junto da config; sincronizar a escolha entre navegadores exige levar a config
-ao Firestore (issue própria, não incluída aqui).
+**Publicação concluída (PAMP-300, estágio 8).** O bucket foi habilitado e `storage.rules` e
+`firestore.rules` foram **publicadas no projeto real em 2026-12-02**; o bucket tem **CORS**
+aplicado (origem `*`, métodos `GET`/`HEAD`, `maxAgeSeconds` 3600), então o PDF baixa a imagem
+via `fetch` sem cair no fallback. A verificação bate com o esperado: leitura anônima de
+`users/probe` no Firestore devolve **403** e envio anônimo para `users/{uid}/pacotes/...` no
+Storage também devolve **403** — ou seja, as regras estão fechadas para acesso anônimo. A
+referência da imagem continua no `localStorage` junto da config; sincronizar a escolha entre
+navegadores exige levar a config ao Firestore (issue própria, não incluída aqui).
 
-**Status:** implementação concluída; publicação do bucket/regras na PAMP-300 · **Dono da decisão:** Lucas Pamplona.
+**Status:** resolvido no app e publicado (PAMP-299 + PAMP-300) · **Dono da decisão:** Lucas Pamplona.
 
 ---
 

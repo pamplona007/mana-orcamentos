@@ -87,7 +87,7 @@ O `Preview` é o único carregamento lazy; é ele quem puxa `@react-pdf/renderer
 | Configurações | `src/pages/Settings/index.tsx` (38 linhas) | Compõe as nove seções `Settings*`; a sanitização da config na leitura também acontece aqui. |
 | Área de orçamentos | `/orcamentos` (`AreaShell`) | Área aninhada com subnavegação: **Lista** (o `History`) e **Novo orçamento** (o `Editor`). É o ponto de entrada para o segundo tipo de orçamento (estágio 6 do epic PAMP-288), que entra como novo item no registro. |
 
-As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e `useIlha`/`useConfig` (Ilha) — e por `src/services/orcamentos` no caso de Histórico, que lê a lista diretamente.
+As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e `useIlha`/`useConfig` (Ilha) — e por `useOrcamentos` (`src/hooks/useOrcamentos.ts`, React Query) no caso do Histórico, que lê a lista do Firestore.
 
 ### 3. Estado da aplicação (`src/contexts/` e `src/hooks/`)
 
@@ -217,8 +217,8 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | Caminho | Conteúdo |
 |---|---|
 | `tests/setup.ts` | Importa `@testing-library/jest-dom/vitest`. |
-| `tests/unit/` | **53 arquivos / 555 casos** com Vitest: domínio (`money`, `calculo`, `calculoIlha`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `orcamentosTipo`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`, incluindo `Ilha` e `HistoryIlha`), providers (`contexts/`), registros (`config/navigation`, `config/redirects`), além do smoke de `App` e do teste de estrutura. |
-| `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, sidebar desktop, drawer em 900px, breakpoint 1024/1180 e URLs antigas), `ilha.spec.ts` (fluxo completo do segundo tipo + redirecionamentos legados) e `helpers.ts`. |
+| `tests/unit/` | **57 arquivos / 595 casos** com Vitest: domínio (`money`, `calculo`, `calculoIlha`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `orcamentosTipo`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`, incluindo `Ilha` e `HistoryIlha`), providers (`contexts/`), registros (`config/navigation`, `config/redirects`), além do smoke de `App` e do teste de estrutura. |
+| `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, sidebar desktop, drawer em 900px, breakpoint 1024/1180 e URLs antigas), `ilha.spec.ts` (fluxo completo do segundo tipo + redirecionamentos legados), `pacotesImagens.spec.ts` (upload/remoção das imagens dos pacotes no Storage stub) e `helpers.ts`. |
 | `vitest.config.ts` | Configuração do Vitest: `jsdom`, setup, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | Configuração do E2E: `testDir: e2e/`, porta 5180 (ou `PLAYWRIGHT_PORT`), Chromium, trace/screenshot em falha e `webServer` próprio. |
 | `.github/workflows/ci.yml` | CI: `npm ci` → typecheck → lint → `npm test` → cobertura → Chromium → `test:e2e` → build. |
