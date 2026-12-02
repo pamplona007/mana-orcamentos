@@ -1,6 +1,7 @@
 import { Page, View, Text, Image } from '@react-pdf/renderer'
 import { PDF_THEME, type PdfTheme } from '../styles'
 import { PACOTES_ILHA } from '@/services/ilha'
+import { resolverImagemPacote } from '@/services/ilhaImagens'
 import { formatBRL } from '@/utils/money'
 import { PAGE_ILHA_PACOTES_STYLES } from './PageIlhaPacotes.styles'
 import type { OrcamentoIlha, TotaisIlha } from '@/types/orcamento'
@@ -44,7 +45,7 @@ export function PageIlhaPacotes({
           return (
             <View key={pacote.id} style={styles.cardCatalog}>
               {theme.showImages ? (
-                <Image src={pacote.imagem} style={styles.imageRow} />
+                <Image src={resolverImagemPacote(pacote.id, config)} style={styles.imageRow} />
               ) : (
                 <View style={styles.imageRowEmpty}>
                   <Text style={styles.imageEmptyText}>Pacote {pacote.rotulo}</Text>

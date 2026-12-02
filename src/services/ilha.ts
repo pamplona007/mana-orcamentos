@@ -197,6 +197,7 @@ export function pacotePorId(id: IlhaPacoteId): IlhaPacoteDef {
   return pacote
 }
 
+
 const REGIOES_VALIDAS: readonly IlhaRegiaoDeslocamento[] = [
   'nenhuma',
   'fortaleza',

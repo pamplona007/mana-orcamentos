@@ -68,7 +68,7 @@ npm run preview # Vite preview em http://localhost:4173
 
 ## Firebase
 
-O app usa o SDK modular do Firebase (`firebase/app`, `firebase/auth`, `firebase/firestore`). A inicialização vive em **`src/lib/firebase.ts`**: ela lê as variáveis `VITE_FIREBASE_*`, valida se todas existem (falhando com uma mensagem em pt-BR que diz o que falta) e expõe o app, o `auth` e o Firestore (`db`) como um singleton preguiçoso — importar o módulo não quebra o build/testes antes de o projeto estar configurado; o primeiro acesso a `firebase.auth`/`firebase.db` é que valida as variáveis.
+O app usa o SDK modular do Firebase (`firebase/app`, `firebase/auth`, `firebase/firestore` e `firebase/storage`). A inicialização vive em **`src/lib/firebase.ts`**: ela lê as variáveis `VITE_FIREBASE_*`, valida se todas existem (falhando com uma mensagem em pt-BR que diz o que falta) e expõe o app, o `auth`, o Firestore (`db`) e o Storage como um singleton preguiçoso — importar o módulo não quebra o build/testes antes de o projeto estar configurado; o primeiro acesso a `firebase.auth`/`firebase.db`/`firebase.storage` é que valida as variáveis.
 
 ### Configurar as variáveis de ambiente
 
@@ -90,6 +90,26 @@ O app usa o SDK modular do Firebase (`firebase/app`, `firebase/auth`, `firebase/
    ```
 
 `vite` recarrega as variáveis ao reiniciar o `npm run dev`. `.env` e `.env.local` estão no `.gitignore`; só o `.env.example` (sem valores) é versionado.
+
+### Storage das imagens dos pacotes
+
+As imagens dos pacotes extras da Ilha são enviadas pelo cliente para o **Firebase Storage**, no caminho `users/{uid}/pacotes/{pacoteId}`. Para habilitar:
+
+1. No console do Firebase, abra **Storage** e crie o bucket (o mesmo projeto do Auth/Firestore). O nome do bucket vai em `VITE_FIREBASE_STORAGE_BUCKET`.
+2. As regras versionadas ficam em [`storage.rules`](storage.rules): cada usuário autenticado só lê/escreve/apaga as próprias imagens; o resto é negado. Elas espelham os limites do app (JPG/PNG/WebP, até **5 MB**).
+3. Publique as regras junto com as do Firestore:
+
+   ```bash
+   npx firebase-tools deploy --only firestore:rules,storage --project <project-id>
+   ```
+
+   O `firebase.json` já aponta para `firestore.rules` e `storage.rules`.
+
+Sem uma imagem enviada (ou se a URL configurada falhar ao carregar), o editor e o PDF usam a **arte temporária** empacotada em `src/pdf/assets/pacotes/`. O preço é **sempre** desenhado pelo app a partir da configuração — nunca o valor impresso na arte.
+
+No PDF, as URLs configuradas são baixadas e convertidas em **data URL** antes de renderizar (`prepararImagensPacotesParaPdf`). Se o download falhar — objeto apagado, sem CORS ou resposta que não é imagem — a chave é removida e a arte padrão entra no lugar, sem abortar a geração do documento.
+
+Para o PDF usar a imagem enviada (e não a arte padrão), o bucket precisa permitir **CORS** para o domínio do app — o download é feito por `fetch` antes de embutir a imagem. Sem CORS o app continua funcionando, mas cai no fallback; isso entra na PAMP-300 junto com a publicação das regras.
 
 ### Contas e autenticação
 
@@ -204,7 +224,7 @@ O app tem **dois tipos de orçamento**, cada um com Editor, Preview e Histórico
 5. **Preview** (`/ilha/preview`) — mesmo fluxo de pré-visualização/salvar/WhatsApp, com o **PDF próprio da Ilha** (capa, tabela de itens e página de pacotes).
 6. **Histórico** (`/ilha/historico`) — restrito aos orçamentos da Ilha.
 
-7. **Configurações** (`/settings`) — empresa, validade, padrões do editor, template de WhatsApp, preços dos planos do rodízio, preços da Ilha (itens, deslocamento e pacotes), adicionais/pagamento, textos da capa e cardápio do PDF; exportar/importar a configuração em JSON e restaurar o padrão.
+7. **Configurações** (`/settings`) — empresa, validade, padrões do editor, template de WhatsApp, preços dos planos do rodízio, preços da Ilha (itens, deslocamento e pacotes), **imagens dos pacotes** (upload no Storage, com reset para a arte padrão), adicionais/pagamento, textos da capa e cardápio do PDF; exportar/importar a configuração em JSON e restaurar o padrão.
 
 A área **Orçamentos** (`/orcamentos`) reúne a **lista global** dos dois tipos, com **filtro por tipo** e o tipo visível em cada item; a subnavegação mantém **Lista** e **Novo orçamento** (abre o editor do rodízio). As URLs antigas (`/`, `/preview`, `/history`) redirecionam para as rotas do rodízio.
 
@@ -223,12 +243,13 @@ O orçamento **só é persistido quando o atendente clica em "Salvar"** no Previ
 
 | Chave / local | Conteúdo | Escrita | Leitura |
 |---|---|---|---|
-| `mana-config:v1` | Configuração da pizzaria (empresa, validade, preços, textos, cardápio) | `src/services/config.ts`, a cada alteração em Configurações | ao abrir o app, sanitizada contra o schema (Zod) e regravada se preciso |
+| `mana-config:v1` | Configuração da pizzaria (empresa, validade, preços, textos, cardápio) e as URLs das imagens dos pacotes (`config.pdf.ilha.imagens`) | `src/services/config.ts`, a cada alteração em Configurações | ao abrir o app, sanitizada contra o schema (Zod) e regravada se preciso |
 | `mana-orcamentos:v1` | **Legado** — orçamentos salvos antes da migração | `src/services/orcamentos.ts` (só leitura posterior) | importado uma vez para o Firestore no primeiro login deste navegador |
 | `mana-orcamentos:migrado` | Marca que os orçamentos locais já foram importados | migração de `src/services/firestoreOrcamentos.ts` | verificação antes de importar |
 | `mana:theme` | Tema `dark` ou `light` | `src/hooks/useTheme.ts` | ao abrir o app |
 | sessão do Firebase Auth | Usuário autenticado (UID + e-mail) | SDK do Firebase, no login | `AuthProvider`, via `onAuthStateChanged` (persistência local) |
 | `users/{uid}/orcamentos/{id}` (Firestore) | Histórico de orçamentos do usuário, com os totais calculados no momento do salvamento | `src/services/firestoreOrcamentos.ts`, botão "Salvar" | telas de Histórico, via React Query |
+| `users/{uid}/pacotes/{pacoteId}` (Storage) | Imagem enviada pelo cliente para cada pacote extra da Ilha | `src/services/pacotesImagens.ts`, tela de Configurações | editor da Ilha e PDF, por URL (`config.pdf.ilha.imagens`) |
 
 Implicações práticas:
 
@@ -236,7 +257,8 @@ Implicações práticas:
 - Limpar os dados do site apaga config, tema e o rascunho local, mas **não apaga o histórico** (que está no Firestore).
 - Os orçamentos que estavam no `localStorage` antes desta versão são **importados uma única vez** para o Firestore do primeiro usuário que entrar naquele navegador. A chave antiga é preservada (nada se perde), mas deixa de ser lida.
 - A config é sanitizada na leitura contra `CONFIG_DEFAULT` e o schema Zod, então uma config antiga, parcial ou corrompida não quebra a tela.
-- A config pode ser transportada manualmente via **Exportar/Importar JSON** na tela de Configurações.
+- A config pode ser transportada manualmente via **Exportar/Importar JSON** na tela de Configurações — inclusive as URLs das imagens dos pacotes.
+- As imagens ficam no Storage (nuvem), mas a **referência** de qual imagem usar vive na config local (`localStorage`). Enviar uma imagem em um navegador não a seleciona automaticamente em outro; o arquivo continua no bucket e pode ser reenviado/selecionado. Levar a config (e a escolha da imagem) para o Firestore é uma issue própria.
 - A sessão fica no armazenamento do Firebase Auth (persistência local). O **Sair** no cabeçalho remove a sessão do aparelho e zera o rascunho em memória; a config e o tema continuam no `localStorage` do navegador.
 
 ## Documentação

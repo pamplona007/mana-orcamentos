@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { IconPizza } from '@tabler/icons-react'
 import { useIlha } from '@/hooks/useIlha'
 import { useConfig } from '@/hooks/useConfig'
@@ -10,6 +11,7 @@ import {
   precoItemIlha,
   type IlhaItemDef,
 } from '@/services/ilha'
+import { resolverImagemPacote } from '@/services/ilhaImagens'
 import { formatBRL } from '@/utils/money'
 import type { IlhaPacoteId } from '@/types/orcamento'
 import styles from './catalogo.module.scss'
@@ -54,14 +56,21 @@ function PacoteCard({ id }: { id: IlhaPacoteId }) {
   const { state, setPacoteQtd } = useIlha()
   const { config } = useConfig()
   const pacote = PACOTES_ILHA.find((p) => p.id === id)
+  const [falhou, setFalhou] = useState(false)
   if (!pacote) return null
   const quantidade = state.ilha.pacotes[id]
   const preco = config.pdf.ilha.pacotes[id]
+  const imagem = falhou ? pacote.imagem : resolverImagemPacote(id, config)
 
   return (
     <article className={styles.pacote}>
       <div className={styles.pacoteImagemWrap}>
-        <img src={pacote.imagem} alt={`Pacote ${pacote.rotulo}`} className={styles.pacoteImagem} />
+        <img
+          src={imagem}
+          alt={`Pacote ${pacote.rotulo}`}
+          className={styles.pacoteImagem}
+          onError={() => setFalhou(true)}
+        />
       </div>
       <div className={styles.pacoteCorpo}>
         <h3 className={styles.pacoteTitulo}>{pacote.rotulo}</h3>
@@ -140,7 +149,7 @@ export function IlhaCatalogo() {
 
       <EditorSection title="Pacotes extras" ariaLabel="Pacotes extras">
         <p className={styles.ajuda}>
-          Preço fechado por pacote. As imagens são temporárias e o preço vem da configuração.
+          Preço fechado por pacote. A imagem pode ser trocada em Configurações; o preço vem da configuração.
         </p>
         <div className={styles.pacotes}>
           {PACOTES_ILHA.map((pacote) => (

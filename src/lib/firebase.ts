@@ -1,6 +1,7 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app'
 import { getAuth, type Auth } from 'firebase/auth'
 import { getFirestore, type Firestore } from 'firebase/firestore'
+import { getStorage, type FirebaseStorage } from 'firebase/storage'
 
 export const FIREBASE_ENV_KEYS = [
   'VITE_FIREBASE_API_KEY',
@@ -74,6 +75,7 @@ export type FirebaseInstancia = {
   app: FirebaseApp
   auth: Auth
   db: Firestore
+  storage: FirebaseStorage
 }
 
 let instancia: FirebaseInstancia | null = null
@@ -85,7 +87,7 @@ export function inicializarFirebase(
 
   const config = lerConfigFirebase(env)
   const app = initializeApp(config)
-  instancia = { app, auth: getAuth(app), db: getFirestore(app) }
+  instancia = { app, auth: getAuth(app), db: getFirestore(app), storage: getStorage(app) }
   return instancia
 }
 
@@ -94,8 +96,9 @@ export function obterFirebase(): FirebaseInstancia {
 }
 
 // Acesso preguiçoso: o app e os testes não podem quebrar só por importar este
-// módulo antes de o projeto Firebase estar configurado. `firebase.auth` /
-// `firebase.db` inicializam (e validam as variáveis) no primeiro acesso.
+// módulo antes de o projeto Firebase estar configurado. `firebase.auth`,
+// `firebase.db` e `firebase.storage` inicializam (e validam as variáveis) no
+// primeiro acesso.
 export const firebase = {
   get app(): FirebaseApp {
     return obterFirebase().app
@@ -105,5 +108,8 @@ export const firebase = {
   },
   get db(): Firestore {
     return obterFirebase().db
+  },
+  get storage(): FirebaseStorage {
+    return obterFirebase().storage
   },
 }

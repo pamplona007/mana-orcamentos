@@ -107,10 +107,17 @@ export const ilhaPacotesSchema = z.object({
   acaiPremium: numeroDecimal(0),
 })
 
+export const ilhaImagensSchema = z.object({
+  lanchinhos: z.string().optional(),
+  acaiEssencial: z.string().optional(),
+  acaiPremium: z.string().optional(),
+})
+
 export const ilhaConfigSchema = z.object({
   itens: ilhaItensSchema,
   deslocamento: ilhaDeslocamentoSchema,
   pacotes: ilhaPacotesSchema,
+  imagens: ilhaImagensSchema,
 })
 
 export const pdfConfigSchema = z.object({
