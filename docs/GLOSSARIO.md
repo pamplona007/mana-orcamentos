@@ -110,7 +110,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Página do plano 4 / Unidade** | Página do PDF dedicada ao plano por unidade (preço por pizza, pizzas sugeridas, total estimado). |
 | **Template de WhatsApp** | Texto com variáveis que vira a mensagem enviada junto com o PDF. |
 | **Variáveis do template** | `{nome}`, `{empresa}`, `{deData}`, `{emCidade}`, `{condicao}`, `{validadeHoras}`. |
-| **Config** | Conjunto completo de configurações da pizzaria, salvo em `localStorage` sob `mana-config:v1`. Exportável/importável como JSON. |
+| **Config** | Conjunto completo de configurações da pizzaria, salvo em `localStorage` sob `mana-config:v1` (inclui as URLs das imagens dos pacotes em `config.pdf.ilha.imagens`). Exportável/importável como JSON. |
 | **`sanitizarConfig`** | Normalização da config na leitura (`src/schemas/configSchema.ts`): valida campo a campo com Zod e cai no default quando o valor é inválido; `obterConfig` regrava o resultado para o `localStorage` convergir. |
 | **Estado (`State`)** | Dados do orçamento em edição no Editor. |
 | **Totais por plano (`TotaisPorPlano`)** | Objeto com os totais calculados de `premium`, `livreBebida`, `livreSemBebida` e `unidade`. |
@@ -133,6 +133,9 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Bebida livre** | Item cobrado por convidado (`R$ 8,00`), com **mínimo de 20 convidados** e **piso de R$ 300,00**. A quantidade digitada é o número de convidados. |
 | **Barraca de açaí** | Item de preço fechado por faixa de público: até 50 (R$ 650), até 80 (R$ 900) e até 120 (R$ 1.200). Não confundir com os **pacotes** de açaí. |
 | **Pacote extra** | Item de preço fechado com composição própria e imagem: **Lanchinhos Maná**, **Açaí Rodízio Essencial** e **Açaí Rodízio Premium**. `IlhaPacoteId`. |
+| **Imagem do pacote** | Ilustração do pacote extra. Por padrão é a arte temporária empacotada (`src/pdf/assets/pacotes/`); o cliente pode enviar a sua em Configurações. O **preço nunca** vem da imagem. |
+| **Firebase Storage** | Bucket das imagens enviadas pelo cliente, em `users/{uid}/pacotes/{pacoteId}`. Regras versionadas em `storage.rules` (isolamento por `auth.uid`, imagem até 5 MB). |
+| **`config.pdf.ilha.imagens`** | Mapa `IlhaPacoteId → URL` da imagem escolhida por pacote, salvo no `localStorage` junto da config. Vazio/ausente = usar a arte padrão. |
 | **Catálogo (PDF)** | Páginas do PDF da Ilha que mostram **tudo o que está disponível** para contratar: o catálogo de itens (preços, faixas e deslocamento) e o catálogo dos três pacotes. No catálogo de pacotes, os contratados têm selo e total; os demais são oferta sem cobrança. |
 | **Região de deslocamento** | `'nenhuma' | 'fortaleza' | 'eusebio'`, cobrada **uma vez por evento** e cobrindo todo o serviço. Fortaleza/Messejana R$ 60; Eusébio/Caucaia R$ 100. |
 | **Totais da Ilha** | `TotaisIlha`: linhas de `itens` e de `pacotes` (listas separadas; o `subtotal` soma as duas), `deslocamento`, `descontoAplicado`, `total`, `totalAvista`, `totalParcelado`, `parcela10x`, `ultimaParcela`. |

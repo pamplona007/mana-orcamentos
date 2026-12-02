@@ -6,6 +6,7 @@ import { OrcamentoIlhaPDF } from '@/pdf/OrcamentoIlhaPDF'
 import { OrcamentoIlhaPDFPrint } from '@/pdf/OrcamentoIlhaPDFPrint'
 import { useIlha } from '@/hooks/useIlha'
 import { useConfig } from '@/hooks/useConfig'
+import { useConfigParaPdfIlha } from '@/hooks/useConfigParaPdfIlha'
 import { formatarData } from '@/utils/datas'
 import { dataValidade } from '@/utils/validade'
 import { assinaturaIlha, verificarDownload } from '@/utils/orcamento'
@@ -21,6 +22,7 @@ import styles from './preview.module.scss'
 export function IlhaPreview() {
   const { state, totais, toOrcamento } = useIlha()
   const { config } = useConfig()
+  const configPdf = useConfigParaPdfIlha(config)
   const shellCtx = useOutletContext<AppShellCtx | null>()
   const salvar = useSalvarOrcamento()
   const [salvo, setSalvo] = useState<OrcamentoSalvoIlha | null>(null)
@@ -123,7 +125,7 @@ export function IlhaPreview() {
               orcamento={orcamento}
               totais={totais}
               validadeISO={validadeISO}
-              config={config}
+              config={configPdf}
             />
           }
           documentoPrint={
@@ -131,7 +133,7 @@ export function IlhaPreview() {
               orcamento={orcamento}
               totais={totais}
               validadeISO={validadeISO}
-              config={config}
+              config={configPdf}
             />
           }
         />
@@ -168,7 +170,7 @@ export function IlhaPreview() {
               orcamento={orcamento}
               totais={totais}
               validadeISO={validadeISO}
-              config={config}
+              config={configPdf}
             />
           </PDFViewer>
         </section>

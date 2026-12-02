@@ -70,6 +70,17 @@ export type ConfigPdfCardapio = {
   docesCustomizados: string[]
 }
 
+/**
+ * Imagens dos pacotes do tipo "Ilha de pizzas". Cada chave guarda a URL da
+ * imagem enviada pelo cliente (Firebase Storage). Sem chave, o app usa a arte
+ * temporária empacotada em `src/pdf/assets/pacotes`.
+ */
+export type ConfigPdfIlhaImagens = {
+  lanchinhos?: string
+  acaiEssencial?: string
+  acaiPremium?: string
+}
+
 /** Preços editáveis do tipo "Ilha de pizzas" (espelha `PRECOS_ILHA`). */
 export type ConfigPdfIlha = {
   itens: {
@@ -96,6 +107,7 @@ export type ConfigPdfIlha = {
     acaiEssencial: number
     acaiPremium: number
   }
+  imagens: ConfigPdfIlhaImagens
 }
 
 export type ConfigPdf = {
@@ -197,6 +209,7 @@ export const CONFIG_DEFAULT: Config = {
       itens: { ...PRECOS_ILHA.itens },
       deslocamento: { ...PRECOS_ILHA.deslocamento },
       pacotes: { ...PRECOS_ILHA.pacotes },
+      imagens: {},
     },
   },
 }

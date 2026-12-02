@@ -785,8 +785,17 @@ Origem única: `PRECOS_ILHA` (`src/services/precos.ts`) → `CONFIG_DEFAULT.pdf.
 
 O **garçom não é um segundo preço dos Lanchinhos**: os R$ 1.050 do PDF antigo são R$ 900 do
 pacote + R$ 150 do item "Garçom". O pacote tem **um preço só**; o garçom, se houver, é marcado
-na tabela de itens. As imagens entram **temporárias** (src/pdf/assets/pacotes) e o upload
-configurável é a PAMP-299.
+na tabela de itens.
+
+**Imagens configuráveis (escolha do cliente, não valor comercial).** Em **Configurações →
+Imagens dos pacotes**, o cliente envia uma imagem por pacote para o **Firebase Storage**
+(`users/{uid}/pacotes/{pacoteId}`, JPG/PNG/WebP até 5 MB) e pode resetar para a arte padrão.
+A referência (URL) fica em `config.pdf.ilha.imagens`, no mesmo `localStorage` da configuração
+comercial; **sem imagem configurada — ou se a URL falhar — o editor e o PDF usam a arte
+padrão** empacotada em `src/pdf/assets/pacotes/`. No PDF, a URL é baixada e convertida em
+data URL antes da renderização; se o download não devolver uma imagem, a chave é descartada e
+a arte padrão assume. O preço do pacote continua sendo renderizado pelo app a partir de
+`config.pdf.ilha.pacotes`, nunca do valor impresso na arte.
 
 **Bônus comercial:** contratando **Maná Rodízio + Maná Açaí Rodízio juntos**, o cliente ganha
 **3 L de creme de Ninho**. O bônus é uma informação comercial (não altera o total) e é

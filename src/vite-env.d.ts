@@ -11,6 +11,8 @@ interface ImportMetaEnv {
   readonly VITE_AUTH_E2E?: string
   /** Liga o stub de persistência (Firestore em memória) usado pelo Playwright. */
   readonly VITE_FIRESTORE_E2E?: string
+  /** Liga o stub de upload (data URL em memória) usado pelo Playwright. */
+  readonly VITE_STORAGE_E2E?: string
 }
 
 interface ImportMeta {

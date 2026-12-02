@@ -493,21 +493,28 @@ acesso e cria um sinal de qualidade do cadastro.
 
 ---
 
-## Imagens dos pacotes da Ilha configuráveis — `pendência planejada` (PAMP-299)
+## Imagens dos pacotes da Ilha configuráveis — `resolvido no app` (PAMP-299)
 
 **Situação.** O tipo "Ilha de pizzas" (PAMP-295) usa **três artes temporárias** dos pacotes
 (Lanchinhos Maná, Açaí Rodízio Essencial e Premium), embutidas em `src/pdf/assets/pacotes/`.
 As artes **têm o preço impresso**; o app já renderiza o preço a partir de `config.pdf.ilha`,
 então a imagem é só ilustração.
 
-**O que falta.** O cliente poder **subir a própria imagem** de cada pacote e o app usá-la no
-editor e no PDF, com o preço sempre desenhado pelo app. Isso exige **Firebase Storage** (hoje
-o app só tem Auth + Firestore), regras do Storage e uma tela de upload em Configurações — o
-escopo completo está na **PAMP-299** (estágio 7 do epic PAMP-288).
+**O que entrou (PAMP-299).** O cliente **envia, troca e remove** a imagem de cada pacote em
+Configurações → Imagens dos pacotes. O arquivo vai para o **Firebase Storage**
+(`users/{uid}/pacotes/{pacoteId}`, JPG/PNG/WebP até 5 MB) e a URL fica em
+`config.pdf.ilha.imagens`; editor e PDF resolvem a imagem por URL e o preço continua vindo da
+configuração. Sem imagem (ou com URL quebrada), o app usa a arte padrão — nenhuma regra
+comercial depende da imagem.
 
-**Até lá:** as artes temporárias são o fallback; nenhuma regra comercial depende da imagem.
+**Ainda depende de operação:** habilitar o bucket no projeto Firebase e **publicar**
+`storage.rules`/`firestore.rules` no projeto real e configurar **CORS** do bucket (o PDF baixa
+a imagem via `fetch`; sem CORS ele cai na arte padrão). Isso é a **PAMP-300** (estágio 8), que
+espera a autorização do titular da conta Google. A referência da imagem continua no
+`localStorage` junto da config; sincronizar a escolha entre navegadores exige levar a config
+ao Firestore (issue própria, não incluída aqui).
 
-**Status:** pendência planejada · **Dono da decisão:** Lucas Pamplona (já aprovou a issue).
+**Status:** implementação concluída; publicação do bucket/regras na PAMP-300 · **Dono da decisão:** Lucas Pamplona.
 
 ---
 

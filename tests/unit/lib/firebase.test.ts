@@ -4,11 +4,13 @@ const mocks = vi.hoisted(() => ({
   initializeApp: vi.fn(),
   getAuth: vi.fn(),
   getFirestore: vi.fn(),
+  getStorage: vi.fn(),
 }))
 
 vi.mock('firebase/app', () => ({ initializeApp: mocks.initializeApp }))
 vi.mock('firebase/auth', () => ({ getAuth: mocks.getAuth }))
 vi.mock('firebase/firestore', () => ({ getFirestore: mocks.getFirestore }))
+vi.mock('firebase/storage', () => ({ getStorage: mocks.getStorage }))
 
 const envValido = {
   VITE_FIREBASE_API_KEY: 'api-key-teste',
@@ -28,6 +30,7 @@ beforeEach(() => {
   mocks.initializeApp.mockReturnValue({ name: 'app' })
   mocks.getAuth.mockReturnValue({ name: 'auth' })
   mocks.getFirestore.mockReturnValue({ name: 'db' })
+  mocks.getStorage.mockReturnValue({ name: 'storage' })
 })
 
 afterEach(() => {
@@ -98,7 +101,7 @@ describe('lerConfigFirebase', () => {
 })
 
 describe('inicializarFirebase', () => {
-  it('inicializa app, auth e firestore com a config validada', async () => {
+  it('inicializa app, auth, firestore e storage com a config validada', async () => {
     const { inicializarFirebase } = await importarModulo()
 
     const instancia = inicializarFirebase(envValido)
@@ -113,10 +116,12 @@ describe('inicializarFirebase', () => {
     })
     expect(mocks.getAuth).toHaveBeenCalledWith({ name: 'app' })
     expect(mocks.getFirestore).toHaveBeenCalledWith({ name: 'app' })
+    expect(mocks.getStorage).toHaveBeenCalledWith({ name: 'app' })
     expect(instancia).toEqual({
       app: { name: 'app' },
       auth: { name: 'auth' },
       db: { name: 'db' },
+      storage: { name: 'storage' },
     })
   })
 
@@ -142,6 +147,7 @@ describe('inicializarFirebase', () => {
     expect(modulo.firebase.auth).toEqual({ name: 'auth' })
     expect(mocks.initializeApp).toHaveBeenCalledTimes(1)
     expect(modulo.firebase.db).toEqual({ name: 'db' })
+    expect(modulo.firebase.storage).toEqual({ name: 'storage' })
   })
 
   it('falha com erro amigável ao acessar sem as variáveis de ambiente', async () => {

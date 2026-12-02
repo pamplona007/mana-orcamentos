@@ -1,0 +1,27 @@
+rules_version = '2';
+
+// Regras do Firebase Storage, coerentes com firestore.rules: cada usuário
+// autenticado só lê, escreve e apaga as imagens dos próprios pacotes.
+// Caminho: users/{uid}/pacotes/{pacoteId}
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /users/{userId}/pacotes/{arquivo} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+
+      // Mesmos limites validados no app (ver src/services/pacotesImagens.ts):
+      // só imagem, até 5 MB.
+      allow create, update: if request.auth != null
+        && request.auth.uid == userId
+        && request.resource.size > 0
+        && request.resource.size <= 5 * 1024 * 1024
+        && request.resource.contentType.matches('image/(jpeg|png|webp)');
+
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Negado por padrão para todo o resto.
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}
