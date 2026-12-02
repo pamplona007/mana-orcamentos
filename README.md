@@ -2,7 +2,7 @@
 
 Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Maná Pizzas & Eventos. O atendente preenche os dados do evento, o app calcula os quatro planos comerciais e gera um PDF editorial — colorido ou preto e branco — pronto para ser enviado no WhatsApp.
 
-> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **45 arquivos / 487 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
+> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **47 arquivos / 517 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
 
 ## Quem usa
 
@@ -26,7 +26,7 @@ Bibliotecas em uso:
 | React | 19.2 | toda a UI (`src/`) |
 | Vite | 8.3 | dev server e build (`vite.config.ts`); o Vitest tem configuração própria em `vitest.config.ts` |
 | TypeScript | ~6.0 | `strict` + `noUncheckedIndexedAccess` + `noUnusedLocals/Parameters` |
-| react-router-dom | 7 | rotas Editor / Preview / Histórico / Configurações (`src/App.tsx`) |
+| react-router-dom | 7 | rotas em `src/config/routes.ts` (URLs legadas + áreas aninhadas) e navegação em `src/config/navigation.ts` |
 | Sass (SCSS Modules) | 1.105 | um `styles.module.scss` por componente/página; tokens em `src/styles/` |
 | `firebase` | 13.4 | SDK modular: configuração em `src/lib/firebase.ts` (Auth + Firestore) |
 | `@react-pdf/renderer` | 4.9 | geração dos PDFs (`src/pdf/`) |
@@ -100,7 +100,7 @@ O app exige login para acessar orçamentos. A autenticação é **e-mail + senha
 - **Sair:** o botão **Sair** no cabeçalho encerra a sessão e limpa o rascunho do orçamento em memória.
 - **Sessão persistente:** usamos `browserLocalPersistence` — a sessão sobrevive ao fechar a aba/navegador, o que combina com o uso no balcão. Em aparelho compartilhado, use **Sair**.
 - **Erros:** credenciais inválidas, e-mail já em uso, senha fraca, e-mail inválido, excesso de tentativas e falha de rede aparecem em pt-BR na própria tela.
-- **Rotas protegidas:** `/`, `/preview`, `/history` e `/settings` exigem usuário; `/login` fica fora do shell.
+- **Rotas protegidas:** `/`, `/preview`, `/history`, `/settings` e a área `/orcamentos/**` exigem usuário; `/login` fica fora do shell.
 
 ### Serviços e regras no Firebase
 
@@ -127,7 +127,7 @@ O `firebase.json` já aponta para o `firestore.rules`. Se o repositório tiver u
 | `npm run build` | ✅ funciona | `tsc -b` (typecheck) + `vite build` para `dist/` |
 | `npm run preview` | ✅ funciona | Serve o `dist/` na porta **4173** |
 | `npm run lint` | ✅ funciona | `oxlint`; sai com código 0 |
-| `npm test` | ✅ funciona | `vitest run` — 44 arquivos, 470 casos |
+| `npm test` | ✅ funciona | `vitest run` — 47 arquivos, 517 casos |
 | `npm run test:watch` | ✅ funciona | Vitest em modo watch |
 | `npm run test:coverage` | ✅ funciona | Cobertura v8 com limiares por área (`vitest.config.ts`) |
 | `npm run test:ui` | ✅ funciona | Vitest UI (`@vitest/ui`) |
@@ -139,7 +139,7 @@ O `firebase.json` já aponta para o `firestore.rules`. Se o repositório tiver u
 
 - **Unitários e de componente:** `tests/unit/` (`components/`, `contexts/`, `pages/`, `pdf/`, `services/`, `utils/` e arquivos na raiz), com setup compartilhado em `tests/setup.ts`. A configuração fica em `vitest.config.ts` (`jsdom`, `include: tests/**`, `exclude: e2e/`), separada do `vite.config.ts`.
 - **Cobertura:** `npm run test:coverage` (provider v8) com limiares por área (`utils`, `services`, `schemas`, `contexts`).
-- **E2E:** `@playwright/test` com `playwright.config.ts` (`testDir: e2e/`, porta 5180, Chromium). Specs: `e2e/{auth,editor,preview,history,required-fields,theme,mobile}.spec.ts`; o Vitest ignora `e2e/` e o Playwright ignora `tests/unit/`. O E2E roda sem projeto Firebase real: o `playwright.config.ts` liga `VITE_AUTH_E2E=true` e `VITE_FIRESTORE_E2E=true`, e o app usa auth e persistência em stubs (nunca ativos em produção). **Localmente** o Playwright reaproveita um dev server já aberto na porta 5180; se outro projeto estiver nela, o teste falha de forma confusa — rode em porta limpa com `PLAYWRIGHT_PORT=5181 npm run test:e2e` (ou `CI=1`). No CI não há reaproveitamento.
+- **E2E:** `@playwright/test` com `playwright.config.ts` (`testDir: e2e/`, porta 5180, Chromium). Specs: `e2e/{auth,editor,preview,history,required-fields,theme,mobile,navigation}.spec.ts`; o Vitest ignora `e2e/` e o Playwright ignora `tests/unit/`. O E2E roda sem projeto Firebase real: o `playwright.config.ts` liga `VITE_AUTH_E2E=true` e `VITE_FIRESTORE_E2E=true`, e o app usa auth e persistência em stubs (nunca ativos em produção). **Localmente** o Playwright reaproveita um dev server já aberto na porta 5180; se outro projeto estiver nela, o teste falha de forma confusa — rode em porta limpa com `PLAYWRIGHT_PORT=5181 npm run test:e2e` (ou `CI=1`). No CI não há reaproveitamento.
 - **CI:** `.github/workflows/ci.yml` roda `npm ci` → typecheck → lint → `npm test` → cobertura → instalação do Chromium → `test:e2e` → build.
 
 ```bash
@@ -160,7 +160,8 @@ mana-orcamentos/
 ├── design/                # decisões de design (commit sheet da direção visual)
 ├── public/                # assets estáticos web: fontes (.woff2), imagens e logo
 ├── src/
-│   ├── components/        # componentes reutilizáveis, um por pasta (inclui RequireAuth, SessionLoading e LoginBrandPanel)
+│   ├── components/        # componentes reutilizáveis, um por pasta (inclui AppShell com sidebar, AreaShell, RequireAuth, SessionLoading e LoginBrandPanel)
+│   ├── config/            # registros de navegação e de rotas (áreas aninhadas)
 │   ├── contexts/          # providers React: ConfigProvider, OrcamentoProvider, AuthProvider
 │   ├── hooks/             # apenas hooks de consumo: useOrcamento, useConfig, useTheme, useAuth
 │   ├── lib/               # inicialização de serviços externos: firebase (app, auth, firestore)
@@ -196,6 +197,17 @@ Detalhamento de cada camada, fluxo de dados e dívidas técnicas: **[docs/ARQUIT
    - **Salvar** no histórico.
 3. **Histórico** (`/history`) — lista os orçamentos **do usuário autenticado, lidos do Firestore**, por mês, com status, busca por cliente e ações de abrir, reenviar no WhatsApp, duplicar e excluir.
 4. **Configurações** (`/settings`) — empresa, validade, padrões do editor, template de WhatsApp, preços dos planos, adicionais/pagamento, textos da capa e cardápio do PDF; exportar/importar a configuração em JSON e restaurar o padrão.
+
+A área **Orçamentos** (`/orcamentos`) reúne a lista (o mesmo Histórico) e o **Novo orçamento** (o mesmo Editor) com uma subnavegação própria. As URLs antigas continuam válidas.
+
+## Navegação e layout
+
+O app usa uma **barra lateral fixa no desktop** e um **drawer off-canvas no celular/tablet** (abaixo de 1024px), aberto pelo botão de menu. Tudo é gerado a partir de `src/config/navigation.ts`: seções com `eyebrow` + `label` e itens (ícone, path, ordem, `requiresAuth`). As etapas do orçamento (Editor, Preview, Histórico) ficam agrupadas sob o **tipo de orçamento** ("Rodízio em casa"); quando entrar um segundo tipo, ele vira outra seção do mesmo registro, sem inchar uma barra horizontal.
+
+- **Adicionar um item:** um objeto no registro. O `AppShell` renderiza, não há link hardcoded.
+- **Área aninhada:** o item pode ter `children`, e a rota usa `AreaShell` para o cabeçalho + subnavegação.
+- **Ativo:** `aria-current="page"` no `NavLink`; o topo mostra a seção e o item atual.
+- **Drawer:** abre com foco no primeiro item, fecha com **Esc** (devolvendo o foco ao botão), com clique fora ou ao navegar; `aria-expanded`/`aria-controls` e fundo bloqueado enquanto aberto.
 
 O orçamento **só é persistido quando o atendente clica em "Salvar"** no Preview, e vai para o **Firestore** do usuário logado. Os orçamentos são lidos do servidor via **React Query**; a configuração da pizzaria e o tema continuam no `localStorage` conforme abaixo.
 

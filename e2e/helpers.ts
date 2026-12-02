@@ -36,6 +36,11 @@ export async function ajustarConvidados(page: Page): Promise<void> {
 
 /** Navega para o Preview e espera o resumo do cliente aparecer. */
 export async function irParaPreview(page: Page): Promise<void> {
+  // No celular a navegação fica num menu; no desktop os links são inline.
+  const abrirMenu = page.getByRole('button', { name: 'Abrir menu de navegação' })
+  if (await abrirMenu.isVisible()) {
+    await abrirMenu.click()
+  }
   await page.getByRole('link', { name: 'Preview', exact: true }).click()
   await expect(page.getByRole('heading', { name: CLIENTE, exact: true })).toBeVisible()
 }
