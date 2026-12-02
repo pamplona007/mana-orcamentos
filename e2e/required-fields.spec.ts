@@ -8,7 +8,10 @@ test.describe('Campos obrigatórios para o download do PDF', () => {
     page,
   }) => {
     await abrirEditor(page)
-    await page.getByRole('link', { name: 'Preview', exact: true }).click()
+    await page
+      .getByRole('group', { name: 'Rodízio em casa' })
+      .getByRole('link', { name: 'Preview', exact: true })
+      .click()
 
     const colorido = page.getByRole('button', { name: 'Baixar PDF', exact: true })
     const pretoBranco = page.getByRole('button', { name: 'PDF preto e branco', exact: true })

@@ -1,0 +1,90 @@
+import { describe, expect, it } from 'vitest'
+import type { Desconto, IlhaPayload, IlhaPacoteId } from '@/types/orcamento'
+import { calcularTotaisIlha } from '@/utils/calculoIlha'
+import { ILHA_VAZIA } from '@/services/ilha'
+import { makeConfig } from '../../helpers'
+
+function payload(
+  itens: Partial<IlhaPayload['itens']> = {},
+  pacotes: Partial<Record<IlhaPacoteId, number>> = {},
+  regiao: IlhaPayload['regiaoDeslocamento'] = 'nenhuma',
+): IlhaPayload {
+  return {
+    itens: { ...ILHA_VAZIA.itens, ...itens },
+    pacotes: { ...ILHA_VAZIA.pacotes, ...pacotes },
+    regiaoDeslocamento: regiao,
+  }
+}
+
+function calcular(ilha: IlhaPayload, desconto: Desconto = { tipo: 'nenhum', valor: 0 }) {
+  const config = makeConfig()
+  return calcularTotaisIlha(ilha, desconto, {
+    precos: config.pdf.ilha,
+    descontoAvista: config.pdf.adicionais.descontoAvista,
+    parcelas: config.pdf.adicionais.parcelas,
+  })
+}
+
+describe('calcularTotaisIlha', () => {
+  it('zera o total quando nenhum item foi escolhido', () => {
+    const totais = calcular(payload())
+    expect(totais.itens).toEqual([])
+    expect(totais.subtotal).toBe(0)
+    expect(totais.total).toBe(0)
+    expect(totais.totalAvista).toBe(0)
+  })
+
+  it('soma quantidade × valor unitário dos itens', () => {
+    const totais = calcular(payload({ pizza: 10 }))
+    expect(totais.subtotal).toBe(350)
+    expect(totais.itens).toEqual([
+      { rotulo: 'Pizza', quantidade: 10, valorUnitario: 35, total: 350 },
+    ])
+    expect(totais.total).toBe(350)
+    expect(totais.totalAvista).toBe(297.5)
+  })
+
+  it('cobra a bebida livre com piso de R$ 300 e mínimo de 20 convidados', () => {
+    expect(calcular(payload({ bebidaLivre: 10 })).subtotal).toBe(300)
+    expect(calcular(payload({ bebidaLivre: 20 })).subtotal).toBe(300)
+    expect(calcular(payload({ bebidaLivre: 50 })).subtotal).toBe(400)
+  })
+
+  it('separa os pacotes extras dos itens e soma os dois no subtotal', () => {
+    const totais = calcular(payload({ pizza: 1 }, { lanchinhos: 1, acaiEssencial: 2 }))
+    expect(totais.subtotal).toBe(35 + 900 + 1200)
+    expect(totais.itens.map((item) => item.rotulo)).toEqual(['Pizza'])
+    expect(totais.pacotes.map((item) => item.rotulo)).toEqual([
+      'Lanchinhos Maná',
+      'Maná Açaí Rodízio — Essencial',
+    ])
+  })
+
+  it('aplica o deslocamento antes do desconto manual', () => {
+    const totais = calcular(
+      payload({ pizza: 10 }, {}, 'fortaleza'),
+      { tipo: 'percentual', valor: 10 },
+    )
+    expect(totais.subtotal).toBe(350)
+    expect(totais.deslocamento).toBe(60)
+    expect(totais.descontoAplicado).toBe(41)
+    expect(totais.total).toBe(369)
+    expect(totais.totalAvista).toBe(313.65)
+  })
+
+  it('cobra o deslocamento de Eusébio/Caucaia', () => {
+    expect(calcular(payload({ pizza: 1 }, {}, 'eusebio')).deslocamento).toBe(100)
+  })
+
+  it('distribui o total em 10x absorvendo a diferença na última parcela', () => {
+    const totais = calcular(payload({ pizza: 3 }, {}, 'fortaleza'))
+    expect(totais.total).toBe(165)
+    expect(totais.parcela10x).toBe(16.5)
+    expect(totais.ultimaParcela).toBe(16.5)
+  })
+
+  it('nunca deixa o total abaixo de zero', () => {
+    const totais = calcular(payload({ pizza: 1 }), { tipo: 'absoluto', valor: 999 })
+    expect(totais.total).toBe(0)
+  })
+})

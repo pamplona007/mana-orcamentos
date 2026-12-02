@@ -29,10 +29,10 @@ import {
 } from '@/services/firestoreOrcamentos'
 import { salvarOrcamento, type OrcamentoSalvo } from '@/services/orcamentos'
 import { calcularTotais } from '@/utils/calculo'
-import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
+import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 import { makeOrcamento, makeState } from '../../helpers'
 
-function totaisDe(orcamento: Orcamento): TotaisPorPlano {
+function totaisDe(orcamento: OrcamentoRodizio): TotaisPorPlano {
   const state = makeState({
     convidados: orcamento.convidados,
     desconto: orcamento.desconto,

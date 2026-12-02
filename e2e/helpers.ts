@@ -41,7 +41,10 @@ export async function irParaPreview(page: Page): Promise<void> {
   if (await abrirMenu.isVisible()) {
     await abrirMenu.click()
   }
-  await page.getByRole('link', { name: 'Preview', exact: true }).click()
+  await page
+    .getByRole('group', { name: 'Rodízio em casa' })
+    .getByRole('link', { name: 'Preview', exact: true })
+    .click()
   await expect(page.getByRole('heading', { name: CLIENTE, exact: true })).toBeVisible()
 }
 

@@ -27,11 +27,17 @@ test.describe('Histórico do atendente', () => {
     await page.getByLabel('Tipo').selectOption('percentual')
     await page.getByLabel('Percentual').fill('10')
 
-    await page.getByRole('link', { name: 'Preview', exact: true }).click()
+    await page
+      .getByRole('group', { name: 'Rodízio em casa' })
+      .getByRole('link', { name: 'Preview', exact: true })
+      .click()
     await expect(page.getByRole('heading', { name: 'Ana Souza', exact: true })).toBeVisible()
     await salvarOrcamento(page)
 
-    await page.getByRole('link', { name: 'Histórico', exact: true }).click()
+    await page
+      .getByRole('group', { name: 'Rodízio em casa' })
+      .getByRole('link', { name: 'Histórico', exact: true })
+      .click()
     await expect(page.getByRole('heading', { name: '2 orçamentos salvos' })).toBeVisible()
 
     // Sem deslocamento/desconto: 11 × 58,80 = 646,80 → à vista R$ 549,78.
@@ -47,7 +53,10 @@ test.describe('Histórico do atendente', () => {
     await irParaPreview(page)
     await salvarOrcamento(page)
 
-    await page.getByRole('link', { name: 'Histórico', exact: true }).click()
+    await page
+      .getByRole('group', { name: 'Rodízio em casa' })
+      .getByRole('link', { name: 'Histórico', exact: true })
+      .click()
     await expect(page.getByRole('heading', { name: '1 orçamento salvo' })).toBeVisible()
     await expect(page.getByRole('heading', { name: CLIENTE, exact: true })).toBeVisible()
 

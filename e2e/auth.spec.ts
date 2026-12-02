@@ -20,7 +20,7 @@ test.describe('Autenticação', () => {
     await page.getByLabel('Senha', { exact: true }).fill(SENHA)
     await page.locator('form').getByRole('button', { name: 'Entrar' }).click()
 
-    await expect(page).toHaveURL(/\/history$/)
+    await expect(page).toHaveURL(/\/rodizio\/historico$/)
     await expect(page.getByRole('heading', { name: 'Histórico vazio' })).toBeVisible()
     await expect(page.getByText(EMAIL)).toBeVisible()
   })

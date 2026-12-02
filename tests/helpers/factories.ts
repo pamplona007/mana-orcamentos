@@ -7,7 +7,8 @@
  * objeto inteiro.
  */
 import { CONFIG_DEFAULT, type Config } from '@/types/config'
-import type { Orcamento, State } from '@/types/orcamento'
+import { ILHA_VAZIA } from '@/services/ilha'
+import type { IlhaState, OrcamentoRodizio, State } from '@/types/orcamento'
 
 export type DeepPartial<T> = {
   [P in keyof T]?: T[P] extends readonly unknown[]
@@ -63,17 +64,33 @@ export function makeConfig(overrides: DeepPartial<Config> = {}): Config {
 }
 
 /** Orçamento completo; sobrescreva apenas o que o teste precisa. */
-export function makeOrcamento(overrides: DeepPartial<Orcamento> = {}): Orcamento {
-  return mergeProfundo<Orcamento>(
+export function makeOrcamento(overrides: DeepPartial<OrcamentoRodizio> = {}): OrcamentoRodizio {
+  return mergeProfundo<OrcamentoRodizio>(
     {
       id: 'orcamento-1',
       criadoEm: '2026-10-03T12:00:00.000Z',
+      tipo: 'rodizio',
       cliente: { nome: 'Maria Silva', whatsapp: '(85) 99999-9999' },
       evento: { data: '2026-11-15', cidadeBairro: 'Fortaleza, Aldeota', observacoes: '' },
       convidados: { adultos: 25, criancas0a4: 0, criancas5a9: 0 },
       deslocamento: { ativo: false, valor: 150 },
       pagamento: 'parcelado',
       desconto: { tipo: 'nenhum', valor: 0 },
+    },
+    overrides,
+  )
+}
+
+/** Estado completo do editor da Ilha de pizzas. */
+export function makeIlhaState(overrides: DeepPartial<IlhaState> = {}): IlhaState {
+  return mergeProfundo<IlhaState>(
+    {
+      criadoEm: '2026-10-03T12:00:00.000Z',
+      cliente: { nome: 'Maria Silva', whatsapp: '(85) 99999-9999' },
+      evento: { data: '2026-11-15', cidadeBairro: 'Fortaleza, Aldeota', observacoes: '' },
+      pagamento: 'parcelado',
+      desconto: { tipo: 'nenhum', valor: 0 },
+      ilha: structuredClone(ILHA_VAZIA),
     },
     overrides,
   )

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useLocation } from 'react-router-dom'
-import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
+import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 
 vi.mock('@/services/firestoreOrcamentos', async () => {
   const { fakeOrcamentosService } = await import('../../helpers/fakeOrcamentos')
@@ -18,7 +18,7 @@ import {
   semearFake,
 } from '../../helpers/fakeOrcamentos'
 
-function totaisDe(orcamento: Orcamento): TotaisPorPlano {
+function totaisDe(orcamento: OrcamentoRodizio): TotaisPorPlano {
   const state = makeState({
     convidados: orcamento.convidados,
     desconto: orcamento.desconto,
@@ -50,7 +50,7 @@ function montar() {
       <History />
       <RotaAtual />
     </>,
-    { route: '/history' },
+    { route: '/rodizio/historico' },
   )
 }
 
@@ -67,7 +67,7 @@ describe('History — estado vazio', () => {
     ).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Ir para o Preview' })).toHaveAttribute(
       'href',
-      '/preview',
+      '/rodizio/preview',
     )
   })
 })
@@ -160,7 +160,7 @@ describe('History — ações', () => {
       await screen.findByRole('button', { name: 'Abrir orçamento de Maria Silva' }),
     )
 
-    await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent('/preview'))
+    await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent('/rodizio/preview'))
   })
 
   it('duplica o orçamento com sufixo "(cópia)"', async () => {
@@ -278,7 +278,7 @@ describe('History — ações', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Abrir' }))
 
-    await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent('/preview'))
+    await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent('/rodizio/preview'))
   })
 })
 

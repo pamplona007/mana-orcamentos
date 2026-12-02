@@ -32,6 +32,7 @@ describe('estrutura do código', () => {
       'SettingsEmpresa',
       'SettingsPadroes',
       'SettingsPrecos',
+      'SettingsIlha',
       'SettingsValidade',
       'RequireAuth',
     ])

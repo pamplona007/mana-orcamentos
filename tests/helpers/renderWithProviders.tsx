@@ -14,6 +14,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthContext, type AuthCtx } from '@/contexts/authContext'
 import { ConfigProvider } from '@/contexts/ConfigProvider'
 import { OrcamentoProvider } from '@/contexts/OrcamentoProvider'
+import { IlhaProvider } from '@/contexts/IlhaProvider'
 import { salvarConfig } from '@/services/config'
 import type { AuthUser } from '@/types/auth'
 import type { Config } from '@/types/config'
@@ -54,7 +55,9 @@ export function renderWithProviders(
       <QueryClientProvider client={criarQueryClient()}>
         <MemoryRouter initialEntries={[route]}>
           <ConfigProvider>
-            <OrcamentoProvider>{ui}</OrcamentoProvider>
+            <OrcamentoProvider>
+              <IlhaProvider>{ui}</IlhaProvider>
+            </OrcamentoProvider>
           </ConfigProvider>
         </MemoryRouter>
       </QueryClientProvider>
