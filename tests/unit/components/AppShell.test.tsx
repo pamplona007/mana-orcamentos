@@ -86,7 +86,40 @@ describe('AppShell', () => {
     await user.keyboard('{Escape}')
 
     expect(screen.queryByRole('button', { name: 'Fechar menu de navegação' })).not.toBeInTheDocument()
-    expect(document.activeElement).toBe(abrir)
+    await waitFor(() => expect(document.activeElement).toBe(abrir))
+  })
+
+  it('leva o foco para dentro da sidebar ao abrir o drawer', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    await user.click(screen.getByRole('button', { name: 'Abrir menu de navegação' }))
+
+    await waitFor(() =>
+      expect(
+        screen.getByRole('link', { name: 'Maná Pizzas & Eventos, início' }),
+      ).toHaveFocus(),
+    )
+  })
+
+  it('contém o foco no drawer com Tab (do último para o primeiro item)', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    await user.click(screen.getByRole('button', { name: 'Abrir menu de navegação' }))
+    await waitFor(() =>
+      expect(
+        screen.getByRole('link', { name: 'Maná Pizzas & Eventos, início' }),
+      ).toHaveFocus(),
+    )
+
+    const tema = screen.getByRole('button', { name: 'Trocar para tema claro' })
+    tema.focus()
+    fireEvent.keyDown(window, { key: 'Tab' })
+
+    expect(
+      screen.getByRole('link', { name: 'Maná Pizzas & Eventos, início' }),
+    ).toHaveFocus()
   })
 
   it('fecha o drawer ao navegar por um link', async () => {
@@ -111,6 +144,13 @@ describe('AppShell', () => {
   it('mostra o badge "Salvo" quando initialShowSavedBadge é true', () => {
     montar({ initialShowSavedBadge: true })
     expect(screen.getByText('Salvo')).toBeInTheDocument()
+  })
+
+  it('anuncia o badge "Salvo" como status para leitores de tela', () => {
+    montar()
+    const badge = screen.getByTestId('saved-badge')
+    expect(badge).toHaveAttribute('role', 'status')
+    expect(badge).toHaveAttribute('aria-live', 'polite')
   })
 
   it('mostra o badge quando o Preview sinaliza que salvou', async () => {

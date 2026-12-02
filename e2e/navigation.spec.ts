@@ -117,6 +117,14 @@ test.describe('navegação no celular', () => {
     await expect(nav).toBeVisible()
     await expect(page.getByRole('button', { name: 'Fechar menu de navegação' })).toBeVisible()
 
+    // O foco entra no drawer e o Tab não vaza para o formulário atrás do scrim.
+    await expect(
+      page.getByRole('link', { name: 'Maná Pizzas & Eventos, início' }),
+    ).toBeFocused()
+    await expect(page.getByLabel('Nome do cliente')).not.toBeFocused()
+    await page.keyboard.press('Shift+Tab')
+    await expect(page.getByRole('button', { name: 'Trocar para tema claro' })).toBeFocused()
+
     await page.keyboard.press('Escape')
     await expect(nav).toBeHidden()
     await expect(abrir).toHaveAttribute('aria-expanded', 'false')
