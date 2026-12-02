@@ -581,7 +581,7 @@ senão                   → "Válido"    (ok)
 
 | Chave | Conteúdo | Referência |
 |---|---|---|
-| `mana-config:v1` | config completa (`Config`) | `src/services/config.ts:4` (leitura/escrita `:22-29`) |
+| `mana-config:v1` | config completa (`Config`) | `src/services/config.ts:4` (leitura `:22-29`; escrita `:31`) |
 | `mana:theme` | `'dark'` ou `'light'` | `src/hooks/useTheme.ts:5` |
 | `mana-orcamentos:v1` | **Legado** — array de orçamentos locais, lido apenas pela migração | `src/services/orcamentos.ts:20` |
 | `mana-orcamentos:migrado` | `uid` que já reivindicou o legado neste navegador (evita reimportar entre contas) | `src/services/firestoreOrcamentos.ts:32` |
@@ -600,14 +600,14 @@ Ao salvar no Preview (`handleSalvar`, `src/pages/Preview/index.tsx:96`), o app g
 OrcamentoSalvoRodizio = OrcamentoRodizio & { totais: TotaisPorPlano }
 OrcamentoSalvoIlha    = OrcamentoIlha    & { totais: TotaisIlha }
 type OrcamentoSalvo = OrcamentoSalvoRodizio | OrcamentoSalvoIlha
-// src/services/orcamentos.ts:11-18
+// src/services/orcamentos.ts:10-18
 ```
 
 - `useSalvarOrcamento` insere ou atualiza por `id` (`setDoc` em `users/{uid}/orcamentos/{id}`).
 - Os `totais` ficam **congelados**: mudar preços nas Configurações depois não altera os
   totais já salvos. É isso que o Histórico exibe (`HistoryItem`) e o que a mensagem
   do Histórico usa (`src/pages/History/index.tsx`).
-- **Porém**, ao clicar em "Abrir" (`handleAbrir`, `src/pages/History/index.tsx:64`), o app
+- **Porém**, ao clicar em "Abrir" (`handleAbrir`, `src/pages/History/index.tsx:65`), o app
   recarrega os **dados** no provider correspondente (`OrcamentoProvider`/`IlhaProvider`) e
   navega para o Preview, que **recalcula** os totais com a config atual. Ou seja: o orçamento
   salvo mostra um valor no Histórico e pode mostrar outro no Preview/PDF depois de uma mudança
