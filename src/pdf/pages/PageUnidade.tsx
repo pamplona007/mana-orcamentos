@@ -9,11 +9,11 @@ import {
   textoCalculoUnidade,
 } from '../utils'
 import { PAGE_UNIDADE_STYLES } from './PageUnidade.styles'
-import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
+import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 
 export type PageUnidadeProps = {
-  orcamento: Orcamento
+  orcamento: OrcamentoRodizio
   totais: TotaisPorPlano
   validadeISO: string
   config: Config

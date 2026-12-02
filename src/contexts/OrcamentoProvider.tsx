@@ -9,7 +9,7 @@ import {
 } from 'react'
 import type { Config } from '@/types/config'
 import { CONFIG_DEFAULT } from '@/types/config'
-import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
+import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 import { calcularTotais } from '@/utils/calculo'
 import { AuthContext } from './authContext'
 import { ConfigContext } from './configContext'
@@ -52,7 +52,8 @@ export function OrcamentoProvider({ children }: { children: ReactNode }) {
   // Identidade estável enquanto o estado não muda: evita recriar o objeto (e o
   // documento do PDF) a cada render do provider.
   const toOrcamento = useCallback(
-    (id?: string): Orcamento => ({
+    (id?: string): OrcamentoRodizio => ({
+      tipo: 'rodizio',
       id: id ?? crypto.randomUUID(),
       criadoEm: state.criadoEm,
       cliente: state.cliente,

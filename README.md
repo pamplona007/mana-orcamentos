@@ -2,7 +2,7 @@
 
 Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Maná Pizzas & Eventos. O atendente preenche os dados do evento, o app calcula os quatro planos comerciais e gera um PDF editorial — colorido ou preto e branco — pronto para ser enviado no WhatsApp.
 
-> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **47 arquivos / 517 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
+> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **53 arquivos / 555 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
 
 ## Quem usa
 
@@ -96,11 +96,11 @@ O app usa o SDK modular do Firebase (`firebase/app`, `firebase/auth`, `firebase/
 O app exige login para acessar orçamentos. A autenticação é **e-mail + senha** pelo Firebase Auth (sem provedor social e **sem verificação de e-mail** no MVP — registre a pendência em [PENDENCIAS-DE-PRODUTO.md](docs/PENDENCIAS-DE-PRODUTO.md) se isso mudar).
 
 - **Criar conta:** abra `/login`, escolha **Criar conta**, informe e-mail, senha (mínimo de 6 caracteres) e confirme a senha. O cadastro já entra no app (sem etapa de verificação).
-- **Entrar:** use o mesmo e-mail e senha na aba **Entrar**. Depois do login o app volta para a rota que você tentou abrir (por exemplo `/history`).
+- **Entrar:** use o mesmo e-mail e senha na aba **Entrar**. Depois do login o app volta para a rota que você tentou abrir (por exemplo `/rodizio/historico`).
 - **Sair:** o botão **Sair** no cabeçalho encerra a sessão e limpa o rascunho do orçamento em memória.
 - **Sessão persistente:** usamos `browserLocalPersistence` — a sessão sobrevive ao fechar a aba/navegador, o que combina com o uso no balcão. Em aparelho compartilhado, use **Sair**.
 - **Erros:** credenciais inválidas, e-mail já em uso, senha fraca, e-mail inválido, excesso de tentativas e falha de rede aparecem em pt-BR na própria tela.
-- **Rotas protegidas:** `/`, `/preview`, `/history`, `/settings` e a área `/orcamentos/**` exigem usuário; `/login` fica fora do shell.
+- **Rotas protegidas:** `/rodizio*`, `/ilha*`, `/settings` e a área `/orcamentos/**` exigem usuário; `/login` fica fora do shell. As URLs legadas (`/`, `/preview`, `/history`) redirecionam para as rotas do rodízio.
 
 ### Serviços e regras no Firebase
 
@@ -127,7 +127,7 @@ O `firebase.json` já aponta para o `firestore.rules`. Se o repositório tiver u
 | `npm run build` | ✅ funciona | `tsc -b` (typecheck) + `vite build` para `dist/` |
 | `npm run preview` | ✅ funciona | Serve o `dist/` na porta **4173** |
 | `npm run lint` | ✅ funciona | `oxlint`; sai com código 0 |
-| `npm test` | ✅ funciona | `vitest run` — 47 arquivos, 517 casos |
+| `npm test` | ✅ funciona | `vitest run` — 53 arquivos, 555 casos |
 | `npm run test:watch` | ✅ funciona | Vitest em modo watch |
 | `npm run test:coverage` | ✅ funciona | Cobertura v8 com limiares por área (`vitest.config.ts`) |
 | `npm run test:ui` | ✅ funciona | Vitest UI (`@vitest/ui`) |
@@ -162,18 +162,18 @@ mana-orcamentos/
 ├── src/
 │   ├── components/        # componentes reutilizáveis, um por pasta (inclui AppShell com sidebar, AreaShell, RequireAuth, SessionLoading e LoginBrandPanel)
 │   ├── config/            # registros de navegação e de rotas (áreas aninhadas)
-│   ├── contexts/          # providers React: ConfigProvider, OrcamentoProvider, AuthProvider
+│   ├── contexts/          # providers React: ConfigProvider, OrcamentoProvider, IlhaProvider, AuthProvider
 │   ├── hooks/             # apenas hooks de consumo: useOrcamento, useConfig, useTheme, useAuth
 │   ├── lib/               # inicialização de serviços externos: firebase (app, auth, firestore)
-│   ├── pages/             # uma pasta por rota: Editor, Preview, History, Settings, Login
+│   ├── pages/             # uma pasta por rota: Editor, Preview, History, Ilha, Settings, Login
 │   ├── pdf/               # geração do PDF: documentos colorido e P&B, páginas e assets
-│   │   ├── pages/         # as cinco páginas + os *.styles.ts de cada uma
-│   │   └── assets/        # fontes (.ttf) e correção do fontkit consumidas pelo react-pdf
+│   │   ├── pages/         # páginas do rodízio + páginas da Ilha, com os *.styles.ts de cada uma
+│   │   └── assets/        # fontes (.ttf), correção do fontkit e artes temporárias dos pacotes
 │   ├── schemas/           # validação com Zod (Editor, configuração e login/cadastro)
-│   ├── services/          # dados comerciais, persistência e auth: precos, planos, cardapio, config, orcamentos, auth
+│   ├── services/          # dados comerciais, persistência e auth: precos, planos, ilha, cardapio, config, orcamentos, auth
 │   ├── styles/            # tokens, fontes e estilos globais (SCSS)
 │   ├── types/             # contratos de domínio: Config, Orcamento, Totais, State
-│   └── utils/             # domínio puro: cálculo dos totais, datas, WhatsApp e moeda
+│   └── utils/             # domínio puro: cálculo (rodízio e Ilha), datas, WhatsApp, histórico e moeda
 ├── tests/
 │   ├── setup.ts           # setup do Vitest
 │   └── unit/              # testes unitários e de componente (components, pages, contexts, services, utils, pdf)
@@ -190,19 +190,27 @@ Detalhamento de cada camada, fluxo de dados e dívidas técnicas: **[docs/ARQUIT
 
 ## Fluxo do atendente
 
-1. **Editor** (`/`) — preenche cliente, data, cidade/bairro, convidados (adultos, crianças 0–4, crianças 5–9), deslocamento e desconto. O estado é mantido em memória pelo `useOrcamento`.
-2. **Preview** (`/preview`) — revisa o resumo do orçamento, vê o PDF renderizado e escolhe:
-   - **Baixar PDF** (colorido) ou **PDF preto e branco**;
-   - **Enviar no WhatsApp** (link `wa.me` com a mensagem do template);
-   - **Salvar** no histórico.
-3. **Histórico** (`/history`) — lista os orçamentos **do usuário autenticado, lidos do Firestore**, por mês, com status, busca por cliente e ações de abrir, reenviar no WhatsApp, duplicar e excluir.
-4. **Configurações** (`/settings`) — empresa, validade, padrões do editor, template de WhatsApp, preços dos planos, adicionais/pagamento, textos da capa e cardápio do PDF; exportar/importar a configuração em JSON e restaurar o padrão.
+O app tem **dois tipos de orçamento**, cada um com Editor, Preview e Histórico próprios.
 
-A área **Orçamentos** (`/orcamentos`) reúne a lista (o mesmo Histórico) e o **Novo orçamento** (o mesmo Editor) com uma subnavegação própria. As URLs antigas continuam válidas.
+**Rodízio em casa** (4 planos, por convidado):
+
+1. **Editor** (`/rodizio`) — preenche cliente, data, cidade/bairro, convidados (adultos, crianças 0–4, crianças 5–9), deslocamento e desconto. O estado é mantido em memória pelo `useOrcamento`.
+2. **Preview** (`/rodizio/preview`) — revisa o resumo, vê o PDF renderizado e pode **Baixar PDF** (colorido), **PDF preto e branco**, **Enviar no WhatsApp** ou **Salvar** no histórico.
+3. **Histórico** (`/rodizio/historico`) — lista os orçamentos **do usuário autenticado, lidos do Firestore**, por mês, com status, busca por cliente e ações de abrir, reenviar, duplicar e excluir.
+
+**Ilha de pizzas** (orçamento por item + pacotes extras):
+
+4. **Editor** (`/ilha`) — monta o evento item a item (pizzas, entrada, bebida livre, barracas de açaí, bebidas, equipe), escolhe os pacotes extras (Lanchinhos Maná, Açaí Essencial e Premium) e a **região de deslocamento**. Um resumo ao lado mostra o total recalculado a cada mudança.
+5. **Preview** (`/ilha/preview`) — mesmo fluxo de pré-visualização/salvar/WhatsApp, com o **PDF próprio da Ilha** (capa, tabela de itens e página de pacotes).
+6. **Histórico** (`/ilha/historico`) — restrito aos orçamentos da Ilha.
+
+7. **Configurações** (`/settings`) — empresa, validade, padrões do editor, template de WhatsApp, preços dos planos do rodízio, preços da Ilha (itens, deslocamento e pacotes), adicionais/pagamento, textos da capa e cardápio do PDF; exportar/importar a configuração em JSON e restaurar o padrão.
+
+A área **Orçamentos** (`/orcamentos`) reúne a **lista global** dos dois tipos, com **filtro por tipo** e o tipo visível em cada item; a subnavegação mantém **Lista** e **Novo orçamento** (abre o editor do rodízio). As URLs antigas (`/`, `/preview`, `/history`) redirecionam para as rotas do rodízio.
 
 ## Navegação e layout
 
-O app usa uma **barra lateral fixa no desktop** e um **drawer off-canvas no celular/tablet** (abaixo de 1024px), aberto pelo botão de menu. Tudo é gerado a partir de `src/config/navigation.ts`: seções com `eyebrow` + `label` e itens (ícone, path, ordem, `requiresAuth`). As etapas do orçamento (Editor, Preview, Histórico) ficam agrupadas sob o **tipo de orçamento** ("Rodízio em casa"); quando entrar um segundo tipo, ele vira outra seção do mesmo registro, sem inchar uma barra horizontal.
+O app usa uma **barra lateral fixa no desktop** e um **drawer off-canvas no celular/tablet** (abaixo de 1024px), aberto pelo botão de menu. Tudo é gerado a partir de `src/config/navigation.ts`: seções com `eyebrow` + `label` e itens (ícone, path, ordem, `requiresAuth`). As etapas ficam agrupadas por **tipo de orçamento** — **Rodízio em casa** e **Ilha de pizzas** —, cada uma com Editor, Preview e Histórico. Um terceiro tipo é só mais uma seção do registro, sem inchar uma barra horizontal.
 
 - **Adicionar um item:** um objeto no registro. O `AppShell` renderiza, não há link hardcoded.
 - **Área aninhada:** o item pode ter `children`, e a rota usa `AreaShell` para o cabeçalho + subnavegação.

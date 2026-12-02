@@ -1,11 +1,11 @@
 import { PDFViewer } from '@react-pdf/renderer'
-import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
+import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 import { OrcamentoPDF } from '@/pdf/OrcamentoPDF'
 import styles from './styles.module.scss'
 
 type PreviewPdfViewerProps = {
-  orcamento: Orcamento
+  orcamento: OrcamentoRodizio
   totais: TotaisPorPlano
   validadeISO: string
   config: Config

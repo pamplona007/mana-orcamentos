@@ -749,3 +749,80 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 **Não há regra de negócio em aberto**: todas as pendências de produto foram decididas pelo
 cliente em 2026-12-01 (PAMP-274 a PAMP-283). O histórico das decisões está em
 [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md).
+
+
+---
+
+## 25. Ilha de pizzas (segundo tipo de orçamento)
+
+✅ **Implementada** — decisão registrada em PAMP-294 (v2) e implementada na PAMP-295.
+
+O tipo **Ilha de pizzas** é um orçamento **por item**, vendido como itens avulsos + pacotes
+extras de preço fechado. O rodízio em casa continua com as regras das seções 1–24; **nenhuma
+delas muda** por causa do novo tipo.
+
+### 25.1 Itens e preços (configuráveis em Configurações → Ilha de pizzas)
+
+Origem única: `PRECOS_ILHA` (`src/services/precos.ts`) → `CONFIG_DEFAULT.pdf.ilha` →
+`config.pdf.ilha`. O valor de fábrica é o abaixo; o cliente edita na tela.
+
+| Item (`IlhaItemId`) | Preço | Cobrança |
+|---|---|---|
+| `pizza` | R$ 35,00 | por unidade |
+| `bebidaLivre` | R$ 8,00/convidado · mínimo R$ 300,00 · mínimo 20 convidados | por convidado |
+| `entrada` | R$ 350,00 | por kit (2 centos de salgados + 4 kg de batata) |
+| `barraca50` / `barraca80` / `barraca120` | R$ 650,00 / R$ 900,00 / R$ 1.200,00 | por barraca (até 50/80/120 pessoas) |
+| `refrigerante` / `suco` | R$ 17,00 / R$ 20,00 | por garrafa/jarra de 2 L |
+| `pizzaiolo` / `ajudante` / `garçom` | R$ 150,00 / R$ 100,00 / R$ 150,00 | por profissional |
+
+### 25.2 Pacotes extras (preço fechado, com imagem)
+
+| Pacote (`IlhaPacoteId`) | Preço | Composição |
+|---|---|---|
+| `lanchinhos` — Lanchinhos Maná | R$ 900,00 | 30 porções de 6 salgados fritos, 30 batatas com cheddar/bacon, 30 mini hot-dog, 40 pipocas, 40 churros, 1 profissional |
+| `acaiEssencial` — Açaí Rodízio Essencial | R$ 600,00 | 5 L de açaí, 5 mix, 1 fruta, 2 coberturas (serve 40–50) |
+| `acaiPremium` — Açaí Rodízio Premium | R$ 800,00 | 10 L de açaí, 6 mix, 2 frutas, 3 coberturas (serve 60–80) |
+
+O **garçom não é um segundo preço dos Lanchinhos**: os R$ 1.050 do PDF antigo são R$ 900 do
+pacote + R$ 150 do item "Garçom". O pacote tem **um preço só**; o garçom, se houver, é marcado
+na tabela de itens. As imagens entram **temporárias** (src/pdf/assets/pacotes) e o upload
+configurável é a PAMP-299.
+
+**Bônus comercial:** contratando **Maná Rodízio + Maná Açaí Rodízio juntos**, o cliente ganha
+**3 L de creme de Ninho**. O bônus é uma informação comercial (não altera o total) e é
+impresso na página de pacotes do PDF da Ilha.
+
+**Catálogo no PDF.** A página de pacotes é um **catálogo com os três pacotes**, não só os
+contratados: os contratados aparecem com quantidade × valor, total e selo **Contratado**; os
+demais aparecem com o preço unitário e a composição como oferta, **sem entrar no total**. A
+página "Catálogo de itens" lista ainda todos os itens, faixas e deslocamento disponíveis, para
+o cliente escolher tudo a partir de um único PDF.
+
+### 25.3 Cálculo (`src/utils/calculoIlha.ts`)
+
+1. `subtotal = Σ (quantidade × valor unitário)` dos itens **+** dos pacotes contratados. As
+   linhas ficam separadas em `totais.itens` e `totais.pacotes`; o `subtotal` soma as duas
+   listas. A **tabela de itens do PDF** imprime itens e pacotes contratados como linhas
+   normais (`Item | Qtd. | Valor indiv. | Total`) e o subtotal fecha com as duas listas.
+2. **Bebida livre:** `total = max(R$ 300, max(quantidade, 20) × R$ 8)` — a quantidade é o
+   número de convidados; o piso em reais e o mínimo de convidados são configuráveis.
+3. `deslocamento` por região, **uma vez por evento**: nenhuma R$ 0; Fortaleza/Messejana
+   R$ 60; Eusébio/Caucaia R$ 100. Cobre itens e pacotes juntos (sem cobrança dupla).
+4. `base = subtotal + deslocamento` (deslocamento **antes** do desconto, como no rodízio).
+5. Desconto manual do editor (percentual 0–100 ou absoluto limitado à base): `total = max(0, base − desconto)`.
+6. **À vista no Pix:** `applyDescontoAvista(total, config.pdf.adicionais.descontoAvista)` —
+   a mesma regra global de 15%, valendo para itens e pacotes juntos. **Parcelamento:** 10x
+   (config) com a última parcela absorvendo o arredondamento.
+7. O **total nunca é digitado**: o app recalcula a partir das quantidades.
+
+Exemplo: 10 pizzas (R$ 350) + deslocamento Fortaleza (R$ 60) = R$ 410; à vista (15%) =
+R$ 348,50; 10x de R$ 41,00.
+
+### 25.4 Modelo e entrada
+
+- `tipo: 'rodizio' | 'ilha'` no documento e no tipo TS. `totais` é união discriminada:
+  `TotaisPorPlano` (rodízio) ou `TotaisIlha` (listas `itens` e `pacotes`/subtotal/deslocamento/
+  desconto/total/à vista/parcelas). Documentos antigos **sem `tipo`** são lidos como `'rodizio'`.
+- **Não há seletor de tipo.** Cada tipo é uma seção da navegação com Editor, Preview e
+  Histórico próprios: `/rodizio*` e `/ilha*`. A área `/orcamentos` é a lista global, com
+  filtro por tipo. As URLs legadas (`/`, `/preview`, `/history`) redirecionam para o rodízio.

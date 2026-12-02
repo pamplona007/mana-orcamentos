@@ -1,5 +1,6 @@
 export {
   makeConfig,
+  makeIlhaState,
   makeOrcamento,
   makeState,
   type DeepPartial,

@@ -1,0 +1,23 @@
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+}
+
+.descontoResumo {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--cream-dim);
+
+  strong {
+    color: var(--ochre);
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 720px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

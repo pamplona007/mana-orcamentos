@@ -53,6 +53,20 @@
   background: rgba(138, 123, 101, 0.08);
 }
 
+.tipo {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-sm);
+  color: var(--ochre);
+  background: var(--ochre-veil);
+}
+
 .itemTitle {
   display: inline-flex;
   align-items: center;

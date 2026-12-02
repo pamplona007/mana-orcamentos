@@ -4,11 +4,11 @@ import { SABORES_DOCES, SABORES_PREMIUM, SABORES_SALGADOS } from '@/services/car
 import { contarSabores } from '../utils'
 import { formatBRL } from '@/utils/money'
 import { PAGE_CARDAPIO_STYLES } from './PageCardapio.styles'
-import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
+import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 
 export type PageCardapioProps = {
-  orcamento: Orcamento
+  orcamento: OrcamentoRodizio
   totais: TotaisPorPlano
   validadeISO: string
   config: Config

@@ -19,10 +19,18 @@ describe('registro de navegação', () => {
     expect(itens.every((item) => item.path.startsWith('/'))).toBe(true)
   })
 
-  it('descreve todas as rotas legadas que continuam válidas', () => {
+  it('descreve as rotas canônicas dos dois tipos e de gestão', () => {
     const caminhos = new Set(itens.map((item) => item.path))
-    for (const legado of ['/', '/preview', '/history', '/settings']) {
-      expect(caminhos.has(legado)).toBe(true)
+    for (const rota of [
+      '/rodizio',
+      '/rodizio/preview',
+      '/rodizio/historico',
+      '/ilha',
+      '/ilha/preview',
+      '/ilha/historico',
+      '/settings',
+    ]) {
+      expect(caminhos.has(rota)).toBe(true)
     }
   })
 
@@ -61,16 +69,31 @@ describe('registro de navegação', () => {
     expect(encontrarItem('inexistente')).toBeUndefined()
   })
 
-  it('agrupa as etapas sob o tipo de orçamento', () => {
-    const [tipo] = sectionsOrdenadas()
-    expect(tipo?.eyebrow).toBe('Tipo de orçamento')
-    expect(tipo?.label).toBe('Rodízio em casa')
-    expect(tipo?.items.map((item) => item.path)).toEqual(['/', '/preview', '/history'])
+  it('agrupa as etapas sob cada tipo de orçamento', () => {
+    const secoes = sectionsOrdenadas()
+    const rodizio = secoes.find((secao) => secao.id === 'tipo-rodizio')
+    const ilha = secoes.find((secao) => secao.id === 'tipo-ilha')
+    expect(rodizio?.eyebrow).toBe('Tipo de orçamento')
+    expect(rodizio?.label).toBe('Rodízio em casa')
+    expect(rodizio?.items.map((item) => item.path)).toEqual([
+      '/rodizio',
+      '/rodizio/preview',
+      '/rodizio/historico',
+    ])
+    expect(ilha?.eyebrow).toBe('Tipo de orçamento')
+    expect(ilha?.label).toBe('Ilha de pizzas')
+    expect(ilha?.items.map((item) => item.path)).toEqual([
+      '/ilha',
+      '/ilha/preview',
+      '/ilha/historico',
+    ])
   })
 
   it('resolve o item ativo por rota, inclusive dentro de uma área', () => {
-    expect(encontrarItemAtivo('/')?.item.label).toBe('Editor')
-    expect(encontrarItemAtivo('/preview')?.section.label).toBe('Rodízio em casa')
+    expect(encontrarItemAtivo('/rodizio')?.item.label).toBe('Editor')
+    expect(encontrarItemAtivo('/rodizio/preview')?.section.label).toBe('Rodízio em casa')
+    expect(encontrarItemAtivo('/ilha')?.section.label).toBe('Ilha de pizzas')
+    expect(encontrarItemAtivo('/ilha/historico')?.item.label).toBe('Histórico')
     expect(encontrarItemAtivo('/orcamentos')?.item.label).toBe('Orçamentos')
     expect(encontrarItemAtivo('/orcamentos/novo')?.item.label).toBe('Novo orçamento')
     expect(encontrarItemAtivo('/settings')?.item.label).toBe('Configurações')

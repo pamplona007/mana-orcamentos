@@ -7,12 +7,14 @@ import {
   IconEye,
   IconBrandWhatsapp,
   IconChevronRight,
+  IconPizza,
 } from '@tabler/icons-react'
 import type { OrcamentoSalvo } from '@/services/orcamentos'
 import { formatBRL } from '@/utils/money'
 import { formatarData } from '@/utils/datas'
 import { statusDoOrcamento } from '@/utils/orcamento'
 import { dataValidade } from '@/utils/validade'
+import { ROTULO_TIPO, totalAvistaDoOrcamento } from '@/utils/historico'
 import styles from './styles.module.scss'
 
 type HistoryItemProps = {
@@ -36,13 +38,15 @@ export function HistoryItem({
   onDuplicar,
   onRemover,
 }: HistoryItemProps) {
-  const totalPessoas =
-    orcamento.convidados.adultos +
-    orcamento.convidados.criancas0a4 +
-    orcamento.convidados.criancas5a9
-  const totalAvista = orcamento.totais.livreSemBebida.totalAvista
+  const totalAvista = totalAvistaDoOrcamento(orcamento)
   const validadeISO = dataValidade(orcamento.criadoEm, validadeHoras)
   const status = statusDoOrcamento(validadeISO)
+  const totalPessoas =
+    orcamento.tipo === 'rodizio'
+      ? orcamento.convidados.adultos +
+        orcamento.convidados.criancas0a4 +
+        orcamento.convidados.criancas5a9
+      : 0
 
   return (
     <li className={styles.item}>
@@ -51,6 +55,7 @@ export function HistoryItem({
           <span className={`${styles.status} ${styles[`status_${status.tone}`]}`}>
             {status.label}
           </span>
+          <span className={styles.tipo}>{ROTULO_TIPO[orcamento.tipo]}</span>
           <h3 className={styles.itemTitle}>
             <IconUser size={16} aria-hidden="true" />
             {orcamento.cliente.nome || 'Sem nome'}
@@ -61,10 +66,18 @@ export function HistoryItem({
             <IconCalendarEvent size={14} aria-hidden="true" />
             {orcamento.evento.data ? formatarData(orcamento.evento.data) : 'Sem data'}
           </span>
-          <span>
-            <IconUsers size={14} aria-hidden="true" />
-            {totalPessoas} {totalPessoas === 1 ? 'pessoa' : 'pessoas'}
-          </span>
+          {orcamento.tipo === 'rodizio' ? (
+            <span>
+              <IconUsers size={14} aria-hidden="true" />
+              {totalPessoas} {totalPessoas === 1 ? 'pessoa' : 'pessoas'}
+            </span>
+          ) : (
+            <span>
+              <IconPizza size={14} aria-hidden="true" />
+              {orcamento.totais.itens.length + orcamento.totais.pacotes.length}{' '}
+              {orcamento.totais.itens.length + orcamento.totais.pacotes.length === 1 ? 'item' : 'itens'}
+            </span>
+          )}
         </div>
       </div>
       <div className={styles.itemPreco}>

@@ -6,7 +6,7 @@ import type {
   Deslocamento,
   Evento,
   LoadableState,
-  Orcamento,
+  OrcamentoRodizio,
   Pagamento,
   State,
   TotaisPorPlano,
@@ -24,7 +24,7 @@ export type OrcamentoCtx = {
   reset: () => void
   load: (state: LoadableState) => void
   totais: TotaisPorPlano
-  toOrcamento: (id?: string) => Orcamento
+  toOrcamento: (id?: string) => OrcamentoRodizio
 }
 
 export const OrcamentoContext = createContext<OrcamentoCtx | null>(null)

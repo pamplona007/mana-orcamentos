@@ -80,11 +80,45 @@ export const cardapioSchema = z.object({
   docesCustomizados: z.array(z.string()),
 })
 
+export const ilhaItensSchema = z.object({
+  pizza: numeroDecimal(0),
+  bebidaLivrePorConvidado: numeroDecimal(0),
+  bebidaLivreMinimo: numeroDecimal(0),
+  bebidaLivreMinimoConvidados: numeroInteiro(0),
+  entrada: numeroDecimal(0),
+  barraca50: numeroDecimal(0),
+  barraca80: numeroDecimal(0),
+  barraca120: numeroDecimal(0),
+  refrigerante: numeroDecimal(0),
+  suco: numeroDecimal(0),
+  pizzaiolo: numeroDecimal(0),
+  ajudante: numeroDecimal(0),
+  garcom: numeroDecimal(0),
+})
+
+export const ilhaDeslocamentoSchema = z.object({
+  fortaleza: numeroDecimal(0),
+  eusebio: numeroDecimal(0),
+})
+
+export const ilhaPacotesSchema = z.object({
+  lanchinhos: numeroDecimal(0),
+  acaiEssencial: numeroDecimal(0),
+  acaiPremium: numeroDecimal(0),
+})
+
+export const ilhaConfigSchema = z.object({
+  itens: ilhaItensSchema,
+  deslocamento: ilhaDeslocamentoSchema,
+  pacotes: ilhaPacotesSchema,
+})
+
 export const pdfConfigSchema = z.object({
   precos: precosSchema,
   adicionais: adicionaisSchema,
   capa: capaSchema,
   cardapio: cardapioSchema,
+  ilha: ilhaConfigSchema,
 })
 
 export const configSchema = z.object({

@@ -3,11 +3,11 @@ import { PDF_THEME, type PdfTheme } from '../styles'
 import { pdfData } from '../utils'
 import { formatBRL } from '@/utils/money'
 import { PAGE_CAPA_STYLES } from './PageCapa.styles'
-import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
+import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 
 export type PageCapaProps = {
-  orcamento: Orcamento
+  orcamento: OrcamentoRodizio
   totais: TotaisPorPlano
   validadeISO: string
   config: Config

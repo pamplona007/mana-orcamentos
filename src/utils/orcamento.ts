@@ -1,5 +1,5 @@
 import { orcamentoParaDownloadSchema, ROTULOS_CAMPOS_DOWNLOAD } from '@/schemas/editorSchema'
-import type { LoadableState, State } from '@/types/orcamento'
+import type { IlhaState, LoadableState, State } from '@/types/orcamento'
 
 /**
  * Assinatura dos campos que compõem o orçamento. Serve para saber se o
@@ -14,6 +14,18 @@ export function assinaturaOrcamento(orcamento: LoadableState): string {
     pagamento: orcamento.pagamento,
     desconto: orcamento.desconto,
     deslocamento: orcamento.deslocamento,
+  })
+}
+
+/** Mesma ideia da assinatura do rodízio, para o payload da Ilha. */
+export function assinaturaIlha(orcamento: IlhaState): string {
+  return JSON.stringify({
+    criadoEm: orcamento.criadoEm,
+    cliente: orcamento.cliente,
+    evento: orcamento.evento,
+    pagamento: orcamento.pagamento,
+    desconto: orcamento.desconto,
+    ilha: orcamento.ilha,
   })
 }
 

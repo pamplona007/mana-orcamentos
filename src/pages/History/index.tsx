@@ -1,46 +1,81 @@
 import { useMemo, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import type { TipoOrcamento } from '@/types/orcamento'
 import type { OrcamentoSalvo } from '@/services/orcamentos'
 import { useDuplicarOrcamento, useOrcamentos, useRemoverOrcamento } from '@/hooks/useOrcamentos'
 import { useOrcamento } from '@/hooks/useOrcamento'
+import { useIlha } from '@/hooks/useIlha'
 import { useConfig } from '@/hooks/useConfig'
 import { formatBRL } from '@/utils/money'
 import { formatarData, formatarMes } from '@/utils/datas'
 import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
+import { totalAvistaDoOrcamento } from '@/utils/historico'
 import { HistoryHeader } from '@/components/HistoryHeader'
 import { HistoryItem } from '@/components/HistoryItem'
 import { HistoryEmpty } from '@/components/HistoryEmpty'
 import styles from './styles.module.scss'
 
-export function History() {
+type HistoryProps = {
+  /** Quando definido, a lista fica restrita a esse tipo (seção da navegação). */
+  tipo?: TipoOrcamento
+}
+
+type Filtro = 'todos' | TipoOrcamento
+
+const FILTROS: { id: Filtro; label: string }[] = [
+  { id: 'todos', label: 'Todos' },
+  { id: 'rodizio', label: 'Rodízio em casa' },
+  { id: 'ilha', label: 'Ilha de pizzas' },
+]
+
+export function History({ tipo }: HistoryProps = {}) {
   const navigate = useNavigate()
-  const { load } = useOrcamento()
+  const { load: loadRodizio } = useOrcamento()
+  const { load: loadIlha } = useIlha()
   const { config } = useConfig()
   const [busca, setBusca] = useState('')
+  const [filtro, setFiltro] = useState<Filtro>('todos')
   const { data: lista = [], isLoading, isError } = useOrcamentos()
   const duplicar = useDuplicarOrcamento()
   const remover = useRemoverOrcamento()
-  // Travas síncronas: desabilitar o botão depende de re-render, e dois cliques
-  // no mesmo tick criariam duas cópias ou duas exclusões.
   const duplicandoRef = useRef(false)
   const removendoRef = useRef(false)
 
+  const tipoEfetivo: Filtro = tipo ?? filtro
+
+  const filtrados = useMemo(() => {
+    const termo = busca.trim().toLowerCase()
+    return lista.filter((o) => {
+      if (tipoEfetivo !== 'todos' && o.tipo !== tipoEfetivo) return false
+      return termo ? o.cliente.nome.toLowerCase().includes(termo) : true
+    })
+  }, [lista, busca, tipoEfetivo])
+
   const grupos = useMemo(() => {
-    const filtrado = busca.trim()
-      ? lista.filter((o) => o.cliente.nome.toLowerCase().includes(busca.toLowerCase()))
-      : lista
     const porMes = new Map<string, OrcamentoSalvo[]>()
-    for (const o of filtrado) {
+    for (const o of filtrados) {
       const chave = formatarMes(o.criadoEm)
       const grupo = porMes.get(chave)
       if (grupo) grupo.push(o)
       else porMes.set(chave, [o])
     }
     return Array.from(porMes.entries())
-  }, [lista, busca])
+  }, [filtrados])
 
   const handleAbrir = (o: OrcamentoSalvo) => {
-    load({
+    if (o.tipo === 'ilha') {
+      loadIlha({
+        criadoEm: o.criadoEm,
+        cliente: o.cliente,
+        evento: o.evento,
+        pagamento: o.pagamento,
+        desconto: o.desconto,
+        ilha: o.ilha,
+      })
+      navigate('/ilha/preview')
+      return
+    }
+    loadRodizio({
       criadoEm: o.criadoEm,
       cliente: o.cliente,
       evento: o.evento,
@@ -49,7 +84,7 @@ export function History() {
       desconto: o.desconto,
       deslocamento: o.deslocamento,
     })
-    navigate('/preview')
+    navigate('/rodizio/preview')
   }
 
   const handleDuplicar = (id: string) => {
@@ -75,7 +110,7 @@ export function History() {
   }
 
   const handleEnviarWhatsApp = (o: OrcamentoSalvo) => {
-    const total = o.totais.livreSemBebida.totalAvista
+    const total = totalAvistaDoOrcamento(o)
     const condicao = condicaoPagamento(
       o.pagamento,
       config.pdf.adicionais.descontoAvista,
@@ -109,11 +144,18 @@ export function History() {
     )
   }
 
-  if (lista.length === 0) return <HistoryEmpty />
+  if (lista.length === 0) return <HistoryEmpty tipo={tipo} />
 
   return (
     <div className={styles.wrap}>
-      <HistoryHeader total={lista.length} busca={busca} onBuscaChange={setBusca} />
+      <HistoryHeader
+        total={filtrados.length}
+        busca={busca}
+        onBuscaChange={setBusca}
+        filtro={tipo ? undefined : tipoEfetivo}
+        onFiltroChange={tipo ? undefined : (valor) => setFiltro(valor as Filtro)}
+        filtros={tipo ? undefined : FILTROS}
+      />
 
       {duplicar.isError || remover.isError ? (
         <p role="alert" className={styles.noResults}>
@@ -122,7 +164,11 @@ export function History() {
       ) : null}
 
       {grupos.length === 0 && (
-        <p className={styles.noResults}>Nenhum resultado para &quot;{busca}&quot;.</p>
+        <p className={styles.noResults}>
+          {busca.trim()
+            ? `Nenhum resultado para "${busca}".`
+            : 'Nenhum orçamento deste tipo ainda.'}
+        </p>
       )}
 
       {grupos.map(([mes, items]) => (
@@ -147,4 +193,13 @@ export function History() {
       ))}
     </div>
   )
+}
+
+/** Variantes prontas para o registro de rotas (URLs por tipo). */
+export function HistoryRodizio() {
+  return <History tipo="rodizio" />
+}
+
+export function HistoryIlha() {
+  return <History tipo="ilha" />
 }

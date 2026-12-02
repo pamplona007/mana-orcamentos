@@ -121,3 +121,19 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Fallback** | Texto substituto quando um campo está vazio (`'Cliente'`, `'A agendar'`, `'Local a combinar'`, `'A definir'`). |
 | **Código morto** | Função/constante presente no repositório sem nenhum consumidor em produção (ex.: `BATE_LIMITE_HORAS`, `precoPizzaParcelado`). |
 | **Write-only** | Configuração que pode ser editada e salva, mas que nenhum fluxo de saída (tela, PDF, mensagem) lê. |
+
+
+## 7. Ilha de pizzas (segundo tipo de orçamento)
+
+| Termo | Significado no app |
+|---|---|
+| **Tipo de orçamento** | Modalidade comercial do documento: `'rodizio'` (rodízio em casa, 4 planos) ou `'ilha'` (Ilha de pizzas, por item). É o discriminante de `Orcamento`/`OrcamentoSalvo` e dos `totais`. |
+| **Ilha de pizzas** | Segundo tipo de orçamento: o evento é montado **item a item** (pizzas, entrada, bebida livre, barraca de açaí, bebidas e equipe) mais **pacotes extras** de preço fechado. Página dedicada em `/ilha`. |
+| **Item da Ilha** | Linha da tabela `Item / Quantidade / Valor individual / Valor total`. `IlhaItemId`: `pizza`, `bebidaLivre`, `entrada`, `barraca50/80/120`, `refrigerante`, `suco`, `pizzaiolo`, `ajudante`, `garcom`. |
+| **Bebida livre** | Item cobrado por convidado (`R$ 8,00`), com **mínimo de 20 convidados** e **piso de R$ 300,00**. A quantidade digitada é o número de convidados. |
+| **Barraca de açaí** | Item de preço fechado por faixa de público: até 50 (R$ 650), até 80 (R$ 900) e até 120 (R$ 1.200). Não confundir com os **pacotes** de açaí. |
+| **Pacote extra** | Item de preço fechado com composição própria e imagem: **Lanchinhos Maná**, **Açaí Rodízio Essencial** e **Açaí Rodízio Premium**. `IlhaPacoteId`. |
+| **Catálogo (PDF)** | Páginas do PDF da Ilha que mostram **tudo o que está disponível** para contratar: o catálogo de itens (preços, faixas e deslocamento) e o catálogo dos três pacotes. No catálogo de pacotes, os contratados têm selo e total; os demais são oferta sem cobrança. |
+| **Região de deslocamento** | `'nenhuma' | 'fortaleza' | 'eusebio'`, cobrada **uma vez por evento** e cobrindo todo o serviço. Fortaleza/Messejana R$ 60; Eusébio/Caucaia R$ 100. |
+| **Totais da Ilha** | `TotaisIlha`: linhas de `itens` e de `pacotes` (listas separadas; o `subtotal` soma as duas), `deslocamento`, `descontoAplicado`, `total`, `totalAvista`, `totalParcelado`, `parcela10x`, `ultimaParcela`. |
+| **Histórico por tipo** | Cada seção da navegação tem seu histórico (`/rodizio/historico`, `/ilha/historico`); a área `/orcamentos` mostra a lista global com filtro por tipo. |

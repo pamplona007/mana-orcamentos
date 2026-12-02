@@ -208,8 +208,9 @@ describe('duplicarOrcamento', () => {
     const original = makeOrcamento({ id: 'a' })
     salvarOrcamento(original, totais)
     const copia = duplicarOrcamento('a')
-    expect(copia?.convidados).toEqual(original.convidados)
-    expect(copia?.desconto).toEqual(original.desconto)
+    if (copia?.tipo !== 'rodizio') throw new Error('esperava um orçamento de rodízio')
+    expect(copia.convidados).toEqual(original.convidados)
+    expect(copia.desconto).toEqual(original.desconto)
   })
 
   it('cópia da cópia acumula o sufixo', () => {
@@ -226,7 +227,8 @@ describe('estado vindo do editor', () => {
     salvarOrcamento(makeOrcamento({ id: 'x', ...state }), totais)
     const lido = obterOrcamento('x')
     expect(lido?.cliente.nome).toBe('João')
-    expect(lido?.convidados.adultos).toBe(25)
+    if (lido?.tipo !== 'rodizio') throw new Error('esperava um orçamento de rodízio')
+    expect(lido.convidados.adultos).toBe(25)
     expect(lerStorage()).toHaveLength(1)
   })
 })

@@ -26,6 +26,8 @@ function Sonda() {
       <p data-testid="adicionais-parcelas">{config.pdf.adicionais.parcelas}</p>
       <p data-testid="adicionais-km">{config.pdf.adicionais.limiteKmDeslocamento}</p>
       <p data-testid="whatsapp-template">{config.whatsapp.template}</p>
+      <p data-testid="ilha-pizza">{config.pdf.ilha.itens.pizza}</p>
+      <p data-testid="ilha-deslocamento">{config.pdf.ilha.deslocamento.fortaleza}</p>
     </div>
   )
 }
@@ -450,5 +452,28 @@ describe('Settings — mensagem do WhatsApp', () => {
     )
     // O preview renderiza as variáveis com os valores atuais da config.
     expect(screen.getByText('Oi, aqui é a Maná Pizzas & Eventos. Válido por 48h.')).toBeInTheDocument()
+  })
+})
+
+
+describe('Settings — Ilha de pizzas', () => {
+  it('edita o preço de um item da Ilha e persiste na config', async () => {
+    montar()
+
+    const campo = screen.getByLabelText('Pizza (und)')
+    fireEvent.change(campo, { target: { value: '40' } })
+
+    await waitFor(() => expect(screen.getByTestId('ilha-pizza')).toHaveTextContent('40'))
+    expect(obterConfig().pdf.ilha.itens.pizza).toBe(40)
+  })
+
+  it('edita o deslocamento da Ilha', async () => {
+    montar()
+
+    const campo = screen.getByLabelText('Deslocamento Fortaleza / Messejana (R$)')
+    fireEvent.change(campo, { target: { value: '75' } })
+
+    await waitFor(() => expect(screen.getByTestId('ilha-deslocamento')).toHaveTextContent('75'))
+    expect(obterConfig().pdf.ilha.deslocamento.fortaleza).toBe(75)
   })
 })

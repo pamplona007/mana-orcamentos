@@ -184,13 +184,15 @@ describe('Preview', () => {
 
     await waitFor(() => expect(listarFake()).toHaveLength(1))
     const salvos = listarFake()
-    expect(salvos[0]?.cliente.nome).toBe('Maria Silva')
-    expect(salvos[0]?.convidados).toEqual(DADOS.convidados)
+    const salvo = salvos[0]
+    expect(salvo?.cliente.nome).toBe('Maria Silva')
+    if (salvo?.tipo !== 'rodizio') throw new Error('esperava um orçamento de rodízio')
+    expect(salvo.convidados).toEqual(DADOS.convidados)
     // Premium parcelado: 20 adultos + 4 crianças 5–9 como meia = 22 equivalentes
     // × R$ 117,60 = R$ 2.587,20 (crianças 0–4 não entram).
-    expect(salvos[0]?.totais.premium.total).toBeCloseTo(2587.2, 2)
+    expect(salvo.totais.premium.total).toBeCloseTo(2587.2, 2)
     // A data do orçamento carregada é preservada ao salvar (base da validade).
-    expect(salvos[0]?.criadoEm).toBe(DADOS.criadoEm)
+    expect(salvo.criadoEm).toBe(DADOS.criadoEm)
 
     await waitFor(() =>
       expect(
@@ -256,7 +258,7 @@ describe('Preview', () => {
 
     expect(await screen.findByRole('link', { name: 'Voltar ao editor' })).toHaveAttribute(
       'href',
-      '/',
+      '/rodizio',
     )
   })
 

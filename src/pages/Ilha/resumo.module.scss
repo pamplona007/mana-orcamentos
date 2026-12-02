@@ -1,0 +1,107 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  background: var(--coal);
+  border: 1px solid var(--coal-3);
+  border-radius: var(--radius-md);
+}
+
+.titulo {
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--cream);
+  margin: 0 0 var(--space-2);
+}
+
+.linhas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.linha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--cream-dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.linhaRotulo {
+  min-width: 0;
+}
+
+.qtd {
+  color: var(--cream-faint);
+}
+
+.linhaValor {
+  color: var(--cream);
+  white-space: nowrap;
+}
+
+.subtitulo {
+  margin-top: var(--space-2);
+  font-family: var(--font-body);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream-faint);
+}
+
+.vazio {
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--cream-faint);
+  font-style: italic;
+}
+
+.divisor {
+  height: 1px;
+  background: var(--coal-3);
+  margin: var(--space-2) 0;
+}
+
+.totalLinha {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--cream);
+}
+
+.totalValor {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 500;
+  color: var(--ochre);
+  font-variant-numeric: tabular-nums;
+}
+
+.condicao {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--cream-dim);
+  line-height: 1.5;
+
+  strong {
+    color: var(--cream);
+    font-weight: 600;
+  }
+}

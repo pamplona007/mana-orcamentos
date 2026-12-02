@@ -34,12 +34,12 @@ Use **npm** (há `package-lock.json`; instale com `npm ci`).
 src/
 ├── components/   # reutilizáveis: uma pasta por componente (index.tsx + styles.module.scss); AppShell = sidebar + drawer
 ├── config/       # registros de navegação (navigation.ts) e de rotas (routes.ts)
-├── contexts/     # providers React e contextos (ConfigProvider, OrcamentoProvider, reducers)
+├── contexts/     # providers React e contextos (ConfigProvider, OrcamentoProvider, IlhaProvider, reducers)
 ├── hooks/        # hooks de consumo: useOrcamento, useOrcamentos (React Query), useConfig, useTheme
-├── pages/        # rotas: Editor, Preview, History, Settings, Login (áreas usam o layout AreaShell)
+├── pages/        # rotas: Editor, Preview, History, Ilha, Settings, Login (áreas usam o layout AreaShell)
 ├── pdf/          # documentos e páginas do PDF (páginas únicas, colorido/P&B via tema; assets/ = fontes)
 ├── schemas/      # validação Zod (formulários do Editor e da configuração)
-├── services/     # dados comerciais e persistência: precos.ts (números canônicos), planos.ts, cardapio.ts, config.ts, orcamentos.ts (legado), firestoreOrcamentos.ts (Firestore + stub E2E)
+├── services/     # dados comerciais e persistência: precos.ts (números canônicos), planos.ts, ilha.ts (catálogo do 2º tipo), cardapio.ts, config.ts, orcamentos.ts (legado), firestoreOrcamentos.ts (Firestore + stub E2E)
 ├── styles/       # tokens.scss, global.scss, fonts.scss
 ├── types/        # contratos (Config, Orcamento, Totais, State)
 └── utils/        # domínio puro: calculo.ts, convidados.ts, validade.ts, money.ts, datas.ts, whatsapp.ts, orcamento.ts
@@ -50,8 +50,8 @@ docs/             # documentação do projeto
 - Alias de import: `@/` → `src/`. Use-o em vez de caminhos relativos longos.
 - Cada componente/página tem **pasta própria** com `index.tsx` e `styles.module.scss`. Nunca crie classes globais para estilo de componente.
 - A camada de domínio (`utils/`) não deve importar de `pages/`, `components/`, `pdf/` nem `hooks/`. Estado via providers em `contexts/`; persistência e dados comerciais via `services/`.
-- Números comerciais têm **uma** origem: `src/services/precos.ts`. `CONFIG_DEFAULT` (`src/types/config.ts`) e `src/services/planos.ts` derivam dessas constantes — não duplique preço/adicional em outro lugar.
-- PDF: uma só árvore de páginas (`src/pdf/pages/`) é reaproveitada pelas variantes; `OrcamentoPDF` usa `PDF_THEME` e `OrcamentoPDFPrint` passa `theme={PRINT_THEME}`. As fontes do PDF são os `.ttf` de `src/pdf/assets/fonts/` (importados com `?inline`), embutidos como data URL no chunk lazy do Preview pela build; `public/fonts/` só tem `.woff2` da web. O shim do fontkit é `corrigirFontkit()` em `src/pdf/assets/fontkit.ts` — não edite `node_modules`.
+- Números comerciais têm **uma** origem: `src/services/precos.ts` (`PRECOS_PLANOS` para o rodízio e `PRECOS_ILHA` para a Ilha). `CONFIG_DEFAULT` (`src/types/config.ts`) e `src/services/planos.ts` derivam dessas constantes — não duplique preço/adicional em outro lugar.
+- PDF: cada tipo tem seu documento, mas as páginas do rodízio são uma só árvore (`src/pdf/pages/`) reaproveitada pelas variantes; `OrcamentoPDF` usa `PDF_THEME` e `OrcamentoPDFPrint` passa `theme={PRINT_THEME}`. A Ilha tem `OrcamentoIlhaPDF`/`OrcamentoIlhaPDFPrint` com `PageIlhaCapa`, `PageIlhaItens`, `PageIlhaPacotes` e reusa `PageCondicoes`. As fontes do PDF são os `.ttf` de `src/pdf/assets/fonts/` (importados com `?inline`), embutidos como data URL no chunk lazy do Preview pela build; `public/fonts/` só tem `.woff2` da web. O shim do fontkit é `corrigirFontkit()` em `src/pdf/assets/fontkit.ts` — não edite `node_modules`.
 
 ## TypeScript e estilo
 
@@ -70,7 +70,7 @@ docs/             # documentação do projeto
 - **Página nova:** crie `src/pages/NomeDaPagina/` (`index.tsx` + `styles.module.scss`) e registre a rota em `src/config/routes.ts`. Se a página for um módulo de navegação, adicione **um item** em `src/config/navigation.ts` (seção → item com `id`, `label`, `path`, ícone Tabler, `order`, `requiresAuth`). O `AppShell` renderiza a sidebar a partir do registro — **não** hardcode links no componente.
 - **Novo tipo de orçamento:** crie uma **seção** (`eyebrow: 'Tipo de orçamento'`, `label` do tipo) com as etapas daquele tipo. A sidebar e o drawer leem o registro; não é preciso mexer no layout. O topo usa `encontrarItemAtivo` para mostrar seção → item.
 - **Área aninhada:** adicione em `navigation.ts` um item com `description` e `children` (a subnavegação) e registre em `routes.ts` uma rota com `element: createElement(AreaShell, { areaId: '<id do item>' })` e as rotas filhas. O `AreaShell` monta o cabeçalho, a subnavegação e o `Outlet`; o item ativo recebe `aria-current` do `NavLink`.
-- **Compatibilidade:** URLs antigas (`/`, `/preview`, `/history`, `/settings`) não podem quebrar. Ao mover uma rota, mantenha a antiga (rota ou redirecionamento) e atualize o E2E.
+- **Compatibilidade:** URLs antigas (`/`, `/preview`, `/history`, `/settings`, `/orcamentos/novo`) não podem quebrar. Hoje `/` → `/rodizio`, `/preview` → `/rodizio/preview` e `/history` → `/rodizio/historico`; `/orcamentos/novo` continua abrindo o editor do rodízio. Ao mover uma rota, mantenha a antiga (rota ou redirecionamento) e atualize o E2E.
 
 ## Como adicionar um componente
 
@@ -101,8 +101,9 @@ Estas regras são contrato comercial. Mudá-las altera o valor cobrado ou o que 
 5. **Deslocamento**: valor fixo por evento (`config.editor.deslocamentoPadrao.valor`, padrão R$ 150), somado quando ativo. Não é por km. O texto "deslocamento até 25 km" é bônus comercial e **é impresso no comparativo** a partir de `config.pdf.adicionais.limiteKmDeslocamento` (padrão 25), sem nenhum cálculo por km. **Confirmado em 2026-12-01 (PAMP-276)**: valor único, somado a todos os planos, com o toggle do Editor. Desde a PAMP-298 (PR #33) nenhum "25 km" está escrito à mão — o número vem da config.
 6. **Parcelamento**: padrão 10× (`config.pdf.adicionais.parcelas`); a parcela é arredondada para 2 casas e o produto das parcelas pode diferir do total em centavos.
 7. **Validade**: padrão 48 h (`config.validade.horas`), contada a partir da **data do orçamento** (`criadoEm`) — fonte única (`dataValidade`) no Preview/PDF e no Histórico. A data do orçamento é editável no Editor para renovar o prazo. (Resolvido na PAMP-267.)
-8. **Preços**: os valores efetivos vêm de `config.pdf.precos` (4 planos × `parcelado`). `src/services/planos.ts` é fallback e fonte dos textos; `src/services/precos.ts` é a **origem única** dos números comerciais. Não edite preço "no código" para mudar o app: o caminho é a configuração.
+8. **Preços**: no rodízio, os valores efetivos vêm de `config.pdf.precos` (4 planos × `parcelado`); na Ilha, de `config.pdf.ilha` (itens, deslocamento por região e pacotes). `src/services/planos.ts` é fallback e fonte dos textos; `src/services/precos.ts` é a **origem única** dos números comerciais. Não edite preço "no código" para mudar o app: o caminho é a configuração.
 9. **Campos obrigatórios para o download**: decisão tomada na PAMP-282 (#15) — **nome do cliente, data do evento e local (cidade/bairro) são obrigatórios para baixar o PDF**. WhatsApp e observações seguem opcionais. A obrigatoriedade vale **só para o download**: o formulário do Editor aceita campos vazios, e "Salvar"/"Enviar no WhatsApp" continuam liberados. A regra vive em `orcamentoParaDownloadSchema` (`src/schemas/editorSchema.ts`) + `verificarDownload` (`src/utils/orcamento.ts`). Não afrouxe essa trava sem nova decisão do cliente.
+10. **Ilha de pizzas (PAMP-294 v2 / PAMP-295)**: `total = Σ (quantidade × valor unitário)` de itens + pacotes + **deslocamento por região, uma vez por evento** (Fortaleza/Messejana R$ 60 · Eusébio/Caucaia R$ 100) − desconto manual, nunca abaixo de zero; à vista 15% e 10x são a **mesma regra global** do app (valem para itens e pacotes juntos). A **bebida livre** é R$ 8,00 por convidado com mínimo de 20 convidados e piso de R$ 300,00. **Lanchinhos Maná tem um preço só (R$ 900)** — o garçom é o item de R$ 150, não um segundo preço do pacote. O motor é `src/utils/calculoIlha.ts`; as imagens dos pacotes são temporárias (PAMP-299) e o preço é sempre renderizado da config.
 
 ## Documentação que precisa acompanhar o código
 

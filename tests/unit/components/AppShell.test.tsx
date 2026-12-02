@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useOutletContext } from 'react-router-dom'
 import { AppShell, type AppShellCtx } from '@/components/AppShell'
@@ -27,11 +27,12 @@ describe('AppShell', () => {
 
   it('renderiza os links de navegação', () => {
     montar()
-    expect(screen.getByRole('link', { name: /editor/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /preview/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /histórico/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /configurações/i })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /orçamentos/i })).toBeInTheDocument()
+    const nav = screen.getByRole('navigation', { name: 'Navegação principal' })
+    expect(within(nav).getAllByRole('link', { name: /editor/i })).toHaveLength(2)
+    expect(within(nav).getAllByRole('link', { name: /preview/i })).toHaveLength(2)
+    expect(within(nav).getAllByRole('link', { name: /histórico/i })).toHaveLength(2)
+    expect(within(nav).getByRole('link', { name: /configurações/i })).toBeInTheDocument()
+    expect(within(nav).getByRole('link', { name: /orçamentos/i })).toBeInTheDocument()
   })
 
   it('renderiza a navegação a partir do registro, agrupada por seção', () => {
@@ -40,13 +41,15 @@ describe('AppShell', () => {
     expect(
       screen.getByRole('group', { name: 'Rodízio em casa' }),
     ).toBeInTheDocument()
+    expect(screen.getByRole('group', { name: 'Ilha de pizzas' })).toBeInTheDocument()
     expect(screen.getByRole('group', { name: 'Gestão' })).toBeInTheDocument()
 
     // Nenhum link é escrito à mão no AppShell: todos vêm de NAVIGATION.
     for (const section of NAVIGATION) {
+      const grupo = screen.getByRole('group', { name: section.label })
       for (const item of section.items) {
         expect(
-          screen.getByRole('link', { name: item.label }),
+          within(grupo).getByRole('link', { name: item.label }),
         ).toHaveAttribute('href', item.path)
       }
     }
@@ -273,20 +276,25 @@ describe('AppShell', () => {
   })
 
   it('marca como ativo apenas o link da rota atual', () => {
-    montar({}, '/history')
+    montar({}, '/rodizio/historico')
+    const grupo = screen.getByRole('group', { name: 'Rodízio em casa' })
 
-    expect(screen.getByRole('link', { name: /histórico/i })).toHaveAttribute(
+    expect(within(grupo).getByRole('link', { name: /histórico/i })).toHaveAttribute(
       'aria-current',
       'page',
     )
-    expect(screen.getByRole('link', { name: /editor/i })).not.toHaveAttribute('aria-current')
+    expect(within(grupo).getByRole('link', { name: /editor/i })).not.toHaveAttribute('aria-current')
   })
 
   it('atualiza o link ativo ao navegar', async () => {
     const user = userEvent.setup()
-    montar({}, '/')
+    montar({}, '/rodizio')
+    const grupoRodizio = screen.getByRole('group', { name: 'Rodízio em casa' })
 
-    expect(screen.getByRole('link', { name: /editor/i })).toHaveAttribute('aria-current', 'page')
+    expect(within(grupoRodizio).getByRole('link', { name: /editor/i })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
 
     await user.click(screen.getByRole('link', { name: /configurações/i }))
 
@@ -294,7 +302,7 @@ describe('AppShell', () => {
       'aria-current',
       'page',
     )
-    expect(screen.getByRole('link', { name: /editor/i })).not.toHaveAttribute('aria-current')
+    expect(within(grupoRodizio).getByRole('link', { name: /editor/i })).not.toHaveAttribute('aria-current')
   })
 
   it('leva ao editor pelo logo', () => {

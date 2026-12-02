@@ -493,6 +493,24 @@ acesso e cria um sinal de qualidade do cadastro.
 
 ---
 
+## Imagens dos pacotes da Ilha configuráveis — `pendência planejada` (PAMP-299)
+
+**Situação.** O tipo "Ilha de pizzas" (PAMP-295) usa **três artes temporárias** dos pacotes
+(Lanchinhos Maná, Açaí Rodízio Essencial e Premium), embutidas em `src/pdf/assets/pacotes/`.
+As artes **têm o preço impresso**; o app já renderiza o preço a partir de `config.pdf.ilha`,
+então a imagem é só ilustração.
+
+**O que falta.** O cliente poder **subir a própria imagem** de cada pacote e o app usá-la no
+editor e no PDF, com o preço sempre desenhado pelo app. Isso exige **Firebase Storage** (hoje
+o app só tem Auth + Firestore), regras do Storage e uma tela de upload em Configurações — o
+escopo completo está na **PAMP-299** (estágio 7 do epic PAMP-288).
+
+**Até lá:** as artes temporárias são o fallback; nenhuma regra comercial depende da imagem.
+
+**Status:** pendência planejada · **Dono da decisão:** Lucas Pamplona (já aprovou a issue).
+
+---
+
 ## Notas de ambiguidade encontradas na documentação
 
 Itens que não são decisão comercial, mas que a documentação do epic supunha diferentes do
