@@ -2,7 +2,7 @@
 
 Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Maná Pizzas & Eventos. O atendente preenche os dados do evento, o app calcula os quatro planos comerciais e gera um PDF editorial — colorido ou preto e branco — pronto para ser enviado no WhatsApp.
 
-> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **53 arquivos / 555 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
+> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **57 arquivos / 595 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
 
 ## Quem usa
 
@@ -169,7 +169,7 @@ A mesma checagem vale para o Storage: com as regras publicadas, um envio anônim
 | `npm run build` | ✅ funciona | `tsc -b` (typecheck) + `vite build` para `dist/` |
 | `npm run preview` | ✅ funciona | Serve o `dist/` na porta **4173** |
 | `npm run lint` | ✅ funciona | `oxlint`; sai com código 0 |
-| `npm test` | ✅ funciona | `vitest run` — 53 arquivos, 555 casos |
+| `npm test` | ✅ funciona | `vitest run` — 57 arquivos, 595 casos |
 | `npm run test:watch` | ✅ funciona | Vitest em modo watch |
 | `npm run test:coverage` | ✅ funciona | Cobertura v8 com limiares por área (`vitest.config.ts`) |
 | `npm run test:ui` | ✅ funciona | Vitest UI (`@vitest/ui`) |
@@ -181,7 +181,7 @@ A mesma checagem vale para o Storage: com as regras publicadas, um envio anônim
 
 - **Unitários e de componente:** `tests/unit/` (`components/`, `contexts/`, `pages/`, `pdf/`, `services/`, `utils/` e arquivos na raiz), com setup compartilhado em `tests/setup.ts`. A configuração fica em `vitest.config.ts` (`jsdom`, `include: tests/**`, `exclude: e2e/`), separada do `vite.config.ts`.
 - **Cobertura:** `npm run test:coverage` (provider v8) com limiares por área (`utils`, `services`, `schemas`, `contexts`).
-- **E2E:** `@playwright/test` com `playwright.config.ts` (`testDir: e2e/`, porta 5180, Chromium). Specs: `e2e/{auth,editor,preview,history,required-fields,theme,mobile,navigation}.spec.ts`; o Vitest ignora `e2e/` e o Playwright ignora `tests/unit/`. O E2E roda sem projeto Firebase real: o `playwright.config.ts` liga `VITE_AUTH_E2E=true` e `VITE_FIRESTORE_E2E=true`, e o app usa auth e persistência em stubs (nunca ativos em produção). **Localmente** o Playwright reaproveita um dev server já aberto na porta 5180; se outro projeto estiver nela, o teste falha de forma confusa — rode em porta limpa com `PLAYWRIGHT_PORT=5181 npm run test:e2e` (ou `CI=1`). No CI não há reaproveitamento.
+- **E2E:** `@playwright/test` com `playwright.config.ts` (`testDir: e2e/`, porta 5180, Chromium). Specs: `e2e/{auth,editor,preview,history,required-fields,theme,mobile,navigation,ilha,pacotesImagens}.spec.ts`; o Vitest ignora `e2e/` e o Playwright ignora `tests/unit/`. O E2E roda sem projeto Firebase real: o `playwright.config.ts` liga `VITE_AUTH_E2E=true`, `VITE_FIRESTORE_E2E=true` e `VITE_STORAGE_E2E=true`, e o app usa auth, persistência e Storage em stubs (nunca ativos em produção). **Localmente** o Playwright reaproveita um dev server já aberto na porta 5180; se outro projeto estiver nela, o teste falha de forma confusa — rode em porta limpa com `PLAYWRIGHT_PORT=5181 npm run test:e2e` (ou `CI=1`). No CI não há reaproveitamento.
 - **CI:** `.github/workflows/ci.yml` roda `npm ci` → typecheck → lint → `npm test` → cobertura → instalação do Chromium → `test:e2e` → build.
 
 ```bash
