@@ -19,6 +19,11 @@ describe('PDF da Ilha — tabela e catálogo', () => {
     expect(pagePacotes).toContain('Não incluído no total')
   })
 
+  it('a página de pacotes usa a imagem configurada com fallback para a arte padrão', () => {
+    expect(pagePacotes).toContain('resolverImagemPacote')
+    expect(pagePacotes).not.toContain('pacote.imagem')
+  })
+
   it('o catálogo de itens cobre grupos, item por convidado e as regiões de deslocamento', () => {
     expect(pageCatalogo).toContain('itensPorGrupo')
     expect(pageCatalogo).toContain('bebidaLivreMinimoConvidados')

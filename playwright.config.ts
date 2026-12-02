@@ -43,6 +43,7 @@ export default defineConfig({
       ...process.env,
       VITE_AUTH_E2E: 'true',
       VITE_FIRESTORE_E2E: 'true',
+      VITE_STORAGE_E2E: 'true',
     } as Record<string, string>,
     reuseExistingServer: !process.env['CI'],
     timeout: 120_000,
