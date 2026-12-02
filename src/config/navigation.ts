@@ -31,15 +31,24 @@ export type NavItem = {
 
 export type NavSection = {
   id: string
+  /** Rótulo curto do grupo no menu lateral (ex.: o tipo de orçamento). */
   label: string
+  /** Eyebrow acima do rótulo (ex.: "Tipo de orçamento", "Módulos"). */
+  eyebrow?: string
   order: number
   items: readonly NavItem[]
 }
 
+export type NavMatch = {
+  section: NavSection
+  item: NavItem
+}
+
 export const NAVIGATION: readonly NavSection[] = [
   {
-    id: 'orcamento',
-    label: 'Orçamento',
+    id: 'tipo-rodizio',
+    label: 'Rodízio em casa',
+    eyebrow: 'Tipo de orçamento',
     order: 10,
     items: [
       {
@@ -74,6 +83,7 @@ export const NAVIGATION: readonly NavSection[] = [
   {
     id: 'gestao',
     label: 'Gestão',
+    eyebrow: 'Módulos',
     order: 20,
     items: [
       {
@@ -146,4 +156,33 @@ export function encontrarArea(id: string): NavItem | undefined {
   return NAVIGATION.flatMap((section) => section.items).find(
     (item) => item.id === id && item.children && item.children.length > 0,
   )
+}
+
+function pontuarRota(path: string, pathname: string): number {
+  if (path === '/') return pathname === '/' ? 1 : -1
+  if (pathname === path) return path.length + 1
+  if (pathname.startsWith(`${path}/`)) return path.length
+  return -1
+}
+
+/**
+ * Item de navegação correspondente à rota atual, junto da seção a que
+ * pertence. Usado no contexto do topo ("Tipo de orçamento · Editor").
+ */
+export function encontrarItemAtivo(pathname: string): NavMatch | undefined {
+  let melhor: { section: NavSection; item: NavItem; pontos: number } | undefined
+
+  for (const section of NAVIGATION) {
+    for (const item of section.items) {
+      const candidatos = [item, ...(item.children ?? [])]
+      for (const candidato of candidatos) {
+        const pontos = pontuarRota(candidato.path, pathname)
+        if (pontos > 0 && (!melhor || pontos > melhor.pontos)) {
+          melhor = { section, item: candidato, pontos }
+        }
+      }
+    }
+  }
+
+  return melhor ? { section: melhor.section, item: melhor.item } : undefined
 }

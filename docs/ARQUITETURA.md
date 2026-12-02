@@ -52,7 +52,7 @@ O detalhe importante: **o Editor só alimenta o estado**. Ele não calcula nem e
 | `src/main.tsx` | Cria a raiz React e importa os estilos globais (`fonts.scss`, `tokens.scss`, `global.scss`). |
 | `src/App.tsx` | Compõe `QueryClientProvider` → `ConfigProvider` → `AuthProvider` → `OrcamentoProvider` → `RouterProvider`, monta o `QueryClient` (staleTime, `refetchOnWindowFocus: false`, retry com backoff) e o componente de migração do `localStorage` legado para o Firestore. A árvore de rotas vem de `src/config/routes.ts`. |
 | `src/config/routes.ts` | **Registro de rotas.** Declara `/login` fora do shell e, sob `RequireAuth` + `AppShell`, `/` (Editor), `/preview` (lazy), `/history`, `/settings` e a área `/orcamentos` (índice = Histórico; `novo` = Editor) sob `AreaShell`. As URLs legadas continuam válidas. |
-| `src/config/navigation.ts` | **Registro de navegação.** Seções → itens (`id`, `label`, `path`, ícone Tabler, `order`, `requiresAuth`, `end`, `description`, `children`). O `AppShell` renderiza a navegação principal a partir daqui (filtrando por `requiresAuth` quando há usuário resolvido) e o `AreaShell` lê `children` para a subnavegação — adicionar um módulo é adicionar um item, sem editar o layout. |
+| `src/config/navigation.ts` | **Registro de navegação.** Seções (`id`, `label`, `eyebrow`, `order`) → itens (`id`, `label`, `path`, ícone Tabler, `order`, `requiresAuth`, `end`, `description`, `children`). As etapas ficam agrupadas sob o tipo de orçamento ("Rodízio em casa"); um segundo tipo entra como outra seção, sem alterar o layout. O `AppShell` renderiza a sidebar a partir daqui, filtra por `requiresAuth` e usa `encontrarItemAtivo` no contexto do topo; o `AreaShell` lê `children` para a subnavegação. Adicionar um módulo é adicionar um item. |
 | `src/components/AreaShell/` | Layout de área aninhada: cabeçalho (eyebrow, título e descrição), subnavegação acessível (`aria-label`, `aria-current` via `NavLink`) e `Outlet`. Repassa o outlet context do `AppShell` (`showSavedBadge`) e marca a página como "área ativa" (`AreaAtivaContext`), para o filho rebaixar o próprio título a `h2` e manter um único `h1`. Usado por `/orcamentos`. |
 | `vite.config.ts` | Plugin React, alias `@ → ./src` e CORS em dev/preview. |
 | `vitest.config.ts` | Testes unitários: `jsdom`, `tests/setup.ts`, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
@@ -69,6 +69,8 @@ O detalhe importante: **o Editor só alimenta o estado**. Ele não calcula nem e
 | `.env.example` | Modelo das variáveis de ambiente do Firebase (sem valores); `.env` e `.env.local` ficam fora do git. |
 
 O `Preview` é o único carregamento lazy; é ele quem puxa `@react-pdf/renderer` para um chunk separado.
+
+**Layout (estágio 4 do epic PAMP-288).** O `AppShell` é uma grade `--sidebar-width + 1fr`: a sidebar rola sozinha, mantém a identidade da marca e as seções do registro, e o conteúdo ocupa o restante. Abaixo de **1024px** a sidebar vira drawer fixed (`translateX`), com `visibility` para tirar os links do foco quando fechado, scrim, bloqueio do scroll do body, foco no primeiro item ao abrir e devolução do foco ao toggle no Esc. O topo mostra `seção → item` atual via `encontrarItemAtivo(location.pathname)`. As URLs legadas e a área aninhada continuam nas mesmas rotas.
 
 **Firebase (estágio 1 do epic PAMP-288).** O módulo `src/lib/firebase.ts` é a **única** porta de entrada do SDK. Ele não inicializa no import: `lerConfigFirebase` valida as seis variáveis e `obterFirebase` cria `app`/`auth`/`db` no primeiro acesso, de modo que build, testes e o próprio app não quebram antes de o projeto Firebase estar configurado. Nenhuma config é logada. Os estágios 2 (Auth) e 3 (Firestore) consomem `firebase.auth` e `firebase.db`.
 
@@ -182,7 +184,7 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 
 | Componente | Consumido por | Papel |
 |---|---|---|
-| `AppShell` | `App.tsx` | Shell com header, navegação gerada pelo registro, menu responsivo (celular), badge "Salvo" e toggle de tema (ícones `IconSun`/`IconMoon`); provê `showSavedBadge` via outlet context. |
+| `AppShell` | `App.tsx` | Shell com **sidebar fixa no desktop** (seções/itens do registro, conta, tema e contexto da página no topo), **drawer off-canvas abaixo de 1024px** (abre pelo botão, fecha com Esc/clique fora/navegação, foco gerenciado), badge "Salvo", skip link e tema. Provê `showSavedBadge` via outlet context. A conta/logout vive em `AuthActions.tsx` para manter o shell enxuto. |
 | `AreaShell` | rota `/orcamentos` | Cabeçalho + subnavegação da área, lidos do registro de navegação, e `Outlet` para a página filha. |
 | `NumberStepper` | `GuestBreakdown` | Stepper acessível com `min`/`max`/`step`, `aria-live` e tamanhos `md`/`lg`. |
 | `GuestBreakdown` | `EditorConvidados` | Três steppers (adultos, 0–4, 5–9) e total de convidados/pizzas. |
@@ -202,8 +204,8 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | Caminho | Conteúdo |
 |---|---|
 | `tests/setup.ts` | Importa `@testing-library/jest-dom/vitest`. |
-| `tests/unit/` | **47 arquivos / 511 casos** com Vitest: domínio (`money`, `calculo`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`), providers (`contexts/`), registros (`config/navigation`), além do smoke de `App` e do teste de estrutura. |
-| `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, menu mobile e URLs antigas) e `helpers.ts`. |
+| `tests/unit/` | **47 arquivos / 514 casos** com Vitest: domínio (`money`, `calculo`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`), providers (`contexts/`), registros (`config/navigation`), além do smoke de `App` e do teste de estrutura. |
+| `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, sidebar desktop, drawer em 900px, breakpoint 1024/1180 e URLs antigas) e `helpers.ts`. |
 | `vitest.config.ts` | Configuração do Vitest: `jsdom`, setup, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | Configuração do E2E: `testDir: e2e/`, porta 5180 (ou `PLAYWRIGHT_PORT`), Chromium, trace/screenshot em falha e `webServer` próprio. |
 | `.github/workflows/ci.yml` | CI: `npm ci` → typecheck → lint → `npm test` → cobertura → Chromium → `test:e2e` → build. |

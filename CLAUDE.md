@@ -32,7 +32,7 @@ Use **npm** (há `package-lock.json`; instale com `npm ci`).
 
 ```text
 src/
-├── components/   # reutilizáveis: uma pasta por componente (index.tsx + styles.module.scss)
+├── components/   # reutilizáveis: uma pasta por componente (index.tsx + styles.module.scss); AppShell = sidebar + drawer
 ├── config/       # registros de navegação (navigation.ts) e de rotas (routes.ts)
 ├── contexts/     # providers React e contextos (ConfigProvider, OrcamentoProvider, reducers)
 ├── hooks/        # hooks de consumo: useOrcamento, useOrcamentos (React Query), useConfig, useTheme
@@ -67,7 +67,8 @@ docs/             # documentação do projeto
 
 ## Como adicionar uma página, um item de navegação ou uma área
 
-- **Página nova:** crie `src/pages/NomeDaPagina/` (`index.tsx` + `styles.module.scss`) e registre a rota em `src/config/routes.ts`. Se a página for um módulo de navegação, adicione **um item** em `src/config/navigation.ts` (seção → item com `id`, `label`, `path`, ícone Tabler, `order`, `requiresAuth`). O `AppShell` renderiza a partir do registro — **não** hardcode links no componente.
+- **Página nova:** crie `src/pages/NomeDaPagina/` (`index.tsx` + `styles.module.scss`) e registre a rota em `src/config/routes.ts`. Se a página for um módulo de navegação, adicione **um item** em `src/config/navigation.ts` (seção → item com `id`, `label`, `path`, ícone Tabler, `order`, `requiresAuth`). O `AppShell` renderiza a sidebar a partir do registro — **não** hardcode links no componente.
+- **Novo tipo de orçamento:** crie uma **seção** (`eyebrow: 'Tipo de orçamento'`, `label` do tipo) com as etapas daquele tipo. A sidebar e o drawer leem o registro; não é preciso mexer no layout. O topo usa `encontrarItemAtivo` para mostrar seção → item.
 - **Área aninhada:** adicione em `navigation.ts` um item com `description` e `children` (a subnavegação) e registre em `routes.ts` uma rota com `element: createElement(AreaShell, { areaId: '<id do item>' })` e as rotas filhas. O `AreaShell` monta o cabeçalho, a subnavegação e o `Outlet`; o item ativo recebe `aria-current` do `NavLink`.
 - **Compatibilidade:** URLs antigas (`/`, `/preview`, `/history`, `/settings`) não podem quebrar. Ao mover uma rota, mantenha a antiga (rota ou redirecionamento) e atualize o E2E.
 

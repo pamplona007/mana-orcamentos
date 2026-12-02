@@ -2,7 +2,7 @@
 
 Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Maná Pizzas & Eventos. O atendente preenche os dados do evento, o app calcula os quatro planos comerciais e gera um PDF editorial — colorido ou preto e branco — pronto para ser enviado no WhatsApp.
 
-> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **47 arquivos / 511 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
+> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **47 arquivos / 514 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
 
 ## Quem usa
 
@@ -127,7 +127,7 @@ O `firebase.json` já aponta para o `firestore.rules`. Se o repositório tiver u
 | `npm run build` | ✅ funciona | `tsc -b` (typecheck) + `vite build` para `dist/` |
 | `npm run preview` | ✅ funciona | Serve o `dist/` na porta **4173** |
 | `npm run lint` | ✅ funciona | `oxlint`; sai com código 0 |
-| `npm test` | ✅ funciona | `vitest run` — 47 arquivos, 511 casos |
+| `npm test` | ✅ funciona | `vitest run` — 47 arquivos, 514 casos |
 | `npm run test:watch` | ✅ funciona | Vitest em modo watch |
 | `npm run test:coverage` | ✅ funciona | Cobertura v8 com limiares por área (`vitest.config.ts`) |
 | `npm run test:ui` | ✅ funciona | Vitest UI (`@vitest/ui`) |
@@ -160,7 +160,7 @@ mana-orcamentos/
 ├── design/                # decisões de design (commit sheet da direção visual)
 ├── public/                # assets estáticos web: fontes (.woff2), imagens e logo
 ├── src/
-│   ├── components/        # componentes reutilizáveis, um por pasta (inclui AppShell, AreaShell, RequireAuth, SessionLoading e LoginBrandPanel)
+│   ├── components/        # componentes reutilizáveis, um por pasta (inclui AppShell com sidebar, AreaShell, RequireAuth, SessionLoading e LoginBrandPanel)
 │   ├── config/            # registros de navegação e de rotas (áreas aninhadas)
 │   ├── contexts/          # providers React: ConfigProvider, OrcamentoProvider, AuthProvider
 │   ├── hooks/             # apenas hooks de consumo: useOrcamento, useConfig, useTheme, useAuth
@@ -198,7 +198,16 @@ Detalhamento de cada camada, fluxo de dados e dívidas técnicas: **[docs/ARQUIT
 3. **Histórico** (`/history`) — lista os orçamentos **do usuário autenticado, lidos do Firestore**, por mês, com status, busca por cliente e ações de abrir, reenviar no WhatsApp, duplicar e excluir.
 4. **Configurações** (`/settings`) — empresa, validade, padrões do editor, template de WhatsApp, preços dos planos, adicionais/pagamento, textos da capa e cardápio do PDF; exportar/importar a configuração em JSON e restaurar o padrão.
 
-A área **Orçamentos** (`/orcamentos`) reúne a lista (o mesmo Histórico) e o **Novo orçamento** (o mesmo Editor) com uma subnavegação própria. As URLs antigas continuam válidas e a navegação principal é gerada a partir de `src/config/navigation.ts` — um módulo novo é um item no registro, sem editar o `AppShell`.
+A área **Orçamentos** (`/orcamentos`) reúne a lista (o mesmo Histórico) e o **Novo orçamento** (o mesmo Editor) com uma subnavegação própria. As URLs antigas continuam válidas.
+
+## Navegação e layout
+
+O app usa uma **barra lateral fixa no desktop** e um **drawer off-canvas no celular/tablet** (abaixo de 1024px), aberto pelo botão de menu. Tudo é gerado a partir de `src/config/navigation.ts`: seções com `eyebrow` + `label` e itens (ícone, path, ordem, `requiresAuth`). As etapas do orçamento (Editor, Preview, Histórico) ficam agrupadas sob o **tipo de orçamento** ("Rodízio em casa"); quando entrar um segundo tipo, ele vira outra seção do mesmo registro, sem inchar uma barra horizontal.
+
+- **Adicionar um item:** um objeto no registro. O `AppShell` renderiza, não há link hardcoded.
+- **Área aninhada:** o item pode ter `children`, e a rota usa `AreaShell` para o cabeçalho + subnavegação.
+- **Ativo:** `aria-current="page"` no `NavLink`; o topo mostra a seção e o item atual.
+- **Drawer:** abre com foco no primeiro item, fecha com **Esc** (devolvendo o foco ao botão), com clique fora ou ao navegar; `aria-expanded`/`aria-controls` e fundo bloqueado enquanto aberto.
 
 O orçamento **só é persistido quando o atendente clica em "Salvar"** no Preview, e vai para o **Firestore** do usuário logado. Os orçamentos são lidos do servidor via **React Query**; a configuração da pizzaria e o tema continuam no `localStorage` conforme abaixo.
 
