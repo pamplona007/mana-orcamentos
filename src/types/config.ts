@@ -4,6 +4,7 @@ import {
   DESCONTO_AVISTA,
   LIMITE_KM_DESLOCAMENTO,
   PARCELAS,
+  PRECOS_ILHA,
   PRECOS_PLANOS,
 } from '@/services/precos'
 
@@ -69,11 +70,40 @@ export type ConfigPdfCardapio = {
   docesCustomizados: string[]
 }
 
+/** Preços editáveis do tipo "Ilha de pizzas" (espelha `PRECOS_ILHA`). */
+export type ConfigPdfIlha = {
+  itens: {
+    pizza: number
+    bebidaLivrePorConvidado: number
+    bebidaLivreMinimo: number
+    bebidaLivreMinimoConvidados: number
+    entrada: number
+    barraca50: number
+    barraca80: number
+    barraca120: number
+    refrigerante: number
+    suco: number
+    pizzaiolo: number
+    ajudante: number
+    garcom: number
+  }
+  deslocamento: {
+    fortaleza: number
+    eusebio: number
+  }
+  pacotes: {
+    lanchinhos: number
+    acaiEssencial: number
+    acaiPremium: number
+  }
+}
+
 export type ConfigPdf = {
   precos: ConfigPdfPrecos
   adicionais: ConfigPdfAdicionais
   capa: ConfigPdfCapa
   cardapio: ConfigPdfCardapio
+  ilha: ConfigPdfIlha
 }
 
 export type Config = {
@@ -162,6 +192,11 @@ export const CONFIG_DEFAULT: Config = {
     cardapio: {
       salgadosCustomizados: [],
       docesCustomizados: [],
+    },
+    ilha: {
+      itens: { ...PRECOS_ILHA.itens },
+      deslocamento: { ...PRECOS_ILHA.deslocamento },
+      pacotes: { ...PRECOS_ILHA.pacotes },
     },
   },
 }

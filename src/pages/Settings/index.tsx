@@ -9,6 +9,7 @@ import { SettingsPadroes } from '@/components/SettingsPadroes'
 import { SettingsMensagem } from '@/components/SettingsMensagem'
 import { SettingsPrecos } from '@/components/SettingsPrecos'
 import { SettingsAdicionais } from '@/components/SettingsAdicionais'
+import { SettingsIlha } from '@/components/SettingsIlha'
 import { SettingsCapa } from '@/components/SettingsCapa'
 import { SettingsCardapio } from '@/components/SettingsCardapio'
 import styles from './styles.module.scss'
@@ -30,6 +31,7 @@ export function Settings() {
         <SettingsMensagem />
         <SettingsPrecos />
         <SettingsAdicionais />
+        <SettingsIlha />
         <SettingsCapa />
         <SettingsCardapio />
       </div>

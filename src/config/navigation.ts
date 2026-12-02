@@ -54,7 +54,7 @@ export const NAVIGATION: readonly NavSection[] = [
       {
         id: 'editor',
         label: 'Editor',
-        path: '/',
+        path: '/rodizio',
         icon: IconPencil,
         order: 10,
         requiresAuth: true,
@@ -63,7 +63,7 @@ export const NAVIGATION: readonly NavSection[] = [
       {
         id: 'preview',
         label: 'Preview',
-        path: '/preview',
+        path: '/rodizio/preview',
         icon: IconEye,
         order: 20,
         requiresAuth: true,
@@ -72,7 +72,42 @@ export const NAVIGATION: readonly NavSection[] = [
       {
         id: 'historico',
         label: 'Histórico',
-        path: '/history',
+        path: '/rodizio/historico',
+        icon: IconHistory,
+        order: 30,
+        requiresAuth: true,
+        end: true,
+      },
+    ],
+  },
+  {
+    id: 'tipo-ilha',
+    label: 'Ilha de pizzas',
+    eyebrow: 'Tipo de orçamento',
+    order: 20,
+    items: [
+      {
+        id: 'ilha-editor',
+        label: 'Editor',
+        path: '/ilha',
+        icon: IconPencil,
+        order: 10,
+        requiresAuth: true,
+        end: true,
+      },
+      {
+        id: 'ilha-preview',
+        label: 'Preview',
+        path: '/ilha/preview',
+        icon: IconEye,
+        order: 20,
+        requiresAuth: true,
+        end: true,
+      },
+      {
+        id: 'ilha-historico',
+        label: 'Histórico',
+        path: '/ilha/historico',
         icon: IconHistory,
         order: 30,
         requiresAuth: true,
@@ -84,7 +119,7 @@ export const NAVIGATION: readonly NavSection[] = [
     id: 'gestao',
     label: 'Gestão',
     eyebrow: 'Módulos',
-    order: 20,
+    order: 30,
     items: [
       {
         id: 'orcamentos',
@@ -94,7 +129,7 @@ export const NAVIGATION: readonly NavSection[] = [
         order: 10,
         requiresAuth: true,
         description:
-          'Todos os orçamentos salvos e a entrada para um novo. O tipo de orçamento escolhido aqui define a página de edição.',
+          'Todos os orçamentos salvos, com filtro por tipo. Para criar um novo, abra o Editor do tipo na navegação.',
         children: [
           {
             id: 'orcamentos-lista',

@@ -1,6 +1,6 @@
 import { Document } from '@react-pdf/renderer'
 import './fonts'
-import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
+import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 import { PageCapa } from './pages/PageCapa'
 import { PageCardapio } from './pages/PageCardapio'
@@ -9,7 +9,7 @@ import { PageUnidade } from './pages/PageUnidade'
 import { PageCondicoes } from './pages/PageCondicoes'
 
 export type OrcamentoPDFProps = {
-  orcamento: Orcamento
+  orcamento: OrcamentoRodizio
   totais: TotaisPorPlano
   validadeISO: string
   config: Config

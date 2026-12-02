@@ -9,7 +9,7 @@ import {
   textoBonusDeslocamento,
 } from '../utils'
 import { PAGE_COMPARATIVO_STYLES } from './PageComparativo.styles'
-import type { Orcamento, TotaisPorPlano, PlanoId } from '@/types/orcamento'
+import type { OrcamentoRodizio, TotaisPorPlano, PlanoId } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 
 const PLANO_IDS: PlanoId[] = ['premium', 'livre-bebida', 'livre-sem-bebida']
@@ -22,7 +22,7 @@ const PLANO_IMAGES: Record<PlanoId, string> = {
 }
 
 export type PageComparativoProps = {
-  orcamento: Orcamento
+  orcamento: OrcamentoRodizio
   totais: TotaisPorPlano
   validadeISO: string
   config: Config

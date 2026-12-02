@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider, useQueryClient } from '@tanstack/reac
 import { appRoutes } from '@/config/routes'
 import { AuthProvider } from '@/contexts/AuthProvider'
 import { OrcamentoProvider } from '@/contexts/OrcamentoProvider'
+import { IlhaProvider } from '@/contexts/IlhaProvider'
 import { ConfigProvider } from '@/contexts/ConfigProvider'
 import { useAuth } from '@/hooks/useAuth'
 import { orcamentosQueryKey } from '@/hooks/useOrcamentos'
@@ -63,8 +64,10 @@ export function App() {
       <ConfigProvider>
         <AuthProvider>
           <OrcamentoProvider>
-            <MigracaoOrcamentos />
-            <RouterProvider router={router} />
+            <IlhaProvider>
+              <MigracaoOrcamentos />
+              <RouterProvider router={router} />
+            </IlhaProvider>
           </OrcamentoProvider>
         </AuthProvider>
       </ConfigProvider>

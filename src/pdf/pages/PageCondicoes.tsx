@@ -2,12 +2,12 @@ import { Page, View, Text } from '@react-pdf/renderer'
 import { PDF_THEME, type PdfTheme } from '../styles'
 import { pdfData, textoCondicaoReserva } from '../utils'
 import { PAGE_CONDICOES_STYLES } from './PageCondicoes.styles'
-import type { Orcamento, TotaisPorPlano } from '@/types/orcamento'
+import type { OrcamentoBase, TotaisIlha, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 
 export type PageCondicoesProps = {
-  orcamento: Orcamento
-  totais: TotaisPorPlano
+  orcamento: OrcamentoBase
+  totais?: TotaisPorPlano | TotaisIlha
   validadeISO: string
   config: Config
   theme?: PdfTheme

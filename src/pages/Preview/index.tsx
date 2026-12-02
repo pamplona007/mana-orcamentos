@@ -9,7 +9,7 @@ import { formatarData } from '@/utils/datas'
 import { dataValidade } from '@/utils/validade'
 import { assinaturaOrcamento, verificarDownload } from '@/utils/orcamento'
 import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
-import type { OrcamentoSalvo } from '@/services/orcamentos'
+import type { OrcamentoSalvoRodizio } from '@/services/orcamentos'
 import { useSalvarOrcamento } from '@/hooks/useOrcamentos'
 import type { AppShellCtx } from '@/components/AppShell'
 import { PreviewActions } from '@/components/PreviewActions'
@@ -22,7 +22,7 @@ export function Preview() {
   const { config } = useConfig()
   const shellCtx = useOutletContext<AppShellCtx | null>()
   const salvar = useSalvarOrcamento()
-  const [salvo, setSalvo] = useState<OrcamentoSalvo | null>(null)
+  const [salvo, setSalvo] = useState<OrcamentoSalvoRodizio | null>(null)
   // Trava síncrona contra duplo clique: o primeiro save ainda não tem id
   // (geramos um UUID por chamada), então duas chamadas criariam dois documentos.
   const salvandoRef = useRef(false)
@@ -100,6 +100,7 @@ export function Preview() {
       { ...toOrcamento(salvoAtual?.id), totais: totaisPorPlano },
       {
         onSuccess: (novo) => {
+          if (novo.tipo !== 'rodizio') return
           setSalvo(novo)
           shellCtx?.showSavedBadge()
         },
@@ -113,7 +114,7 @@ export function Preview() {
   return (
     <div className={styles.wrap}>
       <header className={styles.headerBar}>
-        <Link to="/" className={styles.backLink} aria-label="Voltar ao editor">
+        <Link to="/rodizio" className={styles.backLink} aria-label="Voltar ao editor">
           <IconArrowLeft size={16} aria-hidden="true" />
           Voltar e ajustar
         </Link>

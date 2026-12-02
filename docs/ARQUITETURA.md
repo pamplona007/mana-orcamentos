@@ -6,7 +6,7 @@ Para regras de cálculo com fórmula e exemplos, ver [REGRAS-DE-NEGOCIO.md](REGR
 
 ## Visão em 30 segundos
 
-- **100% client-side.** Vite + React 19 + TypeScript servem uma SPA com as rotas legadas (`/`, `/preview`, `/history`, `/settings`, além de `/login` fora do shell) e a área aninhada `/orcamentos/**`. Não há servidor de aplicação nem API própria; o **Firebase** é o backend: o **Auth** protege as rotas e o **Firestore** guarda os orçamentos do usuário.
+- **100% client-side.** Vite + React 19 + TypeScript servem uma SPA com dois tipos de orçamento — **Rodízio em casa** (`/rodizio`, `/rodizio/preview`, `/rodizio/historico`) e **Ilha de pizzas** (`/ilha`, `/ilha/preview`, `/ilha/historico`) —, a área aninhada `/orcamentos/**` e `/settings`. As URLs legadas (`/`, `/preview`, `/history`) redirecionam para o rodízio. Não há servidor de aplicação nem API própria; o **Firebase** é o backend: o **Auth** protege as rotas e o **Firestore** guarda os orçamentos do usuário.
 - **Servidor no Firestore; o rascunho é local.** O orçamento em edição vive em um `useReducer`; o histórico é **estado de servidor**, lido do Firestore via **React Query** (escopado por `uid` e invalidado a cada mutação). A sessão é resolvida pelo `AuthProvider` (`onAuthStateChanged` + persistência local); só a configuração e o tema continuam no `localStorage`.
 - **O número é calculado no cliente**, em `src/utils/calculo.ts`, a partir dos preços da configuração.
 - **O PDF é o produto.** `@react-pdf/renderer` monta um documento colorido e outro preto e branco a partir das mesmas páginas e dos mesmos totais.
@@ -51,8 +51,8 @@ O detalhe importante: **o Editor só alimenta o estado**. Ele não calcula nem e
 | `index.html` | Documento HTML, tema escuro inicial, título e favicon (`/logo-mana.png`). |
 | `src/main.tsx` | Cria a raiz React e importa os estilos globais (`fonts.scss`, `tokens.scss`, `global.scss`). |
 | `src/App.tsx` | Compõe `QueryClientProvider` → `ConfigProvider` → `AuthProvider` → `OrcamentoProvider` → `RouterProvider`, monta o `QueryClient` (staleTime, `refetchOnWindowFocus: false`, retry com backoff) e o componente de migração do `localStorage` legado para o Firestore. A árvore de rotas vem de `src/config/routes.ts`. |
-| `src/config/routes.ts` | **Registro de rotas.** Declara `/login` fora do shell e, sob `RequireAuth` + `AppShell`, `/` (Editor), `/preview` (lazy), `/history`, `/settings` e a área `/orcamentos` (índice = Histórico; `novo` = Editor) sob `AreaShell`. As URLs legadas continuam válidas. |
-| `src/config/navigation.ts` | **Registro de navegação.** Seções (`id`, `label`, `eyebrow`, `order`) → itens (`id`, `label`, `path`, ícone Tabler, `order`, `requiresAuth`, `end`, `description`, `children`). As etapas ficam agrupadas sob o tipo de orçamento ("Rodízio em casa"); um segundo tipo entra como outra seção, sem alterar o layout. O `AppShell` renderiza a sidebar a partir daqui, filtra por `requiresAuth` e usa `encontrarItemAtivo` no contexto do topo; o `AreaShell` lê `children` para a subnavegação. Adicionar um módulo é adicionar um item. |
+| `src/config/routes.ts` | **Registro de rotas.** Declara `/login` fora do shell e, sob `RequireAuth` + `AppShell`, `/rodizio` (Editor), `/rodizio/preview` (lazy), `/rodizio/historico`, `/ilha` (Editor da Ilha), `/ilha/preview` (lazy), `/ilha/historico`, `/settings` e a área `/orcamentos` (índice = Histórico global; `novo` = Editor do rodízio) sob `AreaShell`. `/`, `/preview` e `/history` são redirecionamentos para as rotas do rodízio. |
+| `src/config/navigation.ts` | **Registro de navegação.** Seções (`id`, `label`, `eyebrow`, `order`) → itens (`id`, `label`, `path`, ícone Tabler, `order`, `requiresAuth`, `end`, `description`, `children`). As etapas ficam agrupadas por tipo de orçamento — **Rodízio em casa** (`tipo-rodizio`) e **Ilha de pizzas** (`tipo-ilha`) —; adicionar um terceiro tipo é acrescentar outra seção, sem alterar o layout. O `AppShell` renderiza a sidebar a partir daqui, filtra por `requiresAuth` e usa `encontrarItemAtivo` no contexto do topo; o `AreaShell` lê `children` para a subnavegação. Adicionar um módulo é adicionar um item. |
 | `src/components/AreaShell/` | Layout de área aninhada: cabeçalho (eyebrow, título e descrição), subnavegação acessível (`aria-label`, `aria-current` via `NavLink`) e `Outlet`. Repassa o outlet context do `AppShell` (`showSavedBadge`) e marca a página como "área ativa" (`AreaAtivaContext`), para o filho rebaixar o próprio título a `h2` e manter um único `h1`. Usado por `/orcamentos`. |
 | `vite.config.ts` | Plugin React, alias `@ → ./src` e CORS em dev/preview. |
 | `vitest.config.ts` | Testes unitários: `jsdom`, `tests/setup.ts`, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
@@ -82,11 +82,12 @@ O `Preview` é o único carregamento lazy; é ele quem puxa `@react-pdf/renderer
 |---|---|---|
 | Editor | `src/pages/Editor/index.tsx` (34 linhas) | Compõe as seções (`EditorSection`) e delega cada bloco aos componentes `Editor*`. Não exibe totais. |
 | Preview | `src/pages/Preview/index.tsx` (133 linhas) | Resumo, viewer do PDF, download colorido e P&B, link do WhatsApp e "Salvar". |
-| Histórico | `src/pages/History/index.tsx` (113 linhas) | Agrupa por mês, busca por cliente, e delega cada item a `HistoryItem`. |
+| Histórico | `src/pages/History/index.tsx` | Agrupa por mês, busca por cliente, filtra por tipo (na lista global) e delega cada item a `HistoryItem`. As variantes `HistoryRodizio`/`HistoryIlha` fixam o tipo nas seções da navegação. |
+| Ilha de pizzas | `src/pages/Ilha/index.tsx` + `Catalogo.tsx`, `CamposBasicos.tsx`, `Resumo.tsx`, `Preview.tsx` | Editor item a item (quantidade por item, pacotes com imagem, região de deslocamento) com resumo ao vivo; Preview com PDF próprio e salvar no histórico. |
 | Configurações | `src/pages/Settings/index.tsx` (38 linhas) | Compõe as nove seções `Settings*`; a sanitização da config na leitura também acontece aqui. |
 | Área de orçamentos | `/orcamentos` (`AreaShell`) | Área aninhada com subnavegação: **Lista** (o `History`) e **Novo orçamento** (o `Editor`). É o ponto de entrada para o segundo tipo de orçamento (estágio 6 do epic PAMP-288), que entra como novo item no registro. |
 
-As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig` (e por `src/services/orcamentos` no caso de Histórico, que lê a lista diretamente).
+As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e `useIlha`/`useConfig` (Ilha) — e por `src/services/orcamentos` no caso de Histórico, que lê a lista diretamente.
 
 ### 3. Estado da aplicação (`src/contexts/` e `src/hooks/`)
 
@@ -98,6 +99,8 @@ As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig`
 | `src/contexts/ConfigProvider.tsx` | Provider da configuração da pizzaria. Estado espelhado no `localStorage`, setters por seção, `reset`, `exportar`, `importar`, e sincronização entre abas pelo evento `storage`. |
 | `src/contexts/configContext.ts` | `ConfigContext`, o tipo `ConfigCtx` e a chave `CONFIG_STORAGE_KEY`. |
 | `src/hooks/useOrcamento.ts` | Hook de consumo do `OrcamentoContext`. Reexporta os tipos `State`/`LoadableState` de `src/types/orcamento.ts` (`:4`). |
+| `src/contexts/IlhaProvider.tsx` / `ilhaReducer.ts` / `ilhaContext.ts` | Provider do editor da Ilha: `useReducer` com `setItemQtd`, `setPacoteQtd`, `setRegiao` além dos campos comuns; expõe `TotaisIlha` memoizado (de `calcularTotaisIlha`) e `toOrcamento(id?)` → `OrcamentoIlha`. Reseta o rascunho no logout externo. |
+| `src/hooks/useIlha.ts` | Hook de consumo do `IlhaContext`. |
 | `src/hooks/useConfig.ts` | Hook de consumo do `ConfigContext`. |
 | `src/hooks/useTheme.ts` | Tema claro/escuro persistido em `mana:theme`, aplicado como `data-theme` e `colorScheme` no `<html>`. |
 | `src/hooks/useDrawerFocus.ts` | Foco do drawer: bloqueia o scroll, foca o primeiro item no frame seguinte (quando o drawer já está visível), contém o Tab com wrap dentro da sidebar e devolve o foco ao botão no Esc. Combinado com `inert` no conteúdo enquanto aberto. |
@@ -112,6 +115,8 @@ As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig`
 | Módulo | Responsabilidade |
 |---|---|
 | `src/utils/calculo.ts` | `precoPlano`, `calcularSubtotal` por plano e `calcularTotais` (subtotal → + deslocamento → − desconto → total; à vista e parcelas vêm de `config.pdf.adicionais`). Reexporta `calcularConvidados`, `calcularPizzasSugeridas` e `dataValidade` para manter a API pública. |
+| `src/utils/calculoIlha.ts` | Motor do tipo Ilha: soma `quantidade × valor unitário` dos itens e pacotes, aplica a bebida livre (por convidado com piso), soma o deslocamento por região **antes** do desconto e deriva à vista/parcelas. Puro, independente do motor do rodízio. |
+| `src/utils/historico.ts` | `totalAvistaDoOrcamento` (lê o total certo conforme o `tipo`) e `ROTULO_TIPO`. |
 | `src/utils/convidados.ts` | `calcularConvidados` (`:7-12`), `calcularPizzasSugeridas` (`:14-16`) e os multiplicadores `MULTIPLICADOR_CRIANCA_5A9`/`MULTIPLICADOR_CRIANCA_0A4` (`:4-5`). |
 | `src/utils/validade.ts` | `dataValidade` (`:1-5`), data + horas de validade. |
 | `src/utils/datas.ts` | `MESES` (`:1-4`), `formatarMes` (`:6-9`) e `formatarData` (`:11-21`, data por extenso em pt-BR). |
@@ -129,7 +134,8 @@ As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig`
 
 | Módulo | Responsabilidade |
 |---|---|
-| `src/services/precos.ts` | **Origem única dos números comerciais** (preços, adicionais, desconto à vista, parcelas, limite de km e fator de pizzas): `PRECOS_PLANOS` (4 planos × `parcelado`), `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA`, `DESCONTO_AVISTA`, `PARCELAS`, `LIMITE_KM_DESLOCAMENTO`, `BATE_LIMITE_HORAS` e `PIZZAS_POR_CONVIDADO`. |
+| `src/services/precos.ts` | **Origem única dos números comerciais** (preços, adicionais, desconto à vista, parcelas, limite de km e fator de pizzas): `PRECOS_PLANOS` (4 planos × `parcelado`), `PRECOS_ILHA` (itens, deslocamento e pacotes do segundo tipo), `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA`, `DESCONTO_AVISTA`, `PARCELAS`, `LIMITE_KM_DESLOCAMENTO`, `BATE_LIMITE_HORAS` e `PIZZAS_POR_CONVIDADO`. |
+| `src/services/ilha.ts` | Catálogo do tipo Ilha: `ITENS_ILHA` (rótulos, descrições, unidade e grupo), `PACOTES_ILHA` (composição e imagem temporária), `REGIOES_ILHA`, `ILHA_VAZIA`, `precoItemIlha` e `normalizarIlha` (leitura tolerante de documentos antigos/parciais). |
 | `src/services/planos.ts` | Os quatro planos: id, nome, tagline, descrição, ícone, cor, preços parcelados (derivados de `precos.ts`), inclusos e (no Premium) destaques. Também exporta `PLANO_POR_ID`, `descricaoDeslocamento` (texto do toggle derivado de `config.pdf.adicionais.limiteKmDeslocamento`) e `OPCIONAIS` (rótulos e descrições exibidos no Editor; o valor do deslocamento vem da config). O bônus de deslocamento é **global**, não é campo do plano. |
 | `src/services/cardapio.ts` | **Origem única dos sabores**: `SABORES` (21 salgados, 6 doces e 8 premium) e as listas derivadas `SABORES_SALGADOS`, `SABORES_DOCES` e `SABORES_PREMIUM`. Consumido pelo PDF e por `planos.ts`. |
 
@@ -143,7 +149,7 @@ Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` s
 | `src/services/firestoreOrcamentos.ts` | Firestore `users/{uid}/orcamentos/{id}` | Implementação real com `getDocs`/`getDoc`/`setDoc`/`deleteDoc`, sempre escopada pelo `uid`. Expõe `ServicoOrcamentos` (listar, obter, salvar, remover, duplicar, migrarLocais) e escolhe o stub `criarServicoOrcamentosE2E` (localStorage, escopado por `uid`) quando `VITE_FIRESTORE_E2E=true` em dev. A migração importa o legado uma vez por navegador e marca `mana-orcamentos:migrado`. |
 | `src/services/orcamentos.ts` | `mana-orcamentos:v1` | **Legado** (localStorage): `listarOrcamentos`, `obterOrcamento`, `salvarOrcamento`, `removerOrcamento` e `duplicarOrcamento`. Só é lido pela migração; nenhuma tela escreve mais aqui. `OrcamentoSalvo` continua definido neste módulo e é importado pela camada do Firestore. |
 
-`OrcamentoSalvo = Orcamento & { totais: TotaisPorPlano }` (`:3-5`): o histórico guarda **um retrato dos totais** no momento em que foi salvo, não recalcula ao abrir. Reabrir carrega o `Orcamento` (sem os totais) no provider e o cálculo é refeito com a config atual — por isso um orçamento antigo pode exibir números diferentes dos gravados.
+`OrcamentoSalvo` é uma união discriminada por `tipo`: `OrcamentoSalvoRodizio` (totais = `TotaisPorPlano`) ou `OrcamentoSalvoIlha` (totais = `TotaisIlha`). `normalizarOrcamentoSalvo` valida o documento e lê documentos antigos **sem `tipo`** como `'rodizio'`. O histórico guarda **um retrato dos totais** no momento em que foi salvo, não recalcula ao abrir. Reabrir carrega o `Orcamento` (sem os totais) no provider e o cálculo é refeito com a config atual — por isso um orçamento antigo pode exibir números diferentes dos gravados.
 
 ### 7. Camada PDF (`src/pdf/`)
 
@@ -154,6 +160,8 @@ Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` s
 | `src/pdf/utils.ts` | Helpers do PDF: `PLANO_TOTAL_KEY` (`:11-16`), `contarSabores`, `pessoasPorPizzaTexto`, `linhaDesconto`, `textoBonusDeslocamento`, `resumoUnidade` (`:70-86`), `textoCondicaoReserva`, `textoCalculoUnidade`, `pdfFormatBRL` (`:52-55`, monta `cifrao`/`inteiro`/`centavos` a partir de `formatBRLCompact`) e `pdfData` (`:9`, reexporta `formatarData` de `src/utils/datas.ts`). |
 | `src/pdf/OrcamentoPDF.tsx` | Documento colorido: Capa → Cardápio → Comparativo → Unidade → Condições. |
 | `src/pdf/OrcamentoPDFPrint.tsx` | Documento P&B: as **mesmas** páginas, recebendo `theme={PRINT_THEME}`. |
+| `src/pdf/OrcamentoIlhaPDF.tsx` / `OrcamentoIlhaPDFPrint.tsx` | Documento próprio do tipo Ilha: Capa → Tabela de itens contratados (itens + pacotes) → Catálogo de itens → Catálogo de pacotes (todos, com contratados destacados) → Condições (página compartilhada). Variante P&B recebe `PRINT_THEME`. |
+| `src/pdf/pages/PageIlhaCapa.tsx`, `PageIlhaItens.tsx`, `PageIlhaCatalogo.tsx`, `PageIlhaPacotes.tsx` (+ `.styles.ts`) | Capa adaptada; tabela `Item / Qtd. / Valor indiv. / Total` com itens + pacotes contratados e totais; catálogo de todos os itens/faixas/deslocamento; catálogo dos três pacotes (contratados com selo e total, demais como oferta) com as artes temporárias e o preço renderizado da config. |
 | `src/pdf/pages/*.tsx` | As cinco páginas únicas, compartilhadas pelas duas variantes via prop `theme`: Capa 127, Cardápio 102, Comparativo 126, Unidade 128, Condições 88 linhas. |
 | `src/pdf/pages/*.styles.ts` | As fábricas de `StyleSheet` de cada página, separadas em módulo irmão (`PageCapa.styles.ts`, etc.) e resolvidas por tema (`color`/`print`). `PageCardapio.detalhe.styles.ts` isola os estilos do bloco Premium + Entrada para manter os arquivos pequenos. |
 
@@ -180,6 +188,7 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | `src/components/*/styles.module.scss` | Estilos escopados por componente (SCSS Modules). |
 | `public/fonts/` | 8 `.woff2` (web). Os `.ttf` do react-pdf ficam em `src/pdf/assets/fonts/` e são empacotados no bundle. |
 | `public/images/`, `public/logo-mana.png` | Fotos (`pizza-artesao`, `pizza-premium`, `pizza-queijo`) e logo usados pela UI/PDF. |
+| `src/pdf/assets/pacotes/` | As três artes **temporárias** dos pacotes da Ilha (Lanchinhos Maná, Açaí Essencial, Açaí Premium), importadas como URL pelo editor e pelo PDF. O upload configurável é a PAMP-299. |
 
 ### 10. Componentes
 
@@ -196,18 +205,18 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | `EditorCliente`, `EditorEvento`, `EditorConvidados`, `EditorDeslocamento`, `EditorDesconto` | `Editor` | Blocos do formulário (RHF + Zod). |
 | `PreviewSummary`, `PreviewPdfViewer`, `PreviewActions` | `Preview` | Resumo, viewer do PDF e ações (download/WhatsApp/salvar). |
 | `HistoryHeader`, `HistoryItem`, `HistoryEmpty` | `History` | Cabeçalho/busca, item com status/ações e estado vazio. |
-| `SettingsHeader`, `SettingsEmpresa`, `SettingsValidade`, `SettingsPadroes`, `SettingsMensagem`, `SettingsPrecos`, `SettingsAdicionais`, `SettingsCapa`, `SettingsCardapio` | `Settings` | As nove seções de configuração (RHF + Zod). |
+| `SettingsHeader`, `SettingsEmpresa`, `SettingsValidade`, `SettingsPadroes`, `SettingsMensagem`, `SettingsPrecos`, `SettingsAdicionais`, `SettingsIlha`, `SettingsCapa`, `SettingsCardapio` | `Settings` | As seções de configuração (RHF + Zod). `SettingsIlha` edita os preços de itens, deslocamento e pacotes da Ilha. |
 | `SettingsSection`, `SettingsField`, `SettingsGrid`, `SettingsCheckbox`, `PriceField` | seções `Settings*` | Primitivos de layout e campo das Configurações. |
 
-**Isenção da convenção de pastas (componentes de composição).** A convenção do workspace pede `index.tsx` + `styles.module.scss` por componente. As seções `SettingsAdicionais`, `SettingsCardapio`, `SettingsEmpresa`, `SettingsPadroes`, `SettingsPrecos` e `SettingsValidade` são **isentas**: elas apenas compõem `SettingsSection`/`SettingsGrid`/`SettingsField`/`SettingsCheckbox`/`PriceField` e não têm estilo próprio — criar um `styles.module.scss` vazio seria ruído. Se alguma delas passar a ter estilo próprio, crie o módulo e remova-a desta lista.
+**Isenção da convenção de pastas (componentes de composição).** A convenção do workspace pede `index.tsx` + `styles.module.scss` por componente. As seções `SettingsAdicionais`, `SettingsCardapio`, `SettingsEmpresa`, `SettingsPadroes`, `SettingsPrecos`, `SettingsIlha` e `SettingsValidade` são **isentas**: elas apenas compõem `SettingsSection`/`SettingsGrid`/`SettingsField`/`SettingsCheckbox`/`PriceField` e não têm estilo próprio — criar um `styles.module.scss` vazio seria ruído. Se alguma delas passar a ter estilo próprio, crie o módulo e remova-a desta lista.
 
 ### 11. Testes e configuração de projeto
 
 | Caminho | Conteúdo |
 |---|---|
 | `tests/setup.ts` | Importa `@testing-library/jest-dom/vitest`. |
-| `tests/unit/` | **47 arquivos / 517 casos** com Vitest: domínio (`money`, `calculo`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`), providers (`contexts/`), registros (`config/navigation`), além do smoke de `App` e do teste de estrutura. |
-| `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, sidebar desktop, drawer em 900px, breakpoint 1024/1180 e URLs antigas) e `helpers.ts`. |
+| `tests/unit/` | **53 arquivos / 555 casos** com Vitest: domínio (`money`, `calculo`, `calculoIlha`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `orcamentosTipo`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`, incluindo `Ilha` e `HistoryIlha`), providers (`contexts/`), registros (`config/navigation`, `config/redirects`), além do smoke de `App` e do teste de estrutura. |
+| `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, sidebar desktop, drawer em 900px, breakpoint 1024/1180 e URLs antigas), `ilha.spec.ts` (fluxo completo do segundo tipo + redirecionamentos legados) e `helpers.ts`. |
 | `vitest.config.ts` | Configuração do Vitest: `jsdom`, setup, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | Configuração do E2E: `testDir: e2e/`, porta 5180 (ou `PLAYWRIGHT_PORT`), Chromium, trace/screenshot em falha e `webServer` próprio. |
 | `.github/workflows/ci.yml` | CI: `npm ci` → typecheck → lint → `npm test` → cobertura → Chromium → `test:e2e` → build. |
@@ -216,7 +225,7 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 
 #### 11.1 Cobertura das Configurações e dos módulos render-only
 
-Todas as nove seções de Configurações têm teste de comportamento em
+Todas as seções de Configurações têm teste de comportamento em
 `tests/unit/pages/Settings.test.tsx`: o teste edita o campo, confere que a `Config`
 persistida mudou e que o valor aparece na tela. Valores barrados pelo Zod também
 são exercitados (e-mail inválido não é gravado; números respeitam o `min` do
@@ -224,7 +233,7 @@ schema, como a validade mínima de 1 h). Nenhum limiar de cobertura foi alterado
 
 | Módulo | Situação | Justificativa |
 |---|---|---|
-| `src/components/SettingsEmpresa`, `SettingsValidade`, `SettingsPadroes`, `SettingsPrecos`, `SettingsAdicionais`, `SettingsCapa`, `SettingsCardapio`, `SettingsMensagem` | Cobertos por teste de comportamento | Cada seção tem caso de edição → persistência → reflexo na tela em `tests/unit/pages/Settings.test.tsx`. |
+| `src/components/SettingsEmpresa`, `SettingsValidade`, `SettingsPadroes`, `SettingsPrecos`, `SettingsAdicionais`, `SettingsIlha`, `SettingsCapa`, `SettingsCardapio`, `SettingsMensagem` | Cobertos por teste de comportamento | Cada seção tem caso de edição → persistência → reflexo na tela em `tests/unit/pages/Settings.test.tsx`. |
 | `src/App.tsx` | Smoke de render | `tests/unit/App.test.tsx` monta providers e rotas e confirma o Editor na rota raiz; o fluxo real também roda no E2E. |
 | `src/pdf/OrcamentoPDF.tsx`, `src/pdf/OrcamentoPDFPrint.tsx` | Render-only, cobertos pelo E2E | São documentos `@react-pdf/renderer`; o jsdom não monta o layout (exige Yoga/canvas). O E2E `e2e/preview.spec.ts` renderiza o PDF real no Preview e valida os dois downloads (colorido e P&B). |
 | `src/pdf/pages/PageCapa.tsx`, `PageCardapio.tsx`, `PageCondicoes.tsx` | Render-only, cobertos pelo E2E | Mesmo motivo acima. A copy e os números que mudam são derivados de `src/pdf/utils.ts` e das listas de `src/services/cardapio.ts`, cobertos por `tests/unit/pdf/consistencia.test.ts`. |
@@ -249,6 +258,22 @@ type Totais = {
   adultosEquivalentes, pizzas, subtotal, deslocamento, descontoAplicado,
   total, totalParcelado, totalAvista, parcela10x, ultimaParcela, precoPessoaUsado
 }
+
+// Segundo tipo (src/types/orcamento.ts)
+type IlhaState = {
+  cliente, evento, pagamento, desconto,
+  ilha: {
+    itens: Record<IlhaItemId, number>   // quantidade por item
+    pacotes: Record<IlhaPacoteId, number>
+    regiaoDeslocamento: 'nenhuma' | 'fortaleza' | 'eusebio'
+  }
+}
+type TotaisIlha = {
+  itens: { rotulo, quantidade, valorUnitario, total }[],   // só itens
+  pacotes: { rotulo, quantidade, valorUnitario, total }[], // pacotes extras
+  subtotal, deslocamento, descontoAplicado, total,
+  totalAvista, totalParcelado, parcela10x, ultimaParcela
+}
 ```
 
 ## Onde cada número nasce
@@ -258,6 +283,7 @@ type Totais = {
 | Convidados equivalentes | `calcularConvidados` (`utils/convidados.ts`) | 0–4 = 0; 5–9 = 0,5. |
 | Pizzas sugeridas | `calcularPizzasSugeridas` (`utils/convidados.ts`) | `ceil(equivalentes × 0,6)`; fator `PIZZAS_POR_CONVIDADO` em `services/precos.ts`. |
 | Total por plano | `calcularTotais` | Preço unitário de `config.pdf.precos` (fallback: `services/planos.ts`); deslocamento antes do desconto. |
+| Total da Ilha | `calcularTotaisIlha` | Σ `qtd × valor unitário` de itens + pacotes (`config.pdf.ilha`), + deslocamento por região, − desconto manual; à vista e parcelas iguais às do rodízio. Os itens e os pacotes ficam em listas separadas (`itens`/`pacotes`), mas o `subtotal` soma os dois. |
 | Parcela | `distribuirParcelas(total, config.pdf.adicionais.parcelas)` | As primeiras parcelas usam o valor arredondado e `ultimaParcela` absorve a diferença, fechando o total. |
 | Total à vista | `applyDescontoAvista(total, config.pdf.adicionais.descontoAvista)` | Percentual de desconto, não o preço "à vista" da config. |
 | Validade | Preview: agora + `config.validade.horas`; Histórico: `criadoEm` + `config.validade.horas` | Duas origens diferentes. |

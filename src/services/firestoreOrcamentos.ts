@@ -8,7 +8,7 @@ import {
 } from 'firebase/firestore'
 import { firebase } from '@/lib/firebase'
 import {
-  isOrcamentoSalvo,
+  normalizarOrcamentoSalvo,
   listarOrcamentos as listarLocais,
   type OrcamentoSalvo,
 } from '@/services/orcamentos'
@@ -47,7 +47,7 @@ function docDe(uid: string, id: string) {
 
 function paraSalvo(id: string, dados: Record<string, unknown>): OrcamentoSalvo | null {
   const candidato = { ...dados, id }
-  return isOrcamentoSalvo(candidato) ? candidato : null
+  return normalizarOrcamentoSalvo(candidato)
 }
 
 export function criarServicoOrcamentosFirestore(): ServicoOrcamentos {
@@ -121,7 +121,11 @@ function lerE2E(uid: string): OrcamentoSalvo[] {
   try {
     const raw = window.localStorage.getItem(chaveE2E(uid))
     const parsed: unknown = raw === null ? [] : JSON.parse(raw)
-    return Array.isArray(parsed) ? (parsed as OrcamentoSalvo[]) : []
+    if (!Array.isArray(parsed)) return []
+    return parsed.flatMap((item) => {
+      const normalizado = normalizarOrcamentoSalvo(item)
+      return normalizado ? [normalizado] : []
+    })
   } catch {
     return []
   }
