@@ -1,7 +1,7 @@
 import { useContext } from 'react'
 import { IconLogout } from '@tabler/icons-react'
 import { AuthContext } from '@/contexts/authContext'
-import nav from './nav.module.scss'
+import styles from './styles.module.scss'
 
 /**
  * Usuário logado + sair. Lê o contexto direto (sem o hook que lança) para o
@@ -24,14 +24,14 @@ export function AuthActions() {
   }
 
   return (
-    <div className={nav.account}>
-      <span className={nav.accountEmail} title={user.email ?? undefined}>
+    <div className={styles.account}>
+      <span className={styles.accountEmail} title={user.email ?? undefined}>
         {user.email}
       </span>
       <button
         type="button"
         onClick={() => void sair()}
-        className={nav.signOut}
+        className={styles.signOut}
         aria-label="Sair da conta"
       >
         <IconLogout size={16} aria-hidden="true" />

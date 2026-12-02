@@ -5,8 +5,9 @@ import styles from './styles.module.scss'
 import nav from './nav.module.scss'
 import { useTheme } from '@/hooks/useTheme'
 import { AuthContext } from '@/contexts/authContext'
-import { AuthActions } from './AuthActions'
+import { AuthActions } from '@/components/AuthActions'
 import { encontrarItemAtivo, itensOrdenados, sectionsOrdenadas } from '@/config/navigation'
+import { useDrawerFocus } from '@/hooks/useDrawerFocus'
 
 const SAVED_BADGE_DURATION_MS = 1600
 
@@ -42,31 +43,10 @@ export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) 
   const fecharMenu = useCallback(() => setMenuAberto(false), [])
   const fecharDrawer = useCallback(() => {
     setMenuAberto(false)
-    toggleRef.current?.focus()
+    window.requestAnimationFrame(() => toggleRef.current?.focus())
   }, [])
 
-  useEffect(() => {
-    if (!menuAberto) return
-    const overflowAnterior = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    sidebarRef.current?.querySelector<HTMLElement>('a, button')?.focus()
-
-    return () => {
-      document.body.style.overflow = overflowAnterior
-    }
-  }, [menuAberto])
-
-  useEffect(() => {
-    if (!menuAberto) return
-    const aoTeclar = (evento: KeyboardEvent) => {
-      if (evento.key === 'Escape') {
-        setMenuAberto(false)
-        toggleRef.current?.focus()
-      }
-    }
-    window.addEventListener('keydown', aoTeclar)
-    return () => window.removeEventListener('keydown', aoTeclar)
-  }, [menuAberto])
+  useDrawerFocus({ aberto: menuAberto, sidebarRef, toggleRef, fechar: fecharMenu })
 
   const clearHideTimer = useCallback(() => {
     if (hideTimer.current !== null) {
@@ -191,7 +171,7 @@ export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) 
         <div className={nav.scrim} aria-hidden="true" onClick={fecharDrawer} />
       ) : null}
 
-      <div className={styles.workspace}>
+      <div className={styles.workspace} inert={menuAberto}>
         <header className={styles.topbar}>
           <button
             ref={toggleRef}
@@ -216,6 +196,8 @@ export function AppShell({ initialShowSavedBadge = false }: AppShellProps = {}) 
 
           <span
             data-testid="saved-badge"
+            role="status"
+            aria-live="polite"
             data-saved-visible={String(savedVisible)}
             className={`${styles.savedBadge} ${savedVisible ? styles.savedBadgeVisible : ''}`}
           >

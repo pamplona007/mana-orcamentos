@@ -70,7 +70,7 @@ O detalhe importante: **o Editor só alimenta o estado**. Ele não calcula nem e
 
 O `Preview` é o único carregamento lazy; é ele quem puxa `@react-pdf/renderer` para um chunk separado.
 
-**Layout (estágio 4 do epic PAMP-288).** O `AppShell` é uma grade `--sidebar-width + 1fr`: a sidebar rola sozinha, mantém a identidade da marca e as seções do registro, e o conteúdo ocupa o restante. Abaixo de **1024px** a sidebar vira drawer fixed (`translateX`), com `visibility` para tirar os links do foco quando fechado, scrim, bloqueio do scroll do body, foco no primeiro item ao abrir e devolução do foco ao toggle no Esc. O topo mostra `seção → item` atual via `encontrarItemAtivo(location.pathname)`. As URLs legadas e a área aninhada continuam nas mesmas rotas.
+**Layout (estágio 4 do epic PAMP-288).** O `AppShell` é uma grade `--sidebar-width + 1fr`: a sidebar rola sozinha, mantém a identidade da marca e as seções do registro, e o conteúdo ocupa o restante. Abaixo de **1024px** a sidebar vira drawer fixed (`translateX`), com `visibility` para tirar os links do foco quando fechado, scrim, bloqueio do scroll do body, `inert` no conteúdo, trap de Tab (`useDrawerFocus`), foco no primeiro item ao abrir e devolução do foco ao toggle no Esc. O topo mostra `seção → item` atual via `encontrarItemAtivo(location.pathname)`. As URLs legadas e a área aninhada continuam nas mesmas rotas.
 
 **Firebase (estágio 1 do epic PAMP-288).** O módulo `src/lib/firebase.ts` é a **única** porta de entrada do SDK. Ele não inicializa no import: `lerConfigFirebase` valida as seis variáveis e `obterFirebase` cria `app`/`auth`/`db` no primeiro acesso, de modo que build, testes e o próprio app não quebram antes de o projeto Firebase estar configurado. Nenhuma config é logada. Os estágios 2 (Auth) e 3 (Firestore) consomem `firebase.auth` e `firebase.db`.
 
@@ -100,6 +100,7 @@ As páginas conversam com o domínio **apenas** por `useOrcamento` e `useConfig`
 | `src/hooks/useOrcamento.ts` | Hook de consumo do `OrcamentoContext`. Reexporta os tipos `State`/`LoadableState` de `src/types/orcamento.ts` (`:4`). |
 | `src/hooks/useConfig.ts` | Hook de consumo do `ConfigContext`. |
 | `src/hooks/useTheme.ts` | Tema claro/escuro persistido em `mana:theme`, aplicado como `data-theme` e `colorScheme` no `<html>`. |
+| `src/hooks/useDrawerFocus.ts` | Foco do drawer: bloqueia o scroll, foca o primeiro item no frame seguinte (quando o drawer já está visível), contém o Tab com wrap dentro da sidebar e devolve o foco ao botão no Esc. Combinado com `inert` no conteúdo enquanto aberto. |
 | `src/hooks/useOrcamentos.ts` | Hooks do React Query para o estado de servidor: `useOrcamentos` (query key `['orcamentos', uid]`, `enabled` só com usuário) e as mutations `useSalvarOrcamento`, `useRemoverOrcamento` e `useDuplicarOrcamento`, que invalidam a lista após cada escrita. |
 
 **Estado versus derivado:** só `state` é armazenado. `totais` é derivado por `useMemo` a partir de `state`, `config.pdf.precos` e `config.pdf.adicionais` (`src/contexts/OrcamentoProvider.tsx:19-27`). Não existe cache de cálculo.
@@ -184,8 +185,9 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 
 | Componente | Consumido por | Papel |
 |---|---|---|
-| `AppShell` | `App.tsx` | Shell com **sidebar fixa no desktop** (seções/itens do registro, conta, tema e contexto da página no topo), **drawer off-canvas abaixo de 1024px** (abre pelo botão, fecha com Esc/clique fora/navegação, foco gerenciado), badge "Salvo", skip link e tema. Provê `showSavedBadge` via outlet context. A conta/logout vive em `AuthActions.tsx` para manter o shell enxuto. |
+| `AppShell` | `App.tsx` | Shell com **sidebar fixa no desktop** (seções/itens do registro, conta, tema e contexto da página no topo), **drawer off-canvas abaixo de 1024px** (abre pelo botão, fecha com Esc/clique fora/navegação, foco contido com `inert` no conteúdo + trap de Tab via `useDrawerFocus`), badge "Salvo" com `role="status"`/`aria-live`, skip link e tema. Provê `showSavedBadge` via outlet context. |
 | `AreaShell` | rota `/orcamentos` | Cabeçalho + subnavegação da área, lidos do registro de navegação, e `Outlet` para a página filha. |
+| `AuthActions` | `AppShell` | E-mail do usuário e botão Sair; pasta própria com `styles.module.scss`. |
 | `NumberStepper` | `GuestBreakdown` | Stepper acessível com `min`/`max`/`step`, `aria-live` e tamanhos `md`/`lg`. |
 | `GuestBreakdown` | `EditorConvidados` | Três steppers (adultos, 0–4, 5–9) e total de convidados/pizzas. |
 | `AddonToggle` | `EditorDeslocamento` | Botão de adicional com `aria-pressed` e valor formatado. |
@@ -204,7 +206,7 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | Caminho | Conteúdo |
 |---|---|
 | `tests/setup.ts` | Importa `@testing-library/jest-dom/vitest`. |
-| `tests/unit/` | **47 arquivos / 514 casos** com Vitest: domínio (`money`, `calculo`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`), providers (`contexts/`), registros (`config/navigation`), além do smoke de `App` e do teste de estrutura. |
+| `tests/unit/` | **47 arquivos / 517 casos** com Vitest: domínio (`money`, `calculo`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`), providers (`contexts/`), registros (`config/navigation`), além do smoke de `App` e do teste de estrutura. |
 | `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, sidebar desktop, drawer em 900px, breakpoint 1024/1180 e URLs antigas) e `helpers.ts`. |
 | `vitest.config.ts` | Configuração do Vitest: `jsdom`, setup, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | Configuração do E2E: `testDir: e2e/`, porta 5180 (ou `PLAYWRIGHT_PORT`), Chromium, trace/screenshot em falha e `webServer` próprio. |
