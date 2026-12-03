@@ -1,8 +1,9 @@
 import { StyleSheet } from '@react-pdf/renderer'
-import { PDF_THEME, PRINT_THEME, type PdfTheme } from '../styles'
+import { PDF_THEME, PRINT_THEME, usoIdealStyles, type PdfTheme } from '../styles'
 
 function makeStyles(theme: PdfTheme) {
   const outlined = theme.variant === 'print'
+  const usoIdeal = usoIdealStyles(theme, outlined)
   return StyleSheet.create({
     page: {
       backgroundColor: theme.pageBg,
@@ -118,6 +119,11 @@ function makeStyles(theme: PdfTheme) {
       marginBottom: 10,
       lineHeight: 1.3,
     },
+    usoIdealBadge: {
+      ...usoIdeal.badge,
+      marginBottom: 10,
+    },
+    usoIdealText: usoIdeal.text,
     cardPrice: {
       flexDirection: 'row',
       alignItems: 'baseline',

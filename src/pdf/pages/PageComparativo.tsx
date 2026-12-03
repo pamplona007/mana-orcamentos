@@ -79,6 +79,12 @@ export function PageComparativo(props: PageComparativoProps) {
                 <Text style={styles.cardNome}>{plano.nome}</Text>
                 <Text style={styles.cardTagline}>{plano.tagline}</Text>
 
+                {plano.usoIdeal && (
+                  <View style={styles.usoIdealBadge}>
+                    <Text style={styles.usoIdealText}>{plano.usoIdeal}</Text>
+                  </View>
+                )}
+
                 <View style={styles.cardPrice}>
                   <Text style={styles.cardCifrao}>{totalPix.cifrao}</Text>
                   <Text style={styles.cardInteiro}>{totalPix.inteiro}</Text>

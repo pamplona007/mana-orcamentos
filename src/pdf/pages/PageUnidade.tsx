@@ -8,6 +8,7 @@ import {
   resumoUnidade,
   textoCalculoUnidade,
 } from '../utils'
+import { PLANO_POR_ID } from '@/services/planos'
 import { PAGE_UNIDADE_STYLES } from './PageUnidade.styles'
 import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
@@ -59,6 +60,12 @@ export function PageUnidade(props: PageUnidadeProps) {
           Mesa fixa de self service, ideal pra listas abertas,
           eventos com outras comidas ou quando você quer pagar só pelo que sai do forno.
         </Text>
+
+        {PLANO_POR_ID.unidade.usoIdeal && (
+          <View style={styles.usoIdealBadge}>
+            <Text style={styles.usoIdealText}>{PLANO_POR_ID.unidade.usoIdeal}</Text>
+          </View>
+        )}
 
         <View style={styles.metaRow}>
           <View style={styles.metaItem}>

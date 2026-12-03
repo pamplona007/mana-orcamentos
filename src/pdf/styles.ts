@@ -87,3 +87,25 @@ export const PRINT_THEME: PdfTheme = {
   accentSoftBg: PRINT_COLORS.accentSoft,
   showImages: false,
 }
+
+/** Badge de uso ideal: sólido no colorido, contornado no P&B (contraste garantido). */
+export function usoIdealStyles(theme: PdfTheme, outlined: boolean) {
+  return {
+    badge: {
+      alignSelf: 'flex-start' as const,
+      ...(outlined
+        ? { borderWidth: 0.5, borderColor: theme.border }
+        : { backgroundColor: theme.badgeBg }),
+      borderRadius: 3,
+      paddingHorizontal: 7,
+      paddingVertical: 3,
+    },
+    text: {
+      fontFamily: 'Inter',
+      fontSize: 7.5,
+      fontWeight: 700 as const,
+      color: outlined ? theme.text : theme.badgeText,
+      lineHeight: 1.3,
+    },
+  }
+}
