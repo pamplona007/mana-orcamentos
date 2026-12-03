@@ -11,6 +11,7 @@ import styles from './styles.module.scss'
 export type Baixando = 'colorido' | 'preto-branco' | null
 
 type OrcamentoToolbarProps = {
+  className?: string
   salvo: boolean
   salvando: boolean
   erroSalvar: string | null
@@ -34,6 +35,7 @@ const AVISO_DOWNLOAD_ID = 'aviso-download-pdf'
  * importados aqui — o download carrega o renderer sob demanda no clique.
  */
 export function OrcamentoToolbar({
+  className,
   salvo,
   salvando,
   erroSalvar,
@@ -51,7 +53,7 @@ export function OrcamentoToolbar({
   const ocupado = baixando !== null
 
   return (
-    <div className={styles.toolbar}>
+    <div className={`${styles.toolbar} ${className ?? ''}`}>
       <div className={styles.actions}>
         <button
           type="button"

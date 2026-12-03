@@ -42,8 +42,8 @@ export function Ilha() {
 
   return (
     <div className={styles.editor}>
-      <div className={styles.toolbarSlot}>
-        <OrcamentoToolbar
+      <OrcamentoToolbar
+          className={styles.toolbarSlot}
           salvo={acoes.salvo}
           salvando={acoes.salvando}
           erroSalvar={acoes.erroSalvar}
@@ -58,7 +58,6 @@ export function Ilha() {
           onBaixarColorido={() => download.baixar(false)}
           onBaixarPretoBranco={() => download.baixar(true)}
         />
-      </div>
 
       <div className={styles.main}>
         <IlhaCamposBasicos />
