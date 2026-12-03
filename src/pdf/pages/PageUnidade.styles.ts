@@ -1,8 +1,9 @@
 import { StyleSheet } from '@react-pdf/renderer'
-import { PDF_THEME, PRINT_THEME, type PdfTheme } from '../styles'
+import { PDF_THEME, PRINT_THEME, usoIdealStyles, type PdfTheme } from '../styles'
 
 function makeStyles(theme: PdfTheme) {
   const outlined = theme.variant === 'print'
+  const usoIdeal = usoIdealStyles(theme, outlined)
   return StyleSheet.create({
     page: {
       backgroundColor: theme.pageBg,
@@ -13,7 +14,7 @@ function makeStyles(theme: PdfTheme) {
       color: theme.text,
     },
     hero: {
-      marginBottom: 28,
+      marginBottom: 16,
     },
     kicker: {
       fontFamily: 'Inter',
@@ -38,10 +39,15 @@ function makeStyles(theme: PdfTheme) {
       fontSize: 14,
       fontStyle: 'italic',
       color: theme.textMid,
-      marginBottom: 22,
+      marginBottom: 14,
       maxWidth: '85%',
       lineHeight: 1.4,
     },
+    usoIdealBadge: {
+      ...usoIdeal.badge,
+      marginBottom: 8,
+    },
+    usoIdealText: usoIdeal.text,
     metaRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
@@ -80,8 +86,8 @@ function makeStyles(theme: PdfTheme) {
       color: theme.textMid,
     },
     storyBlock: {
-      marginTop: 20,
-      marginBottom: 20,
+      marginTop: 16,
+      marginBottom: 16,
     },
     sectionKicker: {
       fontFamily: 'Inter',

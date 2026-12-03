@@ -30,6 +30,8 @@ export type Plano = {
   tagline: string;
   descricao: string;
   badge?: 'RECOMENDADO' | 'MAIS VANTAJOSO';
+  /** Destaque de uso ideal do plano, impresso no PDF. */
+  usoIdeal?: string;
   icone: Icon;
   iconeLabel: string;
   cor: 'wine' | 'ochre' | 'rust' | 'cream';
@@ -51,6 +53,7 @@ export const PLANOS: readonly Plano[] = [
     descricao:
       'Massa maturada por 12 horas em trigo italiano importado, molho de tomate italiano, assada em pedra de alta temperatura.',
     badge: 'RECOMENDADO',
+    usoIdeal: 'ideal para eventos corporativos',
     icone: IconCrown,
     iconeLabel: 'Coroa',
     cor: 'wine',
@@ -92,6 +95,7 @@ export const PLANOS: readonly Plano[] = [
     tagline: 'Pizzaria completa sem se preocupar com nada',
     descricao:
       'Estrutura completa de pizzaria no seu evento: pizzas, garçons e bebidas liberadas.',
+    usoIdeal: 'ideal para aniversários',
     icone: IconStar,
     iconeLabel: 'Estrela',
     cor: 'ochre',
@@ -135,6 +139,8 @@ export const PLANOS: readonly Plano[] = [
     tagline: 'Self service, você controla a quantidade',
     descricao:
       'Mesa fixa de self service, ideal para eventos com outras comidas ou lista de convidados aberta.',
+    usoIdeal:
+      'ideal para eventos com outras opções de alimentos, como buffets ou aniversários de 15 anos',
     icone: IconTarget,
     iconeLabel: 'Alvo',
     cor: 'cream',
