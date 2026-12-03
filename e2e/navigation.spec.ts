@@ -47,7 +47,15 @@ test.describe('Navegação por módulos e áreas', () => {
     await expect(page.getByRole('heading', { name: 'Ajustes da pizzaria' })).toBeVisible()
 
     await page.goto('/preview')
-    await expect(page.getByText('Pré-visualização do PDF')).toBeVisible()
+    await expect(page).toHaveURL(/\/rodizio\?preview=1$/)
+    await expect(
+      page.getByRole('dialog').getByText('Pré-visualização do PDF'),
+    ).toBeVisible()
+    await expect(
+      page
+        .getByRole('navigation', { name: 'Navegação principal' })
+        .getByRole('link', { name: 'Preview', exact: true }),
+    ).toHaveCount(0)
   })
 })
 

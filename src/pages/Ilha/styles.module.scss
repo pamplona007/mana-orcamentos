@@ -9,6 +9,11 @@
   padding: var(--space-7) var(--space-5);
 }
 
+.toolbarSlot {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
 .main {
   display: flex;
   flex-direction: column;

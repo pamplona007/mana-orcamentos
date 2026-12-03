@@ -29,7 +29,7 @@ describe('AppShell', () => {
     montar()
     const nav = screen.getByRole('navigation', { name: 'Navegação principal' })
     expect(within(nav).getAllByRole('link', { name: /editor/i })).toHaveLength(2)
-    expect(within(nav).getAllByRole('link', { name: /preview/i })).toHaveLength(2)
+    expect(within(nav).queryAllByRole('link', { name: /preview/i })).toHaveLength(0)
     expect(within(nav).getAllByRole('link', { name: /histórico/i })).toHaveLength(2)
     expect(within(nav).getByRole('link', { name: /configurações/i })).toBeInTheDocument()
     expect(within(nav).getByRole('link', { name: /orçamentos/i })).toBeInTheDocument()

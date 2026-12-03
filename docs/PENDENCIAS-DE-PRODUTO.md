@@ -212,8 +212,7 @@ Pamplona (decidido em 2026-12-01).
 
 ## 5. Validade calculada de duas origens — `resolvido` (PAMP-267)
 
-**Contexto.** O Preview/PDF calcula `agora + validade.horas`
-(`src/pages/Preview/index.tsx:23-26`); o Histórico calcula `criadoEm + validade.horas`
+**Contexto.** O Preview/PDF calculava `agora + validade.horas`; o Histórico calcula `criadoEm + validade.horas`
 (`src/components/HistoryItem/index.tsx:39-42`). O mesmo orçamento aparece como "Expirado" no
 Histórico e com data futura no PDF reemitido. Além disso, "Rascunho" é uma janela
 arbitrária de 5 minutos (`src/utils/orcamento.ts:10`).
@@ -398,7 +397,7 @@ vendedor digita. **Sem mudança de fórmula**; a limpeza dos literais "25 km" du
 
 ## 13. Três mensagens de WhatsApp divergentes — `resolvido` (PAMP-232)
 
-**Contexto.** Preview (`src/pages/Preview/index.tsx:49-69`), Histórico
+**Contexto.** Preview (`src/hooks/useRodizioAcoes.ts`, `src/hooks/useIlhaAcoes.ts`), Histórico
 (`src/pages/History/index.tsx:66-79`) e o preview das Configurações
 (`src/components/SettingsMensagem/index.tsx:29-40`) usam a mesma dupla canônica
 `condicaoPagamento` + `mensagemWhatsApp`; percentual e parcelas vêm de

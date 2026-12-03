@@ -6,7 +6,7 @@ Para regras de cálculo com fórmula e exemplos, ver [REGRAS-DE-NEGOCIO.md](REGR
 
 ## Visão em 30 segundos
 
-- **100% client-side.** Vite + React 19 + TypeScript servem uma SPA com dois tipos de orçamento — **Rodízio em casa** (`/rodizio`, `/rodizio/preview`, `/rodizio/historico`) e **Ilha de pizzas** (`/ilha`, `/ilha/preview`, `/ilha/historico`) —, a área aninhada `/orcamentos/**` e `/settings`. As URLs legadas (`/`, `/preview`, `/history`) redirecionam para o rodízio. Não há servidor de aplicação nem API própria; o **Firebase** é o backend: o **Auth** protege as rotas e o **Firestore** guarda os orçamentos do usuário.
+- **100% client-side.** Vite + React 19 + TypeScript servem uma SPA com dois tipos de orçamento — **Rodízio em casa** (`/rodizio`, `/rodizio/historico`) e **Ilha de pizzas** (`/ilha`, `/ilha/historico`) —, a área aninhada `/orcamentos/**` e `/settings`. Cada tipo tem **uma única página** de edição, que concentra o formulário, o preview do PDF e as ações (salvar, baixar e WhatsApp). As URLs legadas (`/`, `/preview`, `/history`) seguem redirecionando para o rodízio, e `/rodizio/preview`/`/ilha/preview` redirecionam para a página do editor com o preview aberto (`?preview=1`). Não há servidor de aplicação nem API própria; o **Firebase** é o backend: o **Auth** protege as rotas e o **Firestore** guarda os orçamentos do usuário.
 - **Servidor no Firestore e imagens no Storage; o rascunho é local.** O orçamento em edição vive em um `useReducer`; o histórico é **estado de servidor**, lido do Firestore via **React Query** (escopado por `uid` e invalidado a cada mutação). As imagens dos pacotes da Ilha vão para o **Firebase Storage** (`users/{uid}/pacotes/{pacoteId}`), mas a escolha de qual imagem usar é uma URL em `config.pdf.ilha.imagens`. A sessão é resolvida pelo `AuthProvider` (`onAuthStateChanged` + persistência local); só a configuração e o tema continuam no `localStorage`.
 - **O número é calculado no cliente**, em `src/utils/calculo.ts`, a partir dos preços da configuração.
 - **O PDF é o produto.** `@react-pdf/renderer` monta um documento colorido e outro preto e branco a partir das mesmas páginas e dos mesmos totais.
@@ -20,19 +20,19 @@ flowchart TD
     E -->|setCliente · setEvento · setConvidados · setDesconto · setDeslocamento| O[OrcamentoProvider<br/>useReducer + Context]
     O -->|state| C[calcularTotais<br/>src/utils/calculo.ts]
     C -->|TotaisPorPlano| O
-    O -->|state + totais| P[Preview<br/>src/pages/Preview]
-    P -->|botão Salvar (React Query)| S[(Firestore<br/>users/{uid}/orcamentos/{id})]
-    P --> PC[OrcamentoPDF<br/>colorido]
-    P --> PP[OrcamentoPDFPrint<br/>preto e branco]
-    PC --> D1[Download .pdf]
-    PP --> D2[Download -pb.pdf]
-    P -->|template + dados| W[Link wa.me]
+    E -->|Abrir preview| PP[PreviewPanel<br/>lazy · src/components/PreviewPanel]
+    E -->|Baixar PDF · Salvar| D[useRodizioAcoes / useIlhaAcoes]
+    PP --> PC[OrcamentoPDF / OrcamentoIlhaPDF]
+    D --> DB[baixarPdf<br/>lazy · src/pdf/baixarPdf.tsx]
+    DB --> PC
+    D -->|botão Salvar (React Query)| S[(Firestore<br/>users/{uid}/orcamentos/{id})]
+    D -->|template + dados| W[Link wa.me]
     S -->|useOrcamentos| H[Histórico]
     H -->|load| O
     LS[(localStorage legado<br/>mana-orcamentos:v1)] -->|migra 1x no login| S
     H -->|reenviar| W
     CFG[ConfigProvider<br/>src/contexts] -->|preços · adicionais · validade · textos| O
-    CFG -->|preços · textos · cardápio| P
+    CFG -->|preços · textos · cardápio| PP
     CFG <--> CS[(localStorage<br/>mana-config:v1)]
     Ajustes[Configurações<br/>src/pages/Settings] -->|setEmpresa · setPdf · setEditor · ...| CFG
     U --> Ajustes
@@ -51,7 +51,7 @@ O detalhe importante: **o Editor só alimenta o estado**. Ele não calcula nem e
 | `index.html` | Documento HTML, tema escuro inicial, título e favicon (`/logo-mana.png`). |
 | `src/main.tsx` | Cria a raiz React e importa os estilos globais (`fonts.scss`, `tokens.scss`, `global.scss`). |
 | `src/App.tsx` | Compõe `QueryClientProvider` → `ConfigProvider` → `AuthProvider` → `OrcamentoProvider` → `RouterProvider`, monta o `QueryClient` (staleTime, `refetchOnWindowFocus: false`, retry com backoff) e o componente de migração do `localStorage` legado para o Firestore. A árvore de rotas vem de `src/config/routes.ts`. |
-| `src/config/routes.ts` | **Registro de rotas.** Declara `/login` fora do shell e, sob `RequireAuth` + `AppShell`, `/rodizio` (Editor), `/rodizio/preview` (lazy), `/rodizio/historico`, `/ilha` (Editor da Ilha), `/ilha/preview` (lazy), `/ilha/historico`, `/settings` e a área `/orcamentos` (índice = Histórico global; `novo` = Editor do rodízio) sob `AreaShell`. `/`, `/preview` e `/history` são redirecionamentos para as rotas do rodízio. |
+| `src/config/routes.ts` | **Registro de rotas.** Declara `/login` fora do shell e, sob `RequireAuth` + `AppShell`, `/rodizio` (Editor único do rodízio), `/rodizio/historico`, `/ilha` (Editor único da Ilha), `/ilha/historico`, `/settings` e a área `/orcamentos` (índice = Histórico global; `novo` = Editor do rodízio) sob `AreaShell`. `/rodizio/preview` e `/ilha/preview` redirecionam para a página única com `?preview=1`; `/`, `/preview` e `/history` também são redirecionamentos. |
 | `src/config/navigation.ts` | **Registro de navegação.** Seções (`id`, `label`, `eyebrow`, `order`) → itens (`id`, `label`, `path`, ícone Tabler, `order`, `requiresAuth`, `end`, `description`, `children`). As etapas ficam agrupadas por tipo de orçamento — **Rodízio em casa** (`tipo-rodizio`) e **Ilha de pizzas** (`tipo-ilha`) —; adicionar um terceiro tipo é acrescentar outra seção, sem alterar o layout. O `AppShell` renderiza a sidebar a partir daqui, filtra por `requiresAuth` e usa `encontrarItemAtivo` no contexto do topo; o `AreaShell` lê `children` para a subnavegação. Adicionar um módulo é adicionar um item. |
 | `src/components/AreaShell/` | Layout de área aninhada: cabeçalho (eyebrow, título e descrição), subnavegação acessível (`aria-label`, `aria-current` via `NavLink`) e `Outlet`. Repassa o outlet context do `AppShell` (`showSavedBadge`) e marca a página como "área ativa" (`AreaAtivaContext`), para o filho rebaixar o próprio título a `h2` e manter um único `h1`. Usado por `/orcamentos`. |
 | `vite.config.ts` | Plugin React, alias `@ → ./src` e CORS em dev/preview. |
@@ -68,7 +68,7 @@ O detalhe importante: **o Editor só alimenta o estado**. Ele não calcula nem e
 | `firebase.json` | Configuração da Firebase CLI, apontando o deploy das regras para `firestore.rules`. |
 | `.env.example` | Modelo das variáveis de ambiente do Firebase (sem valores); `.env` e `.env.local` ficam fora do git. |
 
-O `Preview` é o único carregamento lazy; é ele quem puxa `@react-pdf/renderer` para um chunk separado.
+**Carregamento preguiçoso do PDF.** O `PreviewPanel` (painel de preview, aberto pelo botão) e `src/pdf/baixarPdf.tsx` (download sob demanda) são os únicos módulos que importam `@react-pdf/renderer`. Ambos entram no bundle por `import()`: o chunk do editor não carrega o renderer, e o painel só é buscado quando o atendente abre o preview ou clica em baixar. `tests/unit/bundleSplit.test.ts` trava esse grafo.
 
 **Layout (estágio 4 do epic PAMP-288).** O `AppShell` é uma grade `--sidebar-width + 1fr`: a sidebar rola sozinha, mantém a identidade da marca e as seções do registro, e o conteúdo ocupa o restante. Abaixo de **1024px** a sidebar vira drawer fixed (`translateX`), com `visibility` para tirar os links do foco quando fechado, scrim, bloqueio do scroll do body, `inert` no conteúdo, trap de Tab (`useDrawerFocus`), foco no primeiro item ao abrir e devolução do foco ao toggle no Esc. O topo mostra `seção → item` atual via `encontrarItemAtivo(location.pathname)`. As URLs legadas e a área aninhada continuam nas mesmas rotas.
 
@@ -80,10 +80,9 @@ O `Preview` é o único carregamento lazy; é ele quem puxa `@react-pdf/renderer
 
 | Página | Arquivo | Papel |
 |---|---|---|
-| Editor | `src/pages/Editor/index.tsx` (34 linhas) | Compõe as seções (`EditorSection`) e delega cada bloco aos componentes `Editor*`. Não exibe totais. |
-| Preview | `src/pages/Preview/index.tsx` (133 linhas) | Resumo, viewer do PDF, download colorido e P&B, link do WhatsApp e "Salvar". |
+| Editor (rodízio) | `src/pages/Editor/index.tsx` | Página única: barra de ações (`OrcamentoToolbar` — abrir preview, salvar, WhatsApp, PDF colorido e P&B), as seções do formulário e o `PreviewPanel` em modal (lazy, com `?preview=1`). Não exibe totais no formulário; os números aparecem no preview/PDF. |
 | Histórico | `src/pages/History/index.tsx` | Agrupa por mês, busca por cliente, filtra por tipo (na lista global) e delega cada item a `HistoryItem`. As variantes `HistoryRodizio`/`HistoryIlha` fixam o tipo nas seções da navegação. |
-| Ilha de pizzas | `src/pages/Ilha/index.tsx` + `Catalogo.tsx`, `CamposBasicos.tsx`, `Resumo.tsx`, `Preview.tsx` | Editor item a item (quantidade por item, pacotes com imagem, região de deslocamento) com resumo ao vivo; Preview com PDF próprio e salvar no histórico. |
+| Ilha de pizzas | `src/pages/Ilha/index.tsx` + `Catalogo.tsx`, `CamposBasicos.tsx`, `Resumo.tsx`, `PreviewResumo.tsx` | Página única: barra de ações, edição item a item (quantidade por item, pacotes com imagem, região de deslocamento) com resumo ao vivo e preview do PDF da Ilha em modal, sem sair da página. |
 | Configurações | `src/pages/Settings/index.tsx` (38 linhas) | Compõe as nove seções `Settings*`; a sanitização da config na leitura também acontece aqui. |
 | Área de orçamentos | `/orcamentos` (`AreaShell`) | Área aninhada com subnavegação: **Lista** (o `History`) e **Novo orçamento** (o `Editor`). É o ponto de entrada para o segundo tipo de orçamento (estágio 6 do epic PAMP-288), que entra como novo item no registro. |
 
@@ -105,6 +104,8 @@ As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e
 | `src/hooks/useTheme.ts` | Tema claro/escuro persistido em `mana:theme`, aplicado como `data-theme` e `colorScheme` no `<html>`. |
 | `src/hooks/useDrawerFocus.ts` | Foco do drawer: bloqueia o scroll, foca o primeiro item no frame seguinte (quando o drawer já está visível), contém o Tab com wrap dentro da sidebar e devolve o foco ao botão no Esc. Combinado com `inert` no conteúdo enquanto aberto. |
 | `src/hooks/useOrcamentos.ts` | Hooks do React Query para o estado de servidor: `useOrcamentos` (query key `['orcamentos', uid]`, `enabled` só com usuário) e as mutations `useSalvarOrcamento`, `useRemoverOrcamento` e `useDuplicarOrcamento`, que invalidam a lista após cada escrita. |
+| `src/hooks/useRodizioAcoes.ts` / `useIlhaAcoes.ts` | Fonte única das ações do orçamento (salvar, validade, WhatsApp, `verificarDownload` e o documento do PDF), compartilhada pela página única e pelo `PreviewPanel`. |
+| `src/hooks/useDownloadOrcamento.ts` | Baixa o PDF sob demanda: importa `src/pdf/baixarPdf.tsx` no clique e mantém o renderer fora do chunk do editor. |
 
 **Estado versus derivado:** só `state` é armazenado. `totais` é derivado por `useMemo` a partir de `state`, `config.pdf.precos` e `config.pdf.adicionais` (`src/contexts/OrcamentoProvider.tsx:19-27`). Não existe cache de cálculo.
 
@@ -169,7 +170,7 @@ Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` s
 
 Cada página recebe `{ orcamento, totais, validadeISO, config, theme? }`. O tema decide cores e se imagens aparecem (`showImages`); não há mais uma árvore duplicada para o P&B (unificada no estágio 5, PAMP-241).
 
-As fontes do PDF são os `.ttf` de `src/pdf/assets/fonts/`, importados com `?inline` em `src/pdf/assets/fonts/index.ts`; no build o Vite embute cada uma como `data:font/ttf;base64`. Como o `Preview` é o único módulo lazy, esses data URLs entram no chunk do Preview (onde o PDF é gerado) e nenhum `.ttf` é publicado em `dist/`.
+As fontes do PDF são os `.ttf` de `src/pdf/assets/fonts/`, importados com `?inline` em `src/pdf/assets/fonts/index.ts`; no build o Vite embute cada uma como `data:font/ttf;base64`. Como o `PreviewPanel` e o `baixarPdf` são os únicos módulos lazy que geram PDF, esses data URLs entram nos chunks do preview/download e nenhum `.ttf` é publicado em `dist/`.
 
 ### 8. Tipos (`src/types/`)
 
@@ -205,7 +206,9 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | `EditorSection` | `Editor` | Seção do formulário com título e `aria-label`. |
 | `EditorField` | `EditorCliente`, `EditorEvento`, `EditorDesconto`, `EditorDeslocamento` | Rótulo, campo e mensagem de erro. |
 | `EditorCliente`, `EditorEvento`, `EditorConvidados`, `EditorDeslocamento`, `EditorDesconto` | `Editor` | Blocos do formulário (RHF + Zod). |
-| `PreviewSummary`, `PreviewPdfViewer`, `PreviewActions` | `Preview` | Resumo, viewer do PDF e ações (download/WhatsApp/salvar). |
+| `OrcamentoToolbar` | `Editor`, `Ilha` | Barra de ações da página única: abrir/fechar preview, salvar, WhatsApp e os dois PDFs. O download carrega `baixarPdf` no clique. |
+| `PreviewPanel` | `Editor`, `Ilha` (lazy) | Modal de preview: resumo, `PDFViewer` real e `PreviewActions`. Carrega o renderer só quando abre. |
+| `PreviewSummary`, `PreviewPdfViewer`, `PreviewActions` | `PreviewPanel` | Resumo, viewer do PDF e ações (download/WhatsApp/salvar). São a fonte da lógica reaproveitada no painel. |
 | `HistoryHeader`, `HistoryItem`, `HistoryEmpty` | `History` | Cabeçalho/busca, item com status/ações e estado vazio. |
 | `SettingsHeader`, `SettingsEmpresa`, `SettingsValidade`, `SettingsPadroes`, `SettingsMensagem`, `SettingsPrecos`, `SettingsAdicionais`, `SettingsIlha`, `SettingsPacotesImagens`, `SettingsCapa`, `SettingsCardapio` | `Settings` | As seções de configuração (RHF + Zod). `SettingsIlha` edita os preços de itens, deslocamento e pacotes da Ilha; `SettingsPacotesImagens` envia/remove a imagem de cada pacote no Storage, com validação, loading, erro e fallback para a arte padrão. |
 | `SettingsSection`, `SettingsField`, `SettingsGrid`, `SettingsCheckbox`, `PriceField` | seções `Settings*` | Primitivos de layout e campo das Configurações. |
@@ -217,7 +220,7 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | Caminho | Conteúdo |
 |---|---|
 | `tests/setup.ts` | Importa `@testing-library/jest-dom/vitest`. |
-| `tests/unit/` | **57 arquivos / 595 casos** com Vitest: domínio (`money`, `calculo`, `calculoIlha`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `orcamentosTipo`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`, incluindo `Ilha` e `HistoryIlha`), providers (`contexts/`), registros (`config/navigation`, `config/redirects`), além do smoke de `App` e do teste de estrutura. |
+| `tests/unit/` | **61 arquivos / 605 casos** com Vitest: domínio (`money`, `calculo`, `calculoIlha`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `orcamentosTipo`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`, incluindo `Ilha` e `HistoryIlha`), providers (`contexts/`), registros (`config/navigation`, `config/redirects`), além do smoke de `App` e do teste de estrutura. |
 | `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, sidebar desktop, drawer em 900px, breakpoint 1024/1180 e URLs antigas), `ilha.spec.ts` (fluxo completo do segundo tipo + redirecionamentos legados), `pacotesImagens.spec.ts` (upload/remoção das imagens dos pacotes no Storage stub) e `helpers.ts`. |
 | `vitest.config.ts` | Configuração do Vitest: `jsdom`, setup, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | Configuração do E2E: `testDir: e2e/`, porta 5180 (ou `PLAYWRIGHT_PORT`), Chromium, trace/screenshot em falha e `webServer` próprio. |
@@ -237,7 +240,7 @@ schema, como a validade mínima de 1 h). Nenhum limiar de cobertura foi alterado
 |---|---|---|
 | `src/components/SettingsEmpresa`, `SettingsValidade`, `SettingsPadroes`, `SettingsPrecos`, `SettingsAdicionais`, `SettingsIlha`, `SettingsCapa`, `SettingsCardapio`, `SettingsMensagem` | Cobertos por teste de comportamento | Cada seção tem caso de edição → persistência → reflexo na tela em `tests/unit/pages/Settings.test.tsx`. |
 | `src/App.tsx` | Smoke de render | `tests/unit/App.test.tsx` monta providers e rotas e confirma o Editor na rota raiz; o fluxo real também roda no E2E. |
-| `src/pdf/OrcamentoPDF.tsx`, `src/pdf/OrcamentoPDFPrint.tsx` | Render-only, cobertos pelo E2E | São documentos `@react-pdf/renderer`; o jsdom não monta o layout (exige Yoga/canvas). O E2E `e2e/preview.spec.ts` renderiza o PDF real no Preview e valida os dois downloads (colorido e P&B). |
+| `src/pdf/OrcamentoPDF.tsx`, `src/pdf/OrcamentoPDFPrint.tsx` | Render-only, cobertos pelo E2E | São documentos `@react-pdf/renderer`; o jsdom não monta o layout (exige Yoga/canvas). O E2E `e2e/preview.spec.ts` renderiza o PDF real no painel de preview e valida os dois downloads (colorido e P&B). |
 | `src/pdf/pages/PageCapa.tsx`, `PageCardapio.tsx`, `PageCondicoes.tsx` | Render-only, cobertos pelo E2E | Mesmo motivo acima. A copy e os números que mudam são derivados de `src/pdf/utils.ts` e das listas de `src/services/cardapio.ts`, cobertos por `tests/unit/pdf/consistencia.test.ts`. |
 | `src/pdf/pages/PageComparativo.tsx`, `PageUnidade.tsx` | Lógica testada, layout no E2E | `consistencia.test.ts` importa o texto-fonte para travar o wiring (`PLANO_TOTAL_KEY`) e exercita os helpers usados pelas páginas; o layout é render-only e verificado no E2E. |
 | `src/pdf/fonts.ts`, `src/pdf/styles.ts` | Render-only, cobertos pelo E2E | Só executam quando um documento PDF é montado. Os assets de fonte (8 faces, data URL, shim do fontkit) são verificados em `tests/unit/pdfFonts.test.ts`; o E2E confirma que o PDF real renderiza com essas fontes. |
@@ -344,7 +347,7 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 34. ✅ **Resolvido nos estágios 7 e 9 (PAMP-229/PAMP-231).** `vitest.config.ts`, `playwright.config.ts`, `test:e2e`, `test:e2e:headed`, `test:e2e:ui` e `test:coverage` funcionam.
 35. ✅ **Resolvido na PAMP-284.** A descrição antiga estava desatualizada: o projeto usa **oxlint** (`.oxlintrc.json` com `react/rules-of-hooks` e `react/only-export-components`), não ESLint, e a regra `react/set-state-in-effect` nunca fez parte do linter configurado. O padrão real — `setState` síncrono em `useEffect` no badge de "Salvo" de `src/components/AppShell/index.tsx` — foi eliminado: o badge agora nasce do valor inicial e o timeout de 1,6 s é agendado no callback (não em efeito). `npm run lint` sai limpo.
 36. ✅ **Resolvido na PAMP-285.** Cobertura ampla, mas não total: 44 arquivos / 470 casos; `npm run test:coverage` fecha em **97,76% statements, 90,22% branches, 98,03% functions e 99,14% lines**. O `vitest.config.ts` agora impõe limiar por área também para `src/components/**` (90/75/90/90), `src/pages/**` (90/85/90/90) e `src/pdf/**` (90/85/90/90), somados aos de `src/utils/**`, `src/services/**`, `src/schemas/**` e `src/contexts/**`; medição de referência: components 98,22/85,21/98,68/98,74, pages 100/95/100/100 e pdf 97,92/93,75/100/100 (statements/branches/functions/lines). O limiar de `src/pdf/**` mede a lógica do PDF (`utils.ts`, `fontkit.ts`, fontes), levada a 100% de linhas na PAMP-285 com testes de `pdfFormatBRL` e do fallback do fontkit; as páginas do documento (`src/pdf/pages/**`) seguem validadas por E2E e o V8 as reporta como 0/0 por serem lidas como `?raw` em `tests/unit/estrutura.test.ts` — o teste de consistência trava os textos/números derivados.
-37. ✅ **Resolvido na PAMP-286.** `vite.config.ts` passou a declarar `build.rolldownOptions.output.codeSplitting` (Vite 8/Rolldown) com dois grupos: `pdf-renderer` isola `@react-pdf/**` e suas dependências exclusivas de PDF (`pdfkit`, `fontkit`, `yoga-layout`, `linebreak`, `jay-peg`, `png-js`, `brotli`, `restructure`, `unicode-*`, `abs-svg-path`); `react-vendor` (`react`, `react-dom`, `scheduler`) fica com prioridade maior para o React compartilhado não ser arrastado para o chunk do PDF — sem isso o Rolldown o colocava no renderer e a entrada passava a baixá-lo. Resultado do `npm run build`: o chunk do Preview caiu de **1.819,55 kB (gzip 729,84 kB)** para **618,63 kB (gzip 285,08 kB)** e o renderer virou um chunk lazy de **1.197,24 kB (gzip 442,81 kB)**, importado só pela rota Preview. A carga inicial ficou praticamente igual — **index 279,11 kB (gzip 85,39 kB) + react-vendor 222,51 kB (gzip 69,61 kB) + runtime 0,71 kB = 502,33 kB (gzip 155,42 kB)**, contra **498,90 kB (gzip 153,39 kB)** antes — e o `index.html` não pré-carrega o `pdf-renderer`. `tests/unit/bundleSplit.test.ts` garante esse grafo rodando o build e checando que a entrada não importa o chunk de PDF.
+37. ✅ **Resolvido na PAMP-286.** `vite.config.ts` passou a declarar `build.rolldownOptions.output.codeSplitting` (Vite 8/Rolldown) com dois grupos: `pdf-renderer` isola `@react-pdf/**` e suas dependências exclusivas de PDF (`pdfkit`, `fontkit`, `yoga-layout`, `linebreak`, `jay-peg`, `png-js`, `brotli`, `restructure`, `unicode-*`, `abs-svg-path`); `react-vendor` (`react`, `react-dom`, `scheduler`) fica com prioridade maior para o React compartilhado não ser arrastado para o chunk do PDF — sem isso o Rolldown o colocava no renderer e a entrada passava a baixá-lo. Resultado do `npm run build`: o chunk do Preview caiu de **1.819,55 kB (gzip 729,84 kB)** para **618,63 kB (gzip 285,08 kB)** e o renderer virou um chunk lazy de **1.197,24 kB (gzip 442,81 kB)**. Desde a PAMP-306 ele é importado só por `PreviewPanel` e `src/pdf/baixarPdf.tsx`, ambos carregados sob demanda a partir da página única. A carga inicial ficou praticamente igual — **index 279,11 kB (gzip 85,39 kB) + react-vendor 222,51 kB (gzip 69,61 kB) + runtime 0,71 kB = 502,33 kB (gzip 155,42 kB)**, contra **498,90 kB (gzip 153,39 kB)** antes — e o `index.html` não pré-carrega o `pdf-renderer`. `tests/unit/bundleSplit.test.ts` garante esse grafo rodando o build e checando que a entrada não importa o chunk de PDF.
 38. ✅ **Resolvido no estágio 3 do epic PAMP-288 (PAMP-292).** O SDK (PAMP-290), o Auth (PAMP-291) e a persistência no Firestore (PAMP-292) estão ligados: os orçamentos do usuário autenticado vão para `users/{uid}/orcamentos/{id}`, lidos via React Query e isolados pelas regras do Firestore. O `localStorage` legado é importado uma vez por navegador. Só a **configuração da pizzaria** e o **tema** continuam locais — decisão mantida neste estágio (config ir para a nuvem seria outra issue).
 39. ✅ **Resolvido no estágio 3.** `src/utils/whatsapp.ts`, `src/utils/datas.ts` e `src/utils/orcamento.ts` passaram a ser consumidos por Preview, Histórico e Configurações.
 40. **Auth eager e stub de E2E no bundle — follow-up.** O `firebase-vendor` (~159 kB gzip) é carregado na entrada porque o `AuthProvider` resolve a sessão antes de renderizar; avaliar inicialização do Auth por `import()` dinâmico para encurtar o first paint do `/login`. O `criarServicoAuthE2E` também viaja no bundle (gate `!PROD && DEV && VITE_AUTH_E2E`; produção nunca ativa) — isolá-lo num módulo carregado só em dev é melhoria de arrumação. Nenhum dos dois afeta o gate de produção e o `pdf-renderer` segue lazy.

@@ -1,32 +1,38 @@
+import type { ComponentProps } from 'react'
 import { PDFViewer } from '@react-pdf/renderer'
-import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
-import type { Config } from '@/types/config'
-import { OrcamentoPDF } from '@/pdf/OrcamentoPDF'
 import styles from './styles.module.scss'
 
+type PdfDocument = ComponentProps<typeof PDFViewer>['children']
+
 type PreviewPdfViewerProps = {
-  orcamento: OrcamentoRodizio
-  totais: TotaisPorPlano
-  validadeISO: string
-  config: Config
+  /** Documento `@react-pdf/renderer` já montado (rodízio ou Ilha). */
+  documento: PdfDocument
+  titulo?: string
+  /** Classe da seção; permite ao painel ocupar a altura disponível. */
+  className?: string
+  /** Altura do viewer. O padrão é o do layout antigo de preview. */
+  altura?: string
 }
 
+/**
+ * Viewer do PDF compartilhado. O documento chega pronto porque cada tipo tem o
+ * seu (`OrcamentoPDF` no rodízio, `OrcamentoIlhaPDF` na Ilha); assim a mesma
+ * superfície serve ao `PreviewPanel` sem duplicar o `PDFViewer`.
+ */
 export function PreviewPdfViewer({
-  orcamento,
-  totais,
-  validadeISO,
-  config,
+  documento,
+  titulo = 'Pré-visualização do PDF',
+  className,
+  altura = '70vh',
 }: PreviewPdfViewerProps) {
   return (
-    <section className={styles.cardWide}>
-      <span className={styles.cardEyebrow}>Pré-visualização do PDF</span>
-      <PDFViewer style={{ width: '100%', height: '70vh', border: 'none' }} showToolbar={false}>
-        <OrcamentoPDF
-          orcamento={orcamento}
-          totais={totais}
-          validadeISO={validadeISO}
-          config={config}
-        />
+    <section className={className ?? styles.cardWide}>
+      <span className={styles.cardEyebrow}>{titulo}</span>
+      <PDFViewer
+        style={{ width: '100%', height: altura, border: 'none' }}
+        showToolbar={false}
+      >
+        {documento}
       </PDFViewer>
     </section>
   )

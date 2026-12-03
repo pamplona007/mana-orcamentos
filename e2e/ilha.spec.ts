@@ -17,14 +17,14 @@ test.describe('Ilha de pizzas', () => {
     // 2 pizzas × R$ 35 + R$ 60 de deslocamento.
     await expect(page.getByTestId('ilha-total')).toHaveText(/130,00/)
 
-    await page
-      .getByRole('group', { name: 'Ilha de pizzas' })
-      .getByRole('link', { name: 'Preview', exact: true })
-      .click()
-    await expect(page.getByRole('heading', { name: 'Ilha Evento', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Abrir preview' }).click()
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: 'Ilha Evento', exact: true }).first(),
+    ).toBeVisible()
 
     await salvarOrcamento(page)
     await aguardarPdfPronto(page)
+    await page.getByRole('dialog').getByRole('button', { name: 'Fechar preview' }).click()
 
     await page
       .getByRole('group', { name: 'Ilha de pizzas' })
@@ -34,7 +34,10 @@ test.describe('Ilha de pizzas', () => {
     await expect(page.getByText('Ilha de pizzas').first()).toBeVisible()
 
     await page.getByRole('button', { name: 'Abrir orçamento de Ilha Evento' }).click()
-    await expect(page.getByRole('heading', { name: 'Ilha Evento', exact: true })).toBeVisible()
+    await expect(page).toHaveURL(/\/ilha\?preview=1$/)
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: 'Ilha Evento', exact: true }).first(),
+    ).toBeVisible()
   })
 
   test('as URLs legadas continuam abrindo o conteúdo certo', async ({ page }) => {
@@ -47,8 +50,14 @@ test.describe('Ilha de pizzas', () => {
     await expect(page.getByRole('heading', { name: 'Histórico vazio' })).toBeVisible()
 
     await page.goto('/preview')
-    await expect(page).toHaveURL(/\/rodizio\/preview$/)
-    await expect(page.getByText('Pré-visualização do PDF')).toBeVisible()
+    await expect(page).toHaveURL(/\/rodizio\?preview=1$/)
+    await expect(
+      page.getByRole('dialog').getByText('Pré-visualização do PDF'),
+    ).toBeVisible()
+
+    await page.goto('/ilha/preview')
+    await expect(page).toHaveURL(/\/ilha\?preview=1$/)
+    await expect(page.getByRole('dialog')).toBeVisible()
 
     await page.goto('/orcamentos/novo')
     await expect(page.getByRole('heading', { name: 'Cliente e evento' })).toBeVisible()

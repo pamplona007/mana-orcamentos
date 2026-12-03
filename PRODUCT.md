@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Vite + React 19 + TypeScript strict, conforme `~/Documents/projects/CLAUDE.md`. SCSS Modules (sem Tailwind). React Hook Form + Zod. @react-pdf/renderer para geração do PDF. @tabler/icons-react. React Router (Editor / Preview / History). Playwright E2E. Deploy Vercel, repo GitHub.
+Vite + React 19 + TypeScript strict, conforme `~/Documents/projects/CLAUDE.md`. SCSS Modules (sem Tailwind). React Hook Form + Zod. @react-pdf/renderer para geração do PDF. @tabler/icons-react. React Router (página única de edição com preview + Histórico). Playwright E2E. Deploy Vercel, repo GitHub.
 
 ## Users
 

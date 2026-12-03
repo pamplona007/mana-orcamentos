@@ -35,11 +35,10 @@ test.describe('Imagens dos pacotes da Ilha', () => {
     await page.getByLabel('Nome do cliente').fill('Festa com imagem')
     await page.getByLabel('Data do evento').fill('2026-12-20')
     await page.getByLabel('Cidade e bairro').fill('Fortaleza, Aldeota')
-    await page
-      .getByRole('group', { name: 'Ilha de pizzas' })
-      .getByRole('link', { name: 'Preview', exact: true })
-      .click()
-    await expect(page.getByRole('heading', { name: 'Festa com imagem', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Abrir preview' }).click()
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: 'Festa com imagem', exact: true }).first(),
+    ).toBeVisible()
 
     // O PDF continua gerando com a imagem remota (data URL) no catálogo.
     await aguardarPdfPronto(page)

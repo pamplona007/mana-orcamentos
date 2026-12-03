@@ -18,7 +18,7 @@ test.describe('Histórico do atendente', () => {
 
     // Segundo orçamento com o mesmo grupo: trocar o nome invalida o "Salvo"
     // atual, então o próximo save vira um registro novo e os dois convivem.
-    await page.getByRole('link', { name: 'Voltar ao editor', exact: true }).click()
+    await page.getByRole('dialog').getByRole('button', { name: 'Fechar preview' }).click()
     await expect(page.getByRole('heading', { name: 'Cliente e evento' })).toBeVisible()
     await page.getByLabel('Nome do cliente').fill('Ana Souza')
 
@@ -27,12 +27,12 @@ test.describe('Histórico do atendente', () => {
     await page.getByLabel('Tipo').selectOption('percentual')
     await page.getByLabel('Percentual').fill('10')
 
-    await page
-      .getByRole('group', { name: 'Rodízio em casa' })
-      .getByRole('link', { name: 'Preview', exact: true })
-      .click()
-    await expect(page.getByRole('heading', { name: 'Ana Souza', exact: true })).toBeVisible()
+    await page.getByRole('button', { name: 'Abrir preview' }).click()
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: 'Ana Souza', exact: true }).first(),
+    ).toBeVisible()
     await salvarOrcamento(page)
+    await page.getByRole('dialog').getByRole('button', { name: 'Fechar preview' }).click()
 
     await page
       .getByRole('group', { name: 'Rodízio em casa' })
@@ -52,6 +52,7 @@ test.describe('Histórico do atendente', () => {
     await ajustarConvidados(page)
     await irParaPreview(page)
     await salvarOrcamento(page)
+    await page.getByRole('dialog').getByRole('button', { name: 'Fechar preview' }).click()
 
     await page
       .getByRole('group', { name: 'Rodízio em casa' })

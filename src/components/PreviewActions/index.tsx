@@ -23,7 +23,7 @@ type PreviewActionsProps = {
   avisoDownload: string | null
 }
 
-const AVISO_DOWNLOAD_ID = 'aviso-download-pdf'
+const AVISO_DOWNLOAD_ID = 'aviso-download-pdf-preview'
 
 export function PreviewActions({
   salvo,
