@@ -602,7 +602,7 @@ No login, `src/App.tsx:43` chama `migrarLocais(uid)`: se `mana-orcamentos:migrad
 
 ### O que é congelado no histórico
 
-Ao salvar pelo preview (`handleSalvar` em `src/hooks/useRodizioAcoes.ts` / `src/hooks/useIlhaAcoes.ts`), o app grava no Firestore um **snapshot** do orçamento **mais** os totais calculados naquele momento. `OrcamentoSalvo` é uma **união discriminada** por `tipo` — o payload e os totais variam conforme a modalidade, não é `Orcamento & { totais }`:
+Ao salvar pela barra da página única (`handleSalvar` em `src/hooks/useRodizioAcoes.ts` / `src/hooks/useIlhaAcoes.ts`), o app grava no Firestore um **snapshot** do orçamento **mais** os totais calculados naquele momento. `OrcamentoSalvo` é uma **união discriminada** por `tipo` — o payload e os totais variam conforme a modalidade, não é `Orcamento & { totais }`:
 
 ```ts
 OrcamentoSalvoRodizio = OrcamentoRodizio & { totais: TotaisPorPlano }
@@ -617,9 +617,9 @@ type OrcamentoSalvo = OrcamentoSalvoRodizio | OrcamentoSalvoIlha
   do Histórico usa (`src/pages/History/index.tsx`).
 - **Porém**, ao clicar em "Abrir" (`handleAbrir`, `src/pages/History/index.tsx:65`), o app
   recarrega os **dados** no provider correspondente (`OrcamentoProvider`/`IlhaProvider`) e
-  navega para o Preview, que **recalcula** os totais com a config atual. Ou seja: o orçamento
-  salvo mostra um valor no Histórico e pode mostrar outro no Preview/PDF depois de uma mudança
-  de preço.
+  abre o editor com o preview inline (`?preview=1`), que **recalcula** os totais com a config
+  atual. Ou seja: o orçamento salvo mostra um valor no Histórico e pode mostrar outro no
+  preview/PDF depois de uma mudança de preço.
 - `useOrcamentos` ordena por `criadoEm` descendente (`ordenarPorCriadoEm` em
   `src/services/firestoreOrcamentos.ts`).
 - `useDuplicarOrcamento` cria novo `id`, novo `criadoEm` e sufixo `" (cópia)"` no nome
@@ -664,7 +664,7 @@ Tudo em `Config` (`src/types/config.ts:79-85`), editável nas seções `Settings
 
 ✅ **Implementada (PAMP-282 #15)** — obrigatório apenas para baixar o PDF
 
-Para **gerar/baixar o PDF** (os dois botões do Preview: "Baixar PDF" e "PDF preto e
+Para **gerar/baixar o PDF** (os dois botões da barra da página única: "Baixar PDF" e "PDF preto e
 branco") estes três campos precisam estar preenchidos:
 
 | Campo | Regra | Regra pura |

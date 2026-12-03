@@ -77,9 +77,7 @@ function makeStyles(theme: PdfTheme) {
       height: '100%',
     },
     cardBadge: {
-      position: 'absolute',
-      top: 10,
-      right: 10,
+      alignSelf: 'flex-start',
       backgroundColor: theme.badgeBg,
       color: theme.badgeText,
       fontFamily: 'Inter',
@@ -90,6 +88,7 @@ function makeStyles(theme: PdfTheme) {
       paddingHorizontal: 6,
       paddingVertical: 3,
       borderRadius: 2,
+      marginBottom: 8,
     },
     cardBody: {
       padding: 14,
