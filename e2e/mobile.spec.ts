@@ -17,9 +17,12 @@ test.describe('viewport mobile (390×844)', () => {
     await irParaPreview(page)
     await aguardarPdfPronto(page)
 
-    await expect(page.getByRole('link', { name: 'Enviar no WhatsApp', exact: true })).toBeVisible()
+    const painel = page.getByRole('dialog')
     await expect(
-      page.getByRole('link', { name: 'PDF preto e branco', exact: true }),
+      painel.getByRole('link', { name: 'Enviar no WhatsApp', exact: true }),
+    ).toBeVisible()
+    await expect(
+      painel.getByRole('link', { name: 'PDF preto e branco', exact: true }),
     ).toBeVisible()
   })
 })

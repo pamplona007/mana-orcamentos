@@ -22,7 +22,18 @@ export default defineConfig({
       provider: 'v8',
       reporter: ['text', 'json-summary', 'html'],
       include: ['src/**/*.{ts,tsx}'],
-      exclude: ['src/main.tsx', 'src/**/*.d.ts'],
+      exclude: [
+        'src/main.tsx',
+        'src/**/*.d.ts',
+        // Documentos `@react-pdf/renderer` e o download sob demanda: jsdom não
+        // monta o layout do PDF, então a cobertura real é o E2E (ver ARQUITETURA).
+        'src/pdf/OrcamentoPDF.tsx',
+        'src/pdf/OrcamentoPDFPrint.tsx',
+        'src/pdf/OrcamentoIlhaPDF.tsx',
+        'src/pdf/OrcamentoIlhaPDFPrint.tsx',
+        'src/pdf/baixarPdf.tsx',
+        'src/pdf/pages/**',
+      ],
       thresholds: {
         'src/utils/**': {
           statements: 85,

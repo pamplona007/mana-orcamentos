@@ -30,7 +30,7 @@ describe('redirect das URLs legadas', () => {
   })
 
   it('/preview e /history redirecionam para as rotas do rodízio', () => {
-    expect(destinoDe('preview')).toBe('/rodizio/preview')
+    expect(destinoDe('preview')).toBe('/rodizio?preview=1')
     expect(destinoDe('history')).toBe('/rodizio/historico')
   })
 
@@ -48,6 +48,11 @@ describe('redirect das URLs legadas', () => {
     ]) {
       expect(caminhos.has(rota), `falta a rota ${rota}`).toBe(true)
     }
+  })
+
+  it('as rotas de preview redirecionam para a página única com o preview aberto', () => {
+    expect(destinoDe('rodizio/preview')).toBe('/rodizio?preview=1')
+    expect(destinoDe('ilha/preview')).toBe('/ilha?preview=1')
   })
 
   it('/orcamentos/novo continua abrindo o editor do rodízio dentro da área', () => {

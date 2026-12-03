@@ -23,10 +23,8 @@ describe('registro de navegação', () => {
     const caminhos = new Set(itens.map((item) => item.path))
     for (const rota of [
       '/rodizio',
-      '/rodizio/preview',
       '/rodizio/historico',
       '/ilha',
-      '/ilha/preview',
       '/ilha/historico',
       '/settings',
     ]) {
@@ -77,21 +75,21 @@ describe('registro de navegação', () => {
     expect(rodizio?.label).toBe('Rodízio em casa')
     expect(rodizio?.items.map((item) => item.path)).toEqual([
       '/rodizio',
-      '/rodizio/preview',
       '/rodizio/historico',
     ])
     expect(ilha?.eyebrow).toBe('Tipo de orçamento')
     expect(ilha?.label).toBe('Ilha de pizzas')
     expect(ilha?.items.map((item) => item.path)).toEqual([
       '/ilha',
-      '/ilha/preview',
       '/ilha/historico',
     ])
   })
 
   it('resolve o item ativo por rota, inclusive dentro de uma área', () => {
     expect(encontrarItemAtivo('/rodizio')?.item.label).toBe('Editor')
-    expect(encontrarItemAtivo('/rodizio/preview')?.section.label).toBe('Rodízio em casa')
+    expect(encontrarItemAtivo('/rodizio/preview')?.item.label).toBe('Editor')
+    expect(encontrarItemAtivo('/ilha/preview')?.item.label).toBe('Editor')
+    expect(itens.some((item) => item.label === 'Preview')).toBe(false)
     expect(encontrarItemAtivo('/ilha')?.section.label).toBe('Ilha de pizzas')
     expect(encontrarItemAtivo('/ilha/historico')?.item.label).toBe('Histórico')
     expect(encontrarItemAtivo('/orcamentos')?.item.label).toBe('Orçamentos')
