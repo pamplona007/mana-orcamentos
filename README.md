@@ -259,7 +259,7 @@ O app usa uma **barra lateral fixa no desktop** e um **drawer off-canvas no celu
 - **Ativo:** `aria-current="page"` no `NavLink`; o topo mostra a seção e o item atual.
 - **Drawer:** abre com foco no primeiro item, fecha com **Esc** (devolvendo o foco ao botão), com clique fora ou ao navegar; `aria-expanded`/`aria-controls` e fundo bloqueado enquanto aberto.
 
-O orçamento **só é persistido quando o atendente clica em "Salvar"** no preview, e vai para o **Firestore** do usuário logado. Os orçamentos são lidos do servidor via **React Query**; a configuração da pizzaria e o tema continuam no `localStorage` conforme abaixo.
+O orçamento **só é persistido quando o atendente clica em "Salvar"** na barra da página única, e vai para o **Firestore** do usuário logado. Os orçamentos são lidos do servidor via **React Query**; a configuração da pizzaria e o tema continuam no `localStorage` conforme abaixo.
 
 ## Onde ficam os dados
 

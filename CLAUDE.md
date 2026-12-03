@@ -4,7 +4,7 @@ Instruções específicas deste repositório. Complementa (e, onde a realidade d
 
 ## O que é este projeto
 
-SPA de orçamentos da Maná Pizzas & Eventos: React 19 + Vite 8 + TypeScript, sem backend próprio. O backend é o **Firebase** (Auth + Firestore), configurado em `src/lib/firebase.ts` pelas variáveis de ambiente `VITE_FIREBASE_*` (veja `.env.example`); o **Auth já está ligado** (`AuthProvider` + `RequireAuth`, login/cadastro/logout e rotas protegidas) e os **orçamentos do usuário autenticado são persistidos no Firestore** (`users/{uid}/orcamentos/{id}`) via React Query. O atendente monta o orçamento no Editor, revisa e baixa o PDF (colorido e P&B) no Preview, envia no WhatsApp e arquiva no Histórico — que agora é compartilhado entre navegadores do mesmo usuário. Leia o [README](README.md) para o onboarding e o [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para o mapa de módulos e os débitos técnicos.
+SPA de orçamentos da Maná Pizzas & Eventos: React 19 + Vite 8 + TypeScript, sem backend próprio. O backend é o **Firebase** (Auth + Firestore), configurado em `src/lib/firebase.ts` pelas variáveis de ambiente `VITE_FIREBASE_*` (veja `.env.example`); o **Auth já está ligado** (`AuthProvider` + `RequireAuth`, login/cadastro/logout e rotas protegidas) e os **orçamentos do usuário autenticado são persistidos no Firestore** (`users/{uid}/orcamentos/{id}`) via React Query. O atendente monta o orçamento no Editor, revisa e baixa o PDF (colorido e P&B) na barra da própria página (OrcamentoToolbar), envia no WhatsApp e arquiva no Histórico — que agora é compartilhado entre navegadores do mesmo usuário. Leia o [README](README.md) para o onboarding e o [docs/ARQUITETURA.md](docs/ARQUITETURA.md) para o mapa de módulos e os débitos técnicos.
 
 ## Comandos
 
@@ -36,7 +36,7 @@ src/
 ├── config/       # registros de navegação (navigation.ts) e de rotas (routes.ts)
 ├── contexts/     # providers React e contextos (ConfigProvider, OrcamentoProvider, IlhaProvider, reducers)
 ├── hooks/        # hooks de consumo: useOrcamento, useOrcamentos (React Query), useConfig, useTheme
-├── pages/        # rotas: Editor, Preview, History, Ilha, Settings, Login (áreas usam o layout AreaShell)
+├── pages/        # rotas: Editor, History, Ilha, Settings, Login (áreas usam o layout AreaShell)
 ├── pdf/          # documentos e páginas do PDF (páginas únicas, colorido/P&B via tema; assets/ = fontes)
 ├── schemas/      # validação Zod (formulários do Editor e da configuração)
 ├── services/     # dados comerciais e persistência: precos.ts (números canônicos), planos.ts, ilha.ts (catálogo do 2º tipo), cardapio.ts, config.ts, orcamentos.ts (legado), firestoreOrcamentos.ts (Firestore + stub E2E)

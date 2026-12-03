@@ -53,7 +53,7 @@ export const PLANOS: readonly Plano[] = [
     descricao:
       'Massa maturada por 12 horas em trigo italiano importado, molho de tomate italiano, assada em pedra de alta temperatura.',
     badge: 'RECOMENDADO',
-    usoIdeal: 'ideal para eventos corporativos',
+    usoIdeal: 'ideal para evendos corporativos',
     icone: IconCrown,
     iconeLabel: 'Coroa',
     cor: 'wine',
@@ -117,7 +117,7 @@ export const PLANOS: readonly Plano[] = [
     nome: 'Rodízio sem bebida',
     tagline: 'Rodízio completo, você leva as bebidas',
     descricao:
-      'Mesma experiência do rodízio livre, sem as bebidas. Ideal quando o evento já tem open bar ou饮品 à parte.',
+      'Mesma experiência do rodízio livre, sem as bebidas. Ideal quando o evento já tem open bar ou bebidas à parte.',
     icone: IconStarFilled,
     iconeLabel: 'Estrela preenchida',
     cor: 'rust',
