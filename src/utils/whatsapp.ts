@@ -7,11 +7,11 @@ import type { Pagamento } from '@/types/orcamento'
  */
 export function condicaoPagamento(
   pagamento: Pagamento,
-  descontoAvista: number,
+  _descontoAvista: number,
   parcelas: number,
 ): string {
   if (pagamento === 'pix') {
-    return `à vista no Pix com ${Math.round(descontoAvista * 100)}% de desconto`
+    return 'à vista no Pix'
   }
   return `parcelado em ${parcelas}x no cartão`
 }

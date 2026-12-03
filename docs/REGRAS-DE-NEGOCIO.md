@@ -301,6 +301,12 @@ percentual global. Os antigos campos "à vista" por plano foram removidos das Co
 configs antigas com `avista` são ignoradas na leitura. O PDF do plano 4 usa o preço de
 `config.pdf.precos.unidade` (`resumoUnidade` em `src/pdf/utils.ts`).
 
+**Exibição do desconto (PAMP-305):** o percentual de desconto à vista **não** é mais
+mostrado ao usuário em nenhum texto (PDF, app ou WhatsApp). Onde antes se lia
+"à vista no Pix com 15% de desconto", agora se lê apenas "à vista no Pix". O cálculo
+permanece exatamente o mesmo — o valor exibido como "à vista" continua sendo o valor
+com o desconto aplicado.
+
 ---
 
 ## 10. Parcelamento
@@ -531,8 +537,10 @@ pizzas** — texto e total concordam.
 ✅ **Resolvido na PAMP-267**
 
 São duas condições independentes, explicitadas separadamente por `textoCondicaoReserva`
-(`src/pdf/utils.ts`): **sinal de 30% no Pix para reservar a data** e **desconto à vista**
-(percentual derivado de `config.pdf.adicionais.descontoAvista`, padrão 15%).
+(`src/pdf/utils.ts`): **sinal de 30% no Pix para reservar a data** e **à vista no Pix**.
+Desde a PAMP-305 o texto **não** exibe o percentual do desconto à vista; o valor "à vista"
+continua sendo calculado com `config.pdf.adicionais.descontoAvista` (padrão 15%), apenas
+sem anunciar o percentual.
 
 ---
 

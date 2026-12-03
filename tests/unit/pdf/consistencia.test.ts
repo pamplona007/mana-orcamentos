@@ -200,7 +200,8 @@ describe('resumoUnidade', () => {
 
     expect(texto).toContain('15 pizzas')
     expect(texto).toContain('R$ 78,50 por pizza')
-    expect(texto).toContain('15% de desconto sobre o total')
+    expect(texto).toContain('No Pix, o total corresponde ao valor à vista')
+    expect(texto).not.toMatch(/% de desconto/)
     // Não repete o preço Pix por unidade (66,72), cujo produto não fecha o total.
     expect(texto).not.toContain('66,72')
     // O total impresso é o desconto agregado sobre o preço de tabela.
@@ -224,20 +225,23 @@ describe('resumoUnidade', () => {
 
 describe('textoCondicaoReserva', () => {
   // Decisão PAMP-267 #6: sinal de 30% e desconto à vista são independentes.
-  it('separa o sinal de 30% do desconto à vista derivado da config', () => {
+  // PAMP-305: o texto não exibe mais o percentual do desconto.
+  it('separa o sinal de 30% do "à vista no Pix" sem percentual', () => {
     expect(textoCondicaoReserva(makeConfig())).toBe(
-      'Sinal de 30% do valor no Pix para reservar a data. À vista no Pix com 15% de desconto.',
+      'Sinal de 30% do valor no Pix para reservar a data. À vista no Pix.',
     )
-    expect(
-      textoCondicaoReserva(makeConfig({ pdf: { adicionais: { descontoAvista: 0.2 } } })),
-    ).toContain('20% de desconto')
+    const texto = textoCondicaoReserva(
+      makeConfig({ pdf: { adicionais: { descontoAvista: 0.2 } } }),
+    )
+    expect(texto).toContain('À vista no Pix.')
+    expect(texto).not.toMatch(/% de desconto/)
   })
 
   it('não trata o sinal de 30% como desconto à vista', () => {
     const texto = textoCondicaoReserva(makeConfig())
     expect(texto).not.toContain('ou 30%')
     expect(texto).toContain('Sinal de 30%')
-    expect(texto).toContain('15% de desconto')
+    expect(texto).not.toMatch(/% de desconto/)
   })
 })
 

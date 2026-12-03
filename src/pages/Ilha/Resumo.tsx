@@ -6,7 +6,6 @@ import styles from './resumo.module.scss'
 export function IlhaResumo() {
   const { totais } = useIlha()
   const { config } = useConfig()
-  const pctDesconto = Math.round(config.pdf.adicionais.descontoAvista * 100)
   const parcelas = config.pdf.adicionais.parcelas
 
   return (
@@ -67,7 +66,7 @@ export function IlhaResumo() {
         </span>
       </div>
       <p className={styles.condicao}>
-        À vista no Pix com {pctDesconto}% de desconto: <strong>{formatBRL(totais.totalAvista)}</strong>
+        À vista no Pix: <strong>{formatBRL(totais.totalAvista)}</strong>
       </p>
       <p className={styles.condicao}>
         ou {parcelas}x de <strong>{formatBRL(totais.parcela10x)}</strong> no cartão

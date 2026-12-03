@@ -48,9 +48,11 @@ describe('mensagemWhatsApp', () => {
 })
 
 describe('condicaoPagamento', () => {
-  // Regressão (PAMP-232 #14): a frase deriva percentual e parcelas da config.
-  it('deriva o percentual do Pix da config', () => {
-    expect(condicaoPagamento('pix', 0.2, 10)).toBe('à vista no Pix com 20% de desconto')
+  // PAMP-305: o texto não anuncia mais o percentual do desconto Pix.
+  it('mostra somente "à vista no Pix", sem percentual de desconto', () => {
+    expect(condicaoPagamento('pix', 0.2, 10)).toBe('à vista no Pix')
+    expect(condicaoPagamento('pix', 0.15, 10)).toBe('à vista no Pix')
+    expect(condicaoPagamento('pix', 0.15, 10)).not.toMatch(/% de desconto/)
   })
 
   it('deriva o número de parcelas do cartão da config', () => {

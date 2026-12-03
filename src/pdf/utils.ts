@@ -85,21 +85,19 @@ export function resumoUnidade(
   }
 }
 
-/** Condições de reserva: sinal de 30% e desconto à vista são coisas distintas. */
-export function textoCondicaoReserva(config: Config): string {
+/** Condições de reserva: sinal de 30% e "à vista no Pix" são coisas distintas. */
+export function textoCondicaoReserva(_config: Config): string {
   const pctSinal = Math.round(SINAL_RESERVA * 100)
-  const pctDesconto = Math.round(config.pdf.adicionais.descontoAvista * 100)
-  return `Sinal de ${pctSinal}% do valor no Pix para reservar a data. À vista no Pix com ${pctDesconto}% de desconto.`
+  return `Sinal de ${pctSinal}% do valor no Pix para reservar a data. À vista no Pix.`
 }
 
 /**
- * Rodapé de cálculo do plano 4. Mostra o preço de tabela e o desconto aplicado
- * sobre o total agregado — não o produto "pizzas × preço Pix por unidade", que
- * não fecha por causa do arredondamento por unidade.
+ * Rodapé de cálculo do plano 4. Mostra o preço de tabela e explica que o total
+ * agregado é o valor à vista — não o produto "pizzas × preço Pix por unidade",
+ * que não fecha por causa do arredondamento por unidade.
  */
-export function textoCalculoUnidade(resumo: ResumoUnidade, config: Config): string {
-  const pctDesconto = Math.round(config.pdf.adicionais.descontoAvista * 100)
+export function textoCalculoUnidade(resumo: ResumoUnidade, _config: Config): string {
   return `Calculado com ${resumo.pizzas} pizzas ao preço de tabela de ${formatBRL(
     resumo.precoPizzaCartao,
-  )} por pizza. No Pix, ${pctDesconto}% de desconto sobre o total. Adicionais opcionais não estão incluídos neste total.`
+  )} por pizza. No Pix, o total corresponde ao valor à vista. Adicionais opcionais não estão incluídos neste total.`
 }

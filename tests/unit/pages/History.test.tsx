@@ -226,9 +226,8 @@ describe('History — ações', () => {
     expect(url.searchParams.get('text')).toContain('Maria Silva')
   })
 
-  // Regressão (PAMP-232 #14): a condição do WhatsApp deriva o percentual da
-  // config em vez de fixar "15%".
-  it('deriva o percentual de desconto à vista da config', async () => {
+  // PAMP-305: a condição do WhatsApp deixou de exibir o percentual do desconto.
+  it('não exibe o percentual de desconto à vista no Pix', async () => {
     const user = userEvent.setup()
     const abrir = vi.spyOn(window, 'open').mockReturnValue(null)
     semear({
@@ -248,7 +247,9 @@ describe('History — ações', () => {
     )
 
     const url = new URL(String(abrir.mock.calls[0]?.[0]))
-    expect(url.searchParams.get('text')).toContain('à vista no Pix com 20% de desconto')
+    const texto = url.searchParams.get('text') ?? ''
+    expect(texto).toContain('à vista no Pix')
+    expect(texto).not.toMatch(/% de desconto/)
   })
 
   it('usa a condição "à vista no Pix" e omite a data quando não há data', async () => {
@@ -267,7 +268,8 @@ describe('History — ações', () => {
 
     const url = new URL(String(abrir.mock.calls[0]?.[0]))
     const texto = url.searchParams.get('text') ?? ''
-    expect(texto).toContain('à vista no Pix com 15% de desconto')
+    expect(texto).toContain('à vista no Pix')
+    expect(texto).not.toMatch(/% de desconto/)
     expect(texto).not.toMatch(/de\s+\d{1,2} de \w+ de \d{4}/)
   })
 

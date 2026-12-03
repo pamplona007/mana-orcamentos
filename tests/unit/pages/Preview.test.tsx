@@ -171,7 +171,8 @@ describe('Preview', () => {
     const texto = url.searchParams.get('text') ?? ''
     expect(texto).toContain('Maria Silva')
     expect(texto).toContain('Fortaleza, Aldeota')
-    expect(texto).toContain('à vista no Pix com 15% de desconto')
+    expect(texto).toContain('à vista no Pix')
+    expect(texto).not.toMatch(/% de desconto/)
     expect(texto).toContain('Válido por 24h')
   })
 
