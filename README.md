@@ -2,7 +2,7 @@
 
 Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Maná Pizzas & Eventos. O atendente preenche os dados do evento, o app calcula os quatro planos comerciais e gera um PDF editorial — colorido ou preto e branco — pronto para ser enviado no WhatsApp.
 
-> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **57 arquivos / 595 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
+> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **61 arquivos / 605 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
 
 ## Quem usa
 
@@ -169,7 +169,7 @@ A mesma checagem vale para o Storage: com as regras publicadas, um envio anônim
 | `npm run build` | ✅ funciona | `tsc -b` (typecheck) + `vite build` para `dist/` |
 | `npm run preview` | ✅ funciona | Serve o `dist/` na porta **4173** |
 | `npm run lint` | ✅ funciona | `oxlint`; sai com código 0 |
-| `npm test` | ✅ funciona | `vitest run` — 57 arquivos, 595 casos |
+| `npm test` | ✅ funciona | `vitest run` — 61 arquivos, 605 casos |
 | `npm run test:watch` | ✅ funciona | Vitest em modo watch |
 | `npm run test:coverage` | ✅ funciona | Cobertura v8 com limiares por área (`vitest.config.ts`) |
 | `npm run test:ui` | ✅ funciona | Vitest UI (`@vitest/ui`) |
@@ -207,7 +207,7 @@ mana-orcamentos/
 │   ├── contexts/          # providers React: ConfigProvider, OrcamentoProvider, IlhaProvider, AuthProvider
 │   ├── hooks/             # apenas hooks de consumo: useOrcamento, useConfig, useTheme, useAuth
 │   ├── lib/               # inicialização de serviços externos: firebase (app, auth, firestore)
-│   ├── pages/             # uma pasta por rota: Editor, Preview, History, Ilha, Settings, Login
+│   ├── pages/             # uma pasta por rota: Editor, History, Ilha, Settings, Login
 │   ├── pdf/               # geração do PDF: documentos colorido e P&B, páginas e assets
 │   │   ├── pages/         # páginas do rodízio + páginas da Ilha, com os *.styles.ts de cada uma
 │   │   └── assets/        # fontes (.ttf), correção do fontkit e artes temporárias dos pacotes
@@ -232,34 +232,34 @@ Detalhamento de cada camada, fluxo de dados e dívidas técnicas: **[docs/ARQUIT
 
 ## Fluxo do atendente
 
-O app tem **dois tipos de orçamento**, cada um com Editor, Preview e Histórico próprios.
+O app tem **dois tipos de orçamento**, cada um com **uma página única de edição** (formulário + preview do PDF + ações, sem sair da tela) e um Histórico próprio.
 
 **Rodízio em casa** (4 planos, por convidado):
 
 1. **Editor** (`/rodizio`) — preenche cliente, data, cidade/bairro, convidados (adultos, crianças 0–4, crianças 5–9), deslocamento e desconto. O estado é mantido em memória pelo `useOrcamento`.
-2. **Preview** (`/rodizio/preview`) — revisa o resumo, vê o PDF renderizado e pode **Baixar PDF** (colorido), **PDF preto e branco**, **Enviar no WhatsApp** ou **Salvar** no histórico.
+2. **Preview e PDF na mesma página** — o botão **Abrir preview** mostra o PDF real em um painel modal (com resumo, **Salvar**, **Enviar no WhatsApp**, **Baixar PDF** colorido e **PDF preto e branco**); fechar devolve ao formulário com os dados intactos. Os downloads também ficam na barra de ações, sem abrir o preview e sem navegar.
 3. **Histórico** (`/rodizio/historico`) — lista os orçamentos **do usuário autenticado, lidos do Firestore**, por mês, com status, busca por cliente e ações de abrir, reenviar, duplicar e excluir.
 
 **Ilha de pizzas** (orçamento por item + pacotes extras):
 
 4. **Editor** (`/ilha`) — monta o evento item a item (pizzas, entrada, bebida livre, barracas de açaí, bebidas, equipe), escolhe os pacotes extras (Lanchinhos Maná, Açaí Essencial e Premium) e a **região de deslocamento**. Um resumo ao lado mostra o total recalculado a cada mudança.
-5. **Preview** (`/ilha/preview`) — mesmo fluxo de pré-visualização/salvar/WhatsApp, com o **PDF próprio da Ilha** (capa, tabela de itens e página de pacotes).
+5. **Preview e PDF na mesma página** — o mesmo painel de preview, com o **PDF próprio da Ilha** (capa, tabela de itens e página de pacotes); salvar, WhatsApp e os dois PDFs ficam na própria página.
 6. **Histórico** (`/ilha/historico`) — restrito aos orçamentos da Ilha.
 
 7. **Configurações** (`/settings`) — empresa, validade, padrões do editor, template de WhatsApp, preços dos planos do rodízio, preços da Ilha (itens, deslocamento e pacotes), **imagens dos pacotes** (upload no Storage, com reset para a arte padrão), adicionais/pagamento, textos da capa e cardápio do PDF; exportar/importar a configuração em JSON e restaurar o padrão.
 
-A área **Orçamentos** (`/orcamentos`) reúne a **lista global** dos dois tipos, com **filtro por tipo** e o tipo visível em cada item; a subnavegação mantém **Lista** e **Novo orçamento** (abre o editor do rodízio). As URLs antigas (`/`, `/preview`, `/history`) redirecionam para as rotas do rodízio.
+A área **Orçamentos** (`/orcamentos`) reúne a **lista global** dos dois tipos, com **filtro por tipo** e o tipo visível em cada item; a subnavegação mantém **Lista** e **Novo orçamento** (abre o editor do rodízio). As URLs antigas (`/`, `/preview`, `/history`) redirecionam para as rotas do rodízio; `/rodizio/preview` e `/ilha/preview` continuam respondendo e abrem a página única com o preview já aberto.
 
 ## Navegação e layout
 
-O app usa uma **barra lateral fixa no desktop** e um **drawer off-canvas no celular/tablet** (abaixo de 1024px), aberto pelo botão de menu. Tudo é gerado a partir de `src/config/navigation.ts`: seções com `eyebrow` + `label` e itens (ícone, path, ordem, `requiresAuth`). As etapas ficam agrupadas por **tipo de orçamento** — **Rodízio em casa** e **Ilha de pizzas** —, cada uma com Editor, Preview e Histórico. Um terceiro tipo é só mais uma seção do registro, sem inchar uma barra horizontal.
+O app usa uma **barra lateral fixa no desktop** e um **drawer off-canvas no celular/tablet** (abaixo de 1024px), aberto pelo botão de menu. Tudo é gerado a partir de `src/config/navigation.ts`: seções com `eyebrow` + `label` e itens (ícone, path, ordem, `requiresAuth`). As etapas ficam agrupadas por **tipo de orçamento** — **Rodízio em casa** e **Ilha de pizzas** —, cada uma com Editor e Histórico (o preview virou um painel dentro do Editor, não um item de navegação). Um terceiro tipo é só mais uma seção do registro, sem inchar uma barra horizontal.
 
 - **Adicionar um item:** um objeto no registro. O `AppShell` renderiza, não há link hardcoded.
 - **Área aninhada:** o item pode ter `children`, e a rota usa `AreaShell` para o cabeçalho + subnavegação.
 - **Ativo:** `aria-current="page"` no `NavLink`; o topo mostra a seção e o item atual.
 - **Drawer:** abre com foco no primeiro item, fecha com **Esc** (devolvendo o foco ao botão), com clique fora ou ao navegar; `aria-expanded`/`aria-controls` e fundo bloqueado enquanto aberto.
 
-O orçamento **só é persistido quando o atendente clica em "Salvar"** no Preview, e vai para o **Firestore** do usuário logado. Os orçamentos são lidos do servidor via **React Query**; a configuração da pizzaria e o tema continuam no `localStorage` conforme abaixo.
+O orçamento **só é persistido quando o atendente clica em "Salvar"** no preview, e vai para o **Firestore** do usuário logado. Os orçamentos são lidos do servidor via **React Query**; a configuração da pizzaria e o tema continuam no `localStorage` conforme abaixo.
 
 ## Onde ficam os dados
 

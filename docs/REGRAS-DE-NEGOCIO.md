@@ -382,7 +382,7 @@ validade = dataValidade(criadoEm, config.validade.horas)
 ```
 
 - `src/utils/validade.ts` (`dataValidade`), usada pelo Histórico (`HistoryItem`) e pelo
-  Preview/PDF (`src/pages/Preview/index.tsx`).
+  Preview/PDF (`src/hooks/useRodizioAcoes.ts`, `src/hooks/useIlhaAcoes.ts`).
 - A data do orçamento é editável no Editor (campo "Data do orçamento"), permite renovar o
   prazo; salvar de novo persiste a mesma data.
 - A aritmética soma em tempo absoluto desde o PAMP-262 (não perde 1h em transições de DST).
@@ -602,7 +602,7 @@ No login, `src/App.tsx:43` chama `migrarLocais(uid)`: se `mana-orcamentos:migrad
 
 ### O que é congelado no histórico
 
-Ao salvar no Preview (`handleSalvar`, `src/pages/Preview/index.tsx:96`), o app grava no Firestore um **snapshot** do orçamento **mais** os totais calculados naquele momento. `OrcamentoSalvo` é uma **união discriminada** por `tipo` — o payload e os totais variam conforme a modalidade, não é `Orcamento & { totais }`:
+Ao salvar pelo preview (`handleSalvar` em `src/hooks/useRodizioAcoes.ts` / `src/hooks/useIlhaAcoes.ts`), o app grava no Firestore um **snapshot** do orçamento **mais** os totais calculados naquele momento. `OrcamentoSalvo` é uma **união discriminada** por `tipo` — o payload e os totais variam conforme a modalidade, não é `Orcamento & { totais }`:
 
 ```ts
 OrcamentoSalvoRodizio = OrcamentoRodizio & { totais: TotaisPorPlano }
@@ -677,11 +677,12 @@ branco") estes três campos precisam estar preenchidos:
   `src/schemas/editorSchema.ts`.
 - Predicado puro: `verificarDownload` em `src/utils/orcamento.ts` — devolve
   `completo`, a lista de campos `faltando` e a `mensagem` para a tela.
-- Consumo: `src/pages/Preview/index.tsx` passa o resultado ao `PreviewActions`, que
-  desabilita os dois botões de PDF e mostra o aviso acessível enquanto faltar algum campo.
+- Consumo: `src/hooks/useRodizioAcoes.ts` / `src/hooks/useIlhaAcoes.ts` passam o resultado ao
+  `OrcamentoToolbar` e ao `PreviewActions`, que desabilitam os dois botões de PDF e mostram o
+  aviso acessível enquanto faltar algum campo.
 
 **Continuam opcionais:** `cliente.whatsapp`, `evento.observacoes` e todo o resto. Editar o
-orçamento, navegar até o Preview, **Salvar** no histórico e **Enviar no WhatsApp** seguem
+orçamento, abrir o preview, **Salvar** no histórico e **Enviar no WhatsApp** seguem
 disponíveis com campos vazios. O formulário do Editor continua aceitando campo vazio — a
 obrigatoriedade vale só para o download.
 
@@ -850,6 +851,8 @@ R$ 348,50; 10x de R$ 41,00.
 - `tipo: 'rodizio' | 'ilha'` no documento e no tipo TS. `totais` é união discriminada:
   `TotaisPorPlano` (rodízio) ou `TotaisIlha` (listas `itens` e `pacotes`/subtotal/deslocamento/
   desconto/total/à vista/parcelas). Documentos antigos **sem `tipo`** são lidos como `'rodizio'`.
-- **Não há seletor de tipo.** Cada tipo é uma seção da navegação com Editor, Preview e
-  Histórico próprios: `/rodizio*` e `/ilha*`. A área `/orcamentos` é a lista global, com
-  filtro por tipo. As URLs legadas (`/`, `/preview`, `/history`) redirecionam para o rodízio.
+- **Não há seletor de tipo.** Cada tipo é uma seção da navegação com uma página única de
+  edição (formulário + preview + PDF) e um Histórico próprio: `/rodizio*` e `/ilha*`. A área
+  `/orcamentos` é a lista global, com filtro por tipo. As URLs legadas (`/`, `/preview`,
+  `/history`) redirecionam para o rodízio, e `/rodizio/preview`/`/ilha/preview` abrem a página
+  única com o preview já aberto.

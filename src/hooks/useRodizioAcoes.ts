@@ -1,23 +1,47 @@
 import { useMemo, useRef, useState } from 'react'
-import { IconArrowLeft } from '@tabler/icons-react'
-import { Link, useOutletContext } from 'react-router-dom'
-import { OrcamentoPDF } from '@/pdf/OrcamentoPDF'
-import { OrcamentoPDFPrint } from '@/pdf/OrcamentoPDFPrint'
+import { useOutletContext } from 'react-router-dom'
 import { useOrcamento } from '@/hooks/useOrcamento'
 import { useConfig } from '@/hooks/useConfig'
-import { formatarData } from '@/utils/datas'
-import { dataValidade } from '@/utils/validade'
-import { assinaturaOrcamento, verificarDownload } from '@/utils/orcamento'
-import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
-import type { OrcamentoSalvoRodizio } from '@/services/orcamentos'
 import { useSalvarOrcamento } from '@/hooks/useOrcamentos'
+import { dataValidade } from '@/utils/validade'
+import {
+  assinaturaOrcamento,
+  verificarDownload,
+  type DisponibilidadeDownload,
+} from '@/utils/orcamento'
+import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
+import { formatarData } from '@/utils/datas'
+import type { OrcamentoSalvoRodizio } from '@/services/orcamentos'
 import type { AppShellCtx } from '@/components/AppShell'
-import { PreviewActions } from '@/components/PreviewActions'
-import { PreviewSummary } from '@/components/PreviewSummary'
-import { PreviewPdfViewer } from '@/components/PreviewPdfViewer'
-import styles from './styles.module.scss'
+import type { Config } from '@/types/config'
+import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 
-export function Preview() {
+export type DocumentoRodizio = {
+  tipo: 'rodizio'
+  orcamento: OrcamentoRodizio
+  totais: TotaisPorPlano
+  validadeISO: string
+  config: Config
+}
+
+export type AcoesOrcamento = {
+  salvo: boolean
+  salvando: boolean
+  erroSalvar: string | null
+  onSalvar: () => void
+  whatsappLink: string
+  fileName: string
+  download: DisponibilidadeDownload
+  documento: DocumentoRodizio
+}
+
+/**
+ * Reúne as ações comuns do orçamento do rodízio (salvar no histórico, link do
+ * WhatsApp, campos obrigatórios do PDF). É a fonte única usada tanto pela
+ * página única do editor quanto pelo painel de preview — evitar duas cópias da
+ * lógica de salvar/validade/WhatsApp foi o motivo de extrair este hook.
+ */
+export function useRodizioAcoes(): AcoesOrcamento {
   const { state, totais, toOrcamento } = useOrcamento()
   const { config } = useConfig()
   const shellCtx = useOutletContext<AppShellCtx | null>()
@@ -44,12 +68,15 @@ export function Preview() {
 
   const orcamento = useMemo(() => toOrcamento(salvoAtual?.id), [toOrcamento, salvoAtual?.id])
 
-  const totaisPorPlano = {
-    premium: totais.premium,
-    livreBebida: totais.livreBebida,
-    livreSemBebida: totais.livreSemBebida,
-    unidade: totais.unidade,
-  }
+  const totaisPorPlano = useMemo<TotaisPorPlano>(
+    () => ({
+      premium: totais.premium,
+      livreBebida: totais.livreBebida,
+      livreSemBebida: totais.livreSemBebida,
+      unidade: totais.unidade,
+    }),
+    [totais],
+  )
 
   const condicao = condicaoPagamento(
     state.pagamento,
@@ -111,55 +138,16 @@ export function Preview() {
     )
   }
 
-  return (
-    <div className={styles.wrap}>
-      <header className={styles.headerBar}>
-        <Link to="/rodizio" className={styles.backLink} aria-label="Voltar ao editor">
-          <IconArrowLeft size={16} aria-hidden="true" />
-          Voltar e ajustar
-        </Link>
-
-        <PreviewActions
-          salvo={Boolean(salvoAtual)}
-          salvando={salvar.isPending}
-          erroSalvar={
-            salvar.isError
-              ? 'Não foi possível salvar o orçamento. Verifique a conexão e tente novamente.'
-              : null
-          }
-          onSalvar={handleSalvar}
-          fileName={fileName}
-          whatsappLink={whatsappLink}
-          downloadBloqueado={!download.completo}
-          avisoDownload={download.mensagem}
-          documentoColor={
-            <OrcamentoPDF
-              orcamento={orcamento}
-              totais={totaisPorPlano}
-              validadeISO={validadeISO}
-              config={config}
-            />
-          }
-          documentoPrint={
-            <OrcamentoPDFPrint
-              orcamento={orcamento}
-              totais={totaisPorPlano}
-              validadeISO={validadeISO}
-              config={config}
-            />
-          }
-        />
-      </header>
-
-      <main className={styles.main}>
-        <PreviewSummary />
-        <PreviewPdfViewer
-          orcamento={orcamento}
-          totais={totaisPorPlano}
-          validadeISO={validadeISO}
-          config={config}
-        />
-      </main>
-    </div>
-  )
+  return {
+    salvo: Boolean(salvoAtual),
+    salvando: salvar.isPending,
+    erroSalvar: salvar.isError
+      ? 'Não foi possível salvar o orçamento. Verifique a conexão e tente novamente.'
+      : null,
+    onSalvar: handleSalvar,
+    whatsappLink,
+    fileName,
+    download,
+    documento: { tipo: 'rodizio', orcamento, totais: totaisPorPlano, validadeISO, config },
+  }
 }

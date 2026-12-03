@@ -100,8 +100,8 @@ de config ou um trecho de código correspondente, ele é citado.
 
 | Termo | Significado no app |
 |---|---|
-| **Editor** | Tela `/` onde o atendente preenche cliente, evento, convidados, deslocamento e desconto. Não exibe totais. |
-| **Preview** | Tela `/preview` com resumo, visualização do PDF, botões de download (colorido e P&B), salvar e enviar no WhatsApp. |
+| **Editor** | Página única de cada tipo (`/rodizio`, `/ilha`) onde o atendente preenche os dados e acessa preview, PDF, salvar e WhatsApp sem navegar. O formulário não exibe totais. |
+| **Preview** | Painel modal aberto pelo botão **Abrir preview** dentro do Editor, com o resumo, a visualização do PDF real e os botões de download (colorido e P&B), salvar e enviar no WhatsApp. |
 | **History / Histórico** | Tela `/history` com os orçamentos salvos. |
 | **Settings / Configurações** | Tela `/settings` com empresa, validade, padrões, template de WhatsApp, preços, adicionais, capa e cardápio. |
 | **PDF colorido** | Versão editorial com fundo escuro, imagens dos planos e cores da marca. Gerado por `OrcamentoPDF` (`src/pdf/pages/`). |
