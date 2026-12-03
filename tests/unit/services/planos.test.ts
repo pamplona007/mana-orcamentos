@@ -61,6 +61,16 @@ describe('tabela comercial dos 4 planos', () => {
     expect(PLANO_POR_ID.premium.saboresPremium).toEqual(SABORES_PREMIUM)
   })
 
+  // PAMP-304: os textos de uso ideal são copy de plano (fonte única do PDF).
+  it('expõe o uso ideal dos planos que levam badge', () => {
+    expect(PLANO_POR_ID.premium.usoIdeal).toBe('ideal para eventos corporativos')
+    expect(PLANO_POR_ID['livre-bebida'].usoIdeal).toBe('ideal para aniversários')
+    expect(PLANO_POR_ID.unidade.usoIdeal).toBe(
+      'ideal para eventos com outras opções de alimentos, como buffets ou aniversários de 15 anos',
+    )
+    expect(PLANO_POR_ID['livre-sem-bebida'].usoIdeal).toBeUndefined()
+  })
+
   // Decisão PAMP-277 #8: a contagem de sabores é sempre derivada do cardápio,
   // nunca escrita à mão nos textos.
   it('não carrega número literal de sabores nos textos dos planos', () => {
