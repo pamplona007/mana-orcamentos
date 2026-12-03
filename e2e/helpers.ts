@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, type Page } from '@playwright/test'
 
 export const CLIENTE = 'Maria Silva'
@@ -75,4 +76,34 @@ export async function salvarOrcamento(page: Page): Promise<void> {
   await expect(salvar).toHaveText(/Salvar/)
   await salvar.click()
   await expect(salvar).toHaveText(/Salvo/)
+}
+
+/** Liga o deslocamento no Editor (valor padrão de R$ 150). */
+export async function ativarDeslocamento(page: Page): Promise<void> {
+  const deslocamento = page.getByRole('button', { name: /^Deslocamento/ })
+  await deslocamento.click()
+  await expect(deslocamento).toHaveAttribute('aria-pressed', 'true')
+  await page.getByLabel('Valor do deslocamento (R$)').fill('150')
+}
+
+/** Clica no botão de download da barra da página e devolve o caminho do PDF baixado. */
+export async function baixarPdfPelaBarra(page: Page, nomeDoBotao: string): Promise<string> {
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    page.getByRole('button', { name: nomeDoBotao, exact: true }).click(),
+  ])
+  const caminho = await download.path()
+  expect(caminho).not.toBeNull()
+  return caminho as string
+}
+
+/**
+ * Número de páginas do PDF, lido do `/Count` da árvore de páginas, que o
+ * gerador grava em texto puro. Evita uma dependência só para contar páginas.
+ */
+export function contarPaginasPdf(caminho: string): number {
+  const conteudo = readFileSync(caminho).toString('latin1')
+  const achado = /\/Type\s*\/Pages\b[^>]*?\/Count\s+(\d+)/.exec(conteudo)
+  expect(achado, 'árvore de páginas com /Count no PDF').not.toBeNull()
+  return Number(achado?.[1])
 }
