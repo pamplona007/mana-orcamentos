@@ -67,7 +67,9 @@ export function OrcamentoToolbar({
           ) : (
             <IconEye size={16} aria-hidden="true" />
           )}
-          {previewAberto ? 'Fechar preview' : 'Abrir preview'}
+          <span className={styles.label}>
+            {previewAberto ? 'Fechar preview' : 'Abrir preview'}
+          </span>
         </button>
 
         <button
@@ -79,7 +81,9 @@ export function OrcamentoToolbar({
           aria-busy={salvando || undefined}
         >
           <IconDeviceFloppy size={16} aria-hidden="true" />
-          {salvando ? 'Salvando…' : salvo ? 'Salvo' : 'Salvar'}
+          <span className={styles.label}>
+            {salvando ? 'Salvando…' : salvo ? 'Salvo' : 'Salvar'}
+          </span>
         </button>
 
         <a
@@ -87,9 +91,10 @@ export function OrcamentoToolbar({
           target="_blank"
           rel="noopener noreferrer"
           className={styles.btnWhatsapp}
+          aria-label="Enviar no WhatsApp"
         >
           <IconBrandWhatsapp size={16} aria-hidden="true" />
-          Enviar no WhatsApp
+          <span className={styles.label}>Enviar no WhatsApp</span>
         </a>
 
         <button
@@ -99,9 +104,13 @@ export function OrcamentoToolbar({
           disabled={downloadBloqueado || ocupado}
           aria-disabled={downloadBloqueado || ocupado || undefined}
           aria-describedby={downloadBloqueado ? AVISO_DOWNLOAD_ID : undefined}
+          aria-label="Baixar PDF"
+          aria-busy={baixando === 'colorido' || undefined}
         >
           <IconDownload size={16} aria-hidden="true" />
-          {baixando === 'colorido' ? 'Gerando…' : 'Baixar PDF'}
+          <span className={styles.label}>
+            {baixando === 'colorido' ? 'Gerando…' : 'Baixar PDF'}
+          </span>
         </button>
         <button
           type="button"
@@ -110,9 +119,13 @@ export function OrcamentoToolbar({
           disabled={downloadBloqueado || ocupado}
           aria-disabled={downloadBloqueado || ocupado || undefined}
           aria-describedby={downloadBloqueado ? AVISO_DOWNLOAD_ID : undefined}
+          aria-label="PDF preto e branco"
+          aria-busy={baixando === 'preto-branco' || undefined}
         >
           <IconPrinter size={16} aria-hidden="true" />
-          {baixando === 'preto-branco' ? 'Gerando…' : 'PDF preto e branco'}
+          <span className={styles.label}>
+            {baixando === 'preto-branco' ? 'Gerando…' : 'PDF preto e branco'}
+          </span>
         </button>
       </div>
 
