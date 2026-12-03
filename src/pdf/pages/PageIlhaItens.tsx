@@ -19,7 +19,6 @@ export function PageIlhaItens({
   theme = PDF_THEME,
 }: PageIlhaItensProps) {
   const styles = PAGE_ILHA_ITENS_STYLES[theme.variant]
-  const pctDesconto = Math.round(config.pdf.adicionais.descontoAvista * 100)
   const parcelas = config.pdf.adicionais.parcelas
   const validade = new Date(validadeISO).toLocaleDateString('pt-BR')
   const linhas = [...totais.itens, ...totais.pacotes]
@@ -77,7 +76,7 @@ export function PageIlhaItens({
 
       <View style={styles.condBlock}>
         <Text style={styles.condStrong}>
-          À vista no Pix: {formatBRL(totais.totalAvista)} ({pctDesconto}% de desconto)
+          À vista no Pix: {formatBRL(totais.totalAvista)}
         </Text>
         <Text style={styles.condText}>
           ou {parcelas}x de {formatBRL(totais.parcela10x)} no cartão. Sinal de reserva de 30% no

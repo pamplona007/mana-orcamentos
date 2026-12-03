@@ -75,13 +75,13 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Total à vista** | Total com o desconto Pix (padrão 15%). Arredondado ao centavo. |
 | **Parcela** | Valor de cada uma das `parcelas` prestações no cartão: `round(total / parcelas)`. Não há juros. |
 | **Parcelas** | Número de prestações (padrão 10, configurável). |
-| **Desconto à vista** | Percentual do desconto Pix, guardado como fração (0,15 = 15%) e configurável em Configurações. |
+| **Desconto à vista** | Percentual do desconto Pix, guardado como fração (0,15 = 15%) e configurável em Configurações. O percentual **não** é exibido no texto do orçamento, do PDF nem do WhatsApp (desde a PAMP-305), mas o desconto continua sendo aplicado aos totais. |
 | **Pix** | Forma de pagamento à vista com desconto. No app é um dos valores de `pagamento` (`'pix' \| 'parcelado'`). |
 | **Adicional de entrada** | Opcional de cardápio: 2 centos de salgados + 2 kg de batata (padrão R$ 350). Só aparece no cardápio do PDF; nunca é somado a um total. |
 | **Cento extra** | Opcional: cada cento de salgados adicional (padrão R$ 75). Também só textual. |
 | **Quitação** | Regra do PDF: pagamento integral deve ser quitado 1 dia antes do evento. Não é validado pelo app. |
 | **Hora extra** | Regra do PDF: evento que passa das 22h pode ter acréscimo. Não é calculado pelo app (não há horário do evento). |
-| **Condição de pagamento** | Frase que resume a forma escolhida ("à vista no Pix com 15% de desconto" ou "parcelado em 10x no cartão"). Usada como `{condicao}` na mensagem. |
+| **Condição de pagamento** | Frase que resume a forma escolhida ("à vista no Pix" ou "parcelado em 10x no cartão"). O percentual do desconto Pix **não** aparece na frase (PAMP-305), embora o valor "à vista" já venha com o desconto aplicado. Usada como `{condicao}` na mensagem. |
 
 ## 5. Cardápio e produto
 

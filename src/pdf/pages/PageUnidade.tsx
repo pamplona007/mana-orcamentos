@@ -35,7 +35,6 @@ export function PageUnidade(props: PageUnidadeProps) {
   const adultosEquivalentes = resumo.adultosEquivalentes
   const pizzasSugeridas = resumo.pizzas
   const fmt = pdfFormatBRL(total.totalAvista)
-  const pctDesconto = Math.round(props.config.pdf.adicionais.descontoAvista * 100)
   const fmtPizza = pdfFormatBRL(resumo.precoPizzaPix)
   const fmtPizzaCard = pdfFormatBRL(resumo.precoPizzaCartao)
   const fmtParcela = pdfFormatBRL(total.parcela10x)
@@ -123,7 +122,7 @@ export function PageUnidade(props: PageUnidadeProps) {
         <Text style={styles.calloutPrice}>
           {fmt.cifrao} {fmt.inteiro},{fmt.centavos}
         </Text>
-        <Text style={styles.calloutDiscount}>À vista no Pix, com {pctDesconto}% de desconto</Text>
+        <Text style={styles.calloutDiscount}>À vista no Pix</Text>
         {desconto && <Text style={styles.calloutDiscount}>{desconto}</Text>}
         <Text style={styles.calloutPriceLabel}>
           ou {numParcelas}x de {fmtParcela.cifrao} {fmtParcela.inteiro},{fmtParcela.centavos} no cartão
