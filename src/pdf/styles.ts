@@ -88,24 +88,40 @@ export const PRINT_THEME: PdfTheme = {
   showImages: false,
 }
 
-/** Badge de uso ideal: sólido no colorido, contornado no P&B (contraste garantido). */
+const USO_IDEAL_FONT_SIZE = 7.5
+const USO_IDEAL_LINE_HEIGHT = 1.3
+const USO_IDEAL_PADDING_VERTICAL = 3
+const USO_IDEAL_BORDER_WIDTH = 0.5
+
+/**
+ * Badge de uso ideal: sólido no colorido, contornado no P&B (contraste garantido).
+ * `slot` é o espaço vazio com a altura exata do badge de uma linha, para os cards
+ * sem uso ideal manterem o conteúdo seguinte alinhado ao dos vizinhos.
+ */
 export function usoIdealStyles(theme: PdfTheme, outlined: boolean) {
+  const borda = outlined ? USO_IDEAL_BORDER_WIDTH : 0
   return {
     badge: {
       alignSelf: 'flex-start' as const,
       ...(outlined
-        ? { borderWidth: 0.5, borderColor: theme.border }
+        ? { borderWidth: USO_IDEAL_BORDER_WIDTH, borderColor: theme.border }
         : { backgroundColor: theme.badgeBg }),
       borderRadius: 3,
       paddingHorizontal: 7,
-      paddingVertical: 3,
+      paddingVertical: USO_IDEAL_PADDING_VERTICAL,
     },
     text: {
       fontFamily: 'Inter',
-      fontSize: 7.5,
+      fontSize: USO_IDEAL_FONT_SIZE,
       fontWeight: 700 as const,
       color: outlined ? theme.text : theme.badgeText,
-      lineHeight: 1.3,
+      lineHeight: USO_IDEAL_LINE_HEIGHT,
+    },
+    slot: {
+      height:
+        USO_IDEAL_FONT_SIZE * USO_IDEAL_LINE_HEIGHT +
+        USO_IDEAL_PADDING_VERTICAL * 2 +
+        borda * 2,
     },
   }
 }

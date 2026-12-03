@@ -55,8 +55,8 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Bônus** | Vantagem comercial de deslocamento. É **global** (não é campo do plano; o antigo `Plano.bonus` foi removido na PAMP-298) e **é impresso** no comparativo a partir de `config.pdf.adicionais.limiteKmDeslocamento` (padrão 25 km). |
 | **Destaques Premium** | Quatro blocos de texto ("O que muda no Premium") exibidos somente no card do Premium no comparativo. |
 | **Tagline** | Frase curta de venda de cada plano (ex.: "A verdadeira pizzaria italiana no seu evento"). |
-| **Badge** | Selo do card: `RECOMENDADO` (Premium) ou `MAIS VANTAJOSO` (previsto no tipo, não usado hoje). |
-| **Uso ideal** | Destaque de ocasião de cada plano, exibido como badge no PDF: Premium ("ideal para eventos corporativos"), Rodízio Livre ("ideal para aniversários") e Pizzas por unidade ("ideal para eventos com outras opções de alimentos, como buffets ou aniversários de 15 anos"). Campo `Plano.usoIdeal`, consumido pelo comparativo e pela página do plano 4. |
+| **Badge** | Selo do card: `RECOMENDADO` (Premium), sobre a foto no PDF colorido e no corpo do card no P&B (que não tem foto), ou `MAIS VANTAJOSO` (previsto no tipo, não usado hoje). |
+| **Uso ideal** | Destaque de ocasião de cada plano, exibido como badge no PDF: Premium ("ideal para evendos corporativos" — literal pedido pelo cliente, ainda aguardando a confirmação do Lucas: pendência #16 em [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md)), Rodízio Livre ("ideal para aniversários") e Pizzas por unidade ("ideal para eventos com outras opções de alimentos, como buffets ou aniversários de 15 anos"). Campo `Plano.usoIdeal`, consumido pelo comparativo e pela página do plano 4. |
 | **Comparativo** | Página do PDF que coloca os planos 1, 2 e 3 lado a lado com total à vista, parcela e inclusos. |
 | **Self service** | Formato do plano 4: mesa fixa, o convidado se serve; a equipe repõe as pizzas. |
 | **Rodízio** | Formato dos planos 2 e 3: serviço livre e ilimitado por 3 horas, com garçom. |

@@ -97,9 +97,10 @@ aparece só na página do plano 4. Estão registradas no §24 de
 | 13 | Três mensagens de WhatsApp divergentes | Editor / PDF | resolvido (PAMP-232) | — |
 | 14 | Nenhuma tela mostra o total ao vivo | Editor | resolvido (PAMP-267: não faremos) | — |
 | 15 | Campos obrigatórios do orçamento | Editor / PDF | resolvido (PAMP-282: exigir nome, data e local) | — |
+| 16 | Grafia do badge do Premium: "evendos" (literal do cliente) × "eventos" | PDF / Planos | **aberta** — `bloqueante` (texto impresso no PDF) | Lucas Pamplona |
 
-> **Não há item aberto.** Todos foram decididos em 2026-12-01; a coluna aponta a issue que
-> fechou a decisão e, quando houve mudança de código, a issue que a implementa.
+> **Há um item aberto: o #16.** Os itens 1–15 foram decididos em 2026-12-01; a coluna aponta
+> a issue que fechou a decisão e, quando houve mudança de código, a issue que a implementa.
 
 ### Como cada área foi fechada (2026-12-01)
 
@@ -465,6 +466,36 @@ bloqueados, e o formulário do Editor não passa a acusar erro enquanto o usuár
 WhatsApp e observações seguem **opcionais**.
 
 **Status:** resolvido (PAMP-282) — implementação em **PAMP-289** · **Dono da decisão:** Lucas
+Pamplona.
+
+---
+
+## 16. Grafia do badge do Premium: "evendos" × "eventos" — `bloqueante`
+
+**Contexto.** No feedback do cliente (PAMP-303) o badge do plano Premium foi pedido com o
+texto exato **"ideal para evendos corporativos"**, com "evendos". A revisão do PR #42
+(PAMP-304) trocou para "eventos", por parecer erro de digitação; o PR #45 (PAMP-326) voltou
+ao literal, porque o pedido era de texto exato. Hoje o PDF imprime **"ideal para evendos
+corporativos"**, nas duas variantes (colorido e P&B).
+
+**Por que importa.** É texto comercial que o cliente final lê no PDF. Se "evendos" for erro
+de digitação, o orçamento sai com um erro de português; se for intencional, trocar seria
+desobedecer ao pedido.
+
+**Opções.**
+1. Manter "evendos", o literal pedido (comportamento atual).
+2. Trocar para "eventos".
+
+**Recomendação.** Perguntar ao Lucas. É provavelmente um erro de digitação (opção 2), mas o
+pedido foi de texto exato e não cabe a quem implementa decidir.
+
+**Se ele confirmar "eventos", a troca vale para estes quatro lugares, juntos:**
+`src/services/planos.ts` (`usoIdeal` do Premium), `tests/unit/pdf/badgesPlanos.test.ts`,
+`tests/unit/services/planos.test.ts` e o item "Uso ideal" de
+[`GLOSSARIO.md`](./GLOSSARIO.md). O teste do glossário em `badgesPlanos.test.ts` falha se o
+glossário e o código divergirem.
+
+**Status:** pendência aberta — o código segue o literal pedido · **Dono da decisão:** Lucas
 Pamplona.
 
 ---
