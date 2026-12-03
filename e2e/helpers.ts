@@ -14,7 +14,7 @@ export async function abrirEditor(page: Page): Promise<void> {
 /** Preenche cliente, data e cidade. */
 export async function preencherDadosBasicos(page: Page): Promise<void> {
   await page.getByLabel('Nome do cliente').fill(CLIENTE)
-  await page.getByLabel('WhatsApp').fill(WHATSAPP)
+  await page.getByLabel('WhatsApp', { exact: true }).fill(WHATSAPP)
   await page.getByLabel('Data do evento').fill(DATA)
   await page.getByLabel('Cidade e bairro').fill(CIDADE)
 }
