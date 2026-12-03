@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { EditorSection } from '@/components/EditorSection'
 import { EditorCliente } from '@/components/EditorCliente'
@@ -26,7 +26,7 @@ export function Editor() {
   const [params, setParams] = useSearchParams()
   const previewAberto = params.get('preview') === '1'
 
-  const alternarPreview = () => {
+  const alternarPreview = useCallback(() => {
     setParams(
       (atuais) => {
         const proximos = new URLSearchParams(atuais)
@@ -36,7 +36,18 @@ export function Editor() {
       },
       { replace: true },
     )
-  }
+  }, [setParams])
+
+  const fecharPreview = useCallback(() => {
+    setParams(
+      (atuais) => {
+        const proximos = new URLSearchParams(atuais)
+        proximos.delete('preview')
+        return proximos
+      },
+      { replace: true },
+    )
+  }, [setParams])
 
   return (
     <div className={styles.editor}>
@@ -77,29 +88,27 @@ export function Editor() {
         </EditorSection>
       </div>
 
-      <Suspense fallback={null}>
-        <PreviewPanel
-          aberto={previewAberto}
-          onFechar={() => setParams((atuais) => {
-            const proximos = new URLSearchParams(atuais)
-            proximos.delete('preview')
-            return proximos
-          }, { replace: true })}
-          tipo="rodizio"
-          eyebrow="Rodízio em casa · Pré-visualização"
-          titulo={state.cliente.nome || 'Orçamento do rodízio'}
-          documento={acoes.documento}
-          summary={<PreviewSummary />}
-          salvo={acoes.salvo}
-          salvando={acoes.salvando}
-          erroSalvar={acoes.erroSalvar}
-          onSalvar={acoes.onSalvar}
-          fileName={acoes.fileName}
-          whatsappLink={acoes.whatsappLink}
-          downloadBloqueado={!acoes.download.completo}
-          avisoDownload={acoes.download.mensagem}
-        />
-      </Suspense>
+      {previewAberto ? (
+        <Suspense fallback={null}>
+          <PreviewPanel
+            aberto
+            onFechar={fecharPreview}
+            tipo="rodizio"
+            eyebrow="Rodízio em casa · Pré-visualização"
+            titulo={state.cliente.nome || 'Orçamento do rodízio'}
+            documento={acoes.documento}
+            summary={<PreviewSummary />}
+            salvo={acoes.salvo}
+            salvando={acoes.salvando}
+            erroSalvar={acoes.erroSalvar}
+            onSalvar={acoes.onSalvar}
+            fileName={acoes.fileName}
+            whatsappLink={acoes.whatsappLink}
+            downloadBloqueado={!acoes.download.completo}
+            avisoDownload={acoes.download.mensagem}
+          />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

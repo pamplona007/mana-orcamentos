@@ -27,7 +27,7 @@ type OrcamentoToolbarProps = {
   onBaixarPretoBranco: () => void
 }
 
-const AVISO_DOWNLOAD_ID = 'aviso-download-pdf'
+const AVISO_DOWNLOAD_ID = 'aviso-download-pdf-toolbar'
 
 /**
  * Barra de ações da página única do orçamento: salvar, WhatsApp, abrir o

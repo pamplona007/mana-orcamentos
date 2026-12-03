@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useCallback } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { OrcamentoToolbar } from '@/components/OrcamentoToolbar'
 import { useIlha } from '@/hooks/useIlha'
@@ -28,7 +28,7 @@ export function Ilha() {
   const [params, setParams] = useSearchParams()
   const previewAberto = params.get('preview') === '1'
 
-  const alternarPreview = () => {
+  const alternarPreview = useCallback(() => {
     setParams(
       (atuais) => {
         const proximos = new URLSearchParams(atuais)
@@ -38,26 +38,37 @@ export function Ilha() {
       },
       { replace: true },
     )
-  }
+  }, [setParams])
+
+  const fecharPreview = useCallback(() => {
+    setParams(
+      (atuais) => {
+        const proximos = new URLSearchParams(atuais)
+        proximos.delete('preview')
+        return proximos
+      },
+      { replace: true },
+    )
+  }, [setParams])
 
   return (
     <div className={styles.editor}>
       <OrcamentoToolbar
-          className={styles.toolbarSlot}
-          salvo={acoes.salvo}
-          salvando={acoes.salvando}
-          erroSalvar={acoes.erroSalvar}
-          onSalvar={acoes.onSalvar}
-          whatsappLink={acoes.whatsappLink}
-          previewAberto={previewAberto}
-          onAlternarPreview={alternarPreview}
-          downloadBloqueado={!acoes.download.completo}
-          avisoDownload={acoes.download.mensagem}
-          baixando={download.baixando}
-          erroDownload={download.erroDownload}
-          onBaixarColorido={() => download.baixar(false)}
-          onBaixarPretoBranco={() => download.baixar(true)}
-        />
+        className={styles.toolbarSlot}
+        salvo={acoes.salvo}
+        salvando={acoes.salvando}
+        erroSalvar={acoes.erroSalvar}
+        onSalvar={acoes.onSalvar}
+        whatsappLink={acoes.whatsappLink}
+        previewAberto={previewAberto}
+        onAlternarPreview={alternarPreview}
+        downloadBloqueado={!acoes.download.completo}
+        avisoDownload={acoes.download.mensagem}
+        baixando={download.baixando}
+        erroDownload={download.erroDownload}
+        onBaixarColorido={() => download.baixar(false)}
+        onBaixarPretoBranco={() => download.baixar(true)}
+      />
 
       <div className={styles.main}>
         <IlhaCamposBasicos />
@@ -67,39 +78,32 @@ export function Ilha() {
         <IlhaResumo />
       </aside>
 
-      <Suspense fallback={null}>
-        <PreviewPanel
-          aberto={previewAberto}
-          onFechar={() =>
-            setParams(
-              (atuais) => {
-                const proximos = new URLSearchParams(atuais)
-                proximos.delete('preview')
-                return proximos
-              },
-              { replace: true },
-            )
-          }
-          tipo="ilha"
-          eyebrow="Ilha de pizzas · Pré-visualização"
-          titulo={state.cliente.nome || 'Orçamento da Ilha'}
-          documento={acoes.documento}
-          summary={
-            <>
-              <IlhaPreviewResumo />
-              <IlhaResumo />
-            </>
-          }
-          salvo={acoes.salvo}
-          salvando={acoes.salvando}
-          erroSalvar={acoes.erroSalvar}
-          onSalvar={acoes.onSalvar}
-          fileName={acoes.fileName}
-          whatsappLink={acoes.whatsappLink}
-          downloadBloqueado={!acoes.download.completo}
-          avisoDownload={acoes.download.mensagem}
-        />
-      </Suspense>
+      {previewAberto ? (
+        <Suspense fallback={null}>
+          <PreviewPanel
+            aberto
+            onFechar={fecharPreview}
+            tipo="ilha"
+            eyebrow="Ilha de pizzas · Pré-visualização"
+            titulo={state.cliente.nome || 'Orçamento da Ilha'}
+            documento={acoes.documento}
+            summary={
+              <>
+                <IlhaPreviewResumo />
+                <IlhaResumo />
+              </>
+            }
+            salvo={acoes.salvo}
+            salvando={acoes.salvando}
+            erroSalvar={acoes.erroSalvar}
+            onSalvar={acoes.onSalvar}
+            fileName={acoes.fileName}
+            whatsappLink={acoes.whatsappLink}
+            downloadBloqueado={!acoes.download.completo}
+            avisoDownload={acoes.download.mensagem}
+          />
+        </Suspense>
+      ) : null}
     </div>
   )
 }

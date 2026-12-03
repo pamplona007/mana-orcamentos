@@ -1,11 +1,11 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { IconX } from '@tabler/icons-react'
-import { PDFViewer } from '@react-pdf/renderer'
 import { OrcamentoPDF } from '@/pdf/OrcamentoPDF'
 import { OrcamentoPDFPrint } from '@/pdf/OrcamentoPDFPrint'
 import { OrcamentoIlhaPDF } from '@/pdf/OrcamentoIlhaPDF'
 import { OrcamentoIlhaPDFPrint } from '@/pdf/OrcamentoIlhaPDFPrint'
 import { PreviewActions } from '@/components/PreviewActions'
+import { PreviewPdfViewer } from '@/components/PreviewPdfViewer'
 import type { DocumentoRodizio } from '@/hooks/useRodizioAcoes'
 import type { DocumentoIlha } from '@/hooks/useIlhaAcoes'
 import styles from './styles.module.scss'
@@ -39,7 +39,8 @@ export type PreviewPanelProps = PreviewPanelBase &
  * Painel modal de pré-visualização do PDF, compartilhado pelo rodízio e pela
  * Ilha. É carregado de forma lazy pela página do editor: o
  * `@react-pdf/renderer` só entra no navegador quando o painel abre. Reaproveita
- * `PreviewActions` e o `PDFViewer`; o resumo chega pronto via `summary`.
+ * `PreviewActions`, `PreviewPdfViewer` e `PreviewSummary`; o resumo chega
+ * pronto via `summary`.
  */
 export function PreviewPanel(props: PreviewPanelProps) {
   const { aberto, onFechar, titulo, eyebrow, summary, tipo, documento } = props
@@ -147,15 +148,11 @@ export function PreviewPanel(props: PreviewPanelProps) {
 
         <div className={styles.body}>
           <div className={styles.summary}>{summary}</div>
-          <div className={styles.viewer}>
-            <span className={styles.eyebrow}>Pré-visualização do PDF</span>
-            <PDFViewer
-              style={{ width: '100%', height: '100%', border: 'none', borderRadius: '8px' }}
-              showToolbar={false}
-            >
-              {documentoColorido}
-            </PDFViewer>
-          </div>
+          <PreviewPdfViewer
+            documento={documentoColorido}
+            className={styles.viewer}
+            altura="100%"
+          />
         </div>
 
         <footer className={styles.footer}>
