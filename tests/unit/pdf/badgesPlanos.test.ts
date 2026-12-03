@@ -36,10 +36,16 @@ describe('badges de uso ideal no PDF do rodízio', () => {
     expect(pageComparativo).toContain('RECOMENDADO')
     expect(PLANO_POR_ID.premium.badge).toBe('RECOMENDADO')
     // PAMP-326: o selo não pode depender de `theme.showImages` (false no P&B).
-    // Ele é renderizado dentro do cardBody, fora do bloco da imagem.
+    // Ele é renderizado dentro do cardBody, depois do bloco (condicional) da
+    // imagem — asserção por posição, sem depender de distância entre trechos.
+    const indiceShowImages = pageComparativo.indexOf('theme.showImages')
+    const indiceCardBody = pageComparativo.indexOf('styles.cardBody')
+    const indiceBadge = pageComparativo.indexOf('styles.cardBadge')
+    expect(indiceShowImages).toBeGreaterThanOrEqual(0)
+    expect(indiceCardBody).toBeGreaterThan(indiceShowImages)
+    expect(indiceBadge).toBeGreaterThan(indiceCardBody)
     expect(pageComparativo).toMatch(
       /<View style=\{styles\.cardBody\}>\s*\{isDestaque && <Text style=\{styles\.cardBadge\}>\{plano\.badge\}<\/Text>\}/,
     )
-    expect(pageComparativo).not.toMatch(/cardImageWrap[\s\S]{0,200}cardBadge/)
   })
 })
