@@ -25,14 +25,21 @@ describe('badges de uso ideal no PDF do rodízio', () => {
   })
 
   it('os três textos existem nos planos correspondentes', () => {
-    expect(PLANO_POR_ID.premium.usoIdeal).toContain('corporativos')
+    // PAMP-303: o cliente pediu o texto exato, com o typo "evendos".
+    expect(PLANO_POR_ID.premium.usoIdeal).toBe('ideal para evendos corporativos')
     expect(PLANO_POR_ID['livre-bebida'].usoIdeal).toBe('ideal para aniversários')
     expect(PLANO_POR_ID.unidade.usoIdeal).toContain('buffets')
   })
 
-  it('o badge RECOMENDADO do Premium continua no comparativo', () => {
+  it('o badge RECOMENDADO do Premium continua no comparativo e sai no P&B', () => {
     expect(pageComparativo).toContain('plano.badge')
     expect(pageComparativo).toContain('RECOMENDADO')
     expect(PLANO_POR_ID.premium.badge).toBe('RECOMENDADO')
+    // PAMP-326: o selo não pode depender de `theme.showImages` (false no P&B).
+    // Ele é renderizado dentro do cardBody, fora do bloco da imagem.
+    expect(pageComparativo).toMatch(
+      /<View style=\{styles\.cardBody\}>\s*\{isDestaque && <Text style=\{styles\.cardBadge\}>\{plano\.badge\}<\/Text>\}/,
+    )
+    expect(pageComparativo).not.toMatch(/cardImageWrap[\s\S]{0,200}cardBadge/)
   })
 })
