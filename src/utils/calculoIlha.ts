@@ -1,13 +1,9 @@
 import type { Desconto, IlhaPayload, TotaisIlha, TotaisIlhaItem } from '@/types/orcamento'
 import type { ConfigPdfIlha } from '@/types/config'
-import { DESCONTO_AVISTA, PARCELAS } from '@/services/precos'
 import { ITENS_ILHA, PACOTES_ILHA, precoItemIlha } from '@/services/ilha'
-import { applyDescontoAvista, distribuirParcelas } from './money'
 
 export type OpcoesCalculoIlha = {
   precos: ConfigPdfIlha
-  descontoAvista?: number
-  parcelas?: number
 }
 
 const GRUPOS_VISIVEIS = new Set(['principais', 'bebidas', 'equipe'])
@@ -49,8 +45,9 @@ function calcularDesconto(base: number, desconto: Desconto): number {
 /**
  * Motor do tipo "Ilha de pizzas". Puro e independente do motor do rodízio:
  * tabela de itens + pacotes (soma de quantidade × valor unitário) e o
- * deslocamento por região, cobrado uma vez, entrando antes do desconto. À vista
- * usa a mesma regra global (desconto sobre o total) e o parcelamento 10x.
+ * deslocamento por região, cobrado uma vez, entrando antes do desconto. O
+ * preço de tabela já é o preço à vista: não há desconto à vista nem
+ * parcelamento — o valor parcelado é informado pelo atendente.
  */
 export function calcularTotaisIlha(
   ilha: IlhaPayload,
@@ -89,12 +86,6 @@ export function calcularTotaisIlha(
   const baseComDeslocamento = Math.round((subtotal + deslocamento) * 100) / 100
   const descontoAplicado = calcularDesconto(baseComDeslocamento, desconto)
   const total = Math.max(0, Math.round((baseComDeslocamento - descontoAplicado) * 100) / 100)
-  const totalParcelado = total
-  const totalAvista = applyDescontoAvista(total, opts.descontoAvista ?? DESCONTO_AVISTA)
-  const { parcela, ultimaParcela } = distribuirParcelas(
-    totalParcelado,
-    opts.parcelas ?? PARCELAS,
-  )
 
   return {
     itens: linhasItens,
@@ -103,9 +94,6 @@ export function calcularTotaisIlha(
     deslocamento,
     descontoAplicado,
     total,
-    totalAvista,
-    totalParcelado,
-    parcela10x: parcela,
-    ultimaParcela,
+    totalAvista: total,
   }
 }

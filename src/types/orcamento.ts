@@ -151,9 +151,6 @@ export type TotaisIlha = {
   descontoAplicado: number;
   total: number;
   totalAvista: number;
-  totalParcelado: number;
-  parcela10x: number;
-  ultimaParcela: number;
 };
 
 export type MensagemWhatsApp = {

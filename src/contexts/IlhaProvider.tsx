@@ -39,13 +39,8 @@ export function IlhaProvider({ children }: { children: ReactNode }) {
   }, [auth?.user, config])
 
   const totais = useMemo<TotaisIlha>(
-    () =>
-      calcularTotaisIlha(state.ilha, state.desconto, {
-        precos: config.pdf.ilha,
-        descontoAvista: config.pdf.adicionais.descontoAvista,
-        parcelas: config.pdf.adicionais.parcelas,
-      }),
-    [state.ilha, state.desconto, config.pdf.ilha, config.pdf.adicionais],
+    () => calcularTotaisIlha(state.ilha, state.desconto, { precos: config.pdf.ilha }),
+    [state.ilha, state.desconto, config.pdf.ilha],
   )
 
   const toOrcamento = useCallback(
