@@ -42,7 +42,7 @@ O PDF antigo trata os 4 planos como opções equivalentes em um único quadro de
 **Confirmed:**
 - 4 planos: Premium c/ bebida, Livre c/ bebida, Livre s/ bebida, Por unidade
 - Preços implícitos no PDF original (calculados de cabeça: 117,60 / 66,00 / 58,80 / 78,50)
-- À vista = preço parcelado com 15% de desconto global (derivado, não digitado por plano)
+- Preço de tabela = valor à vista (sem desconto calculado em cima); o app não modela parcelamento — o valor parcelado é informado pelo atendente
 - Adicional entrada (2 centos salgados + 2kg batata) R$ 350, cento extra R$ 75
 - Bônus incluso: deslocamento até 25 km
 - Multiplicador crianças 5-9 anos: meia (confirmado pelo Lucas em 2026-12-01, PAMP-274)

@@ -2,7 +2,7 @@
 
 Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Maná Pizzas & Eventos. O atendente preenche os dados do evento, o app calcula os quatro planos comerciais e gera um PDF editorial — colorido ou preto e branco — pronto para ser enviado no WhatsApp.
 
-> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **64 arquivos / 616 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
+> **Estado atual: aplicação funcional em uso interno, com login e orçamentos na nuvem.** O app roda de ponta a ponta no navegador; o **Firebase Auth** protege as rotas (login, cadastro, logout e sessão persistente) e os orçamentos do usuário autenticado são persistidos no **Firestore**, lidos via **React Query**. A cobertura de testes está em **65 arquivos / 609 casos** no Vitest, com suíte E2E Playwright (sem Firebase real) e CI no GitHub Actions. Os débitos que restam estão em [débitos técnicos](docs/ARQUITETURA.md#débitos-técnicos-conhecidos).
 
 ## Quem usa
 
@@ -12,7 +12,7 @@ Aplicativo web interno que **monta orçamentos e os entrega em PDF** para a Man�
 
 - Monta o orçamento de **um cliente / um evento / uma data**: cliente, WhatsApp, data, cidade/bairro, observações, convidados e adicionais.
 - Calcula **quatro planos** ao mesmo tempo (Premium com bebida, Rodízio Livre, Rodízio sem bebida, Pizzas por unidade) a partir dos preços configurados.
-- Aplica **deslocamento**, **desconto manual** e a condição **à vista no Pix** sobre cada plano.
+- Aplica **deslocamento** e **desconto manual** e exibe o total como **valor à vista no Pix** em cada plano (o app não calcula nem exibe valor parcelado — o atendente informa).
 - Gera dois PDFs com o mesmo conteúdo: **colorido** e **preto e branco** (para impressão).
 - Gera a **mensagem de WhatsApp** a partir de um template configurável.
 - **Salva** o orçamento no histórico do usuário (Firestore), onde pode ser buscado, reaberto, duplicado, reenviado ou excluído.
@@ -169,7 +169,7 @@ A mesma checagem vale para o Storage: com as regras publicadas, um envio anônim
 | `npm run build` | ✅ funciona | `tsc -b` (typecheck) + `vite build` para `dist/` |
 | `npm run preview` | ✅ funciona | Serve o `dist/` na porta **4173** |
 | `npm run lint` | ✅ funciona | `oxlint`; sai com código 0 |
-| `npm test` | ✅ funciona | `vitest run` — 64 arquivos, 616 casos |
+| `npm test` | ✅ funciona | `vitest run` — 65 arquivos, 609 casos |
 | `npm run test:watch` | ✅ funciona | Vitest em modo watch |
 | `npm run test:coverage` | ✅ funciona | Cobertura v8 com limiares por área (`vitest.config.ts`) |
 | `npm run test:ui` | ✅ funciona | Vitest UI (`@vitest/ui`) |
@@ -287,7 +287,7 @@ Implicações práticas:
 
 - [docs/ARQUITETURA.md](docs/ARQUITETURA.md) — mapa de módulos, fluxo de dados e débitos técnicos.
 - [docs/REGRAS-DE-NEGOCIO.md](docs/REGRAS-DE-NEGOCIO.md) — regras de cálculo, com fórmula e referência de código.
-- [docs/GLOSSARIO.md](docs/GLOSSARIO.md) — vocabulário do domínio (plano, convidado equivalente, parcela etc.).
+- [docs/GLOSSARIO.md](docs/GLOSSARIO.md) — vocabulário do domínio (plano, convidado equivalente, valor à vista etc.).
 - [docs/PENDENCIAS-DE-PRODUTO.md](docs/PENDENCIAS-DE-PRODUTO.md) — decisões de produto ainda abertas com o cliente.
 - [CLAUDE.md](CLAUDE.md) — convenções de código, comandos e regras que não devem ser alteradas sem o cliente.
 - [PRODUCT.md](PRODUCT.md) — contexto de produto, usuários e princípios.
@@ -296,4 +296,4 @@ Implicações práticas:
 
 ## Convenções de contribuição
 
-Leia o [CLAUDE.md](CLAUDE.md) antes de mexer no código: ele registra os comandos, o padrão de pasta de componente, como adicionar teste e **as regras de negócio que não podem ser "melhoradas" sem o cliente** (multiplicadores infantis, desconto à vista e validade).
+Leia o [CLAUDE.md](CLAUDE.md) antes de mexer no código: ele registra os comandos, o padrão de pasta de componente, como adicionar teste e **as regras de negócio que não podem ser "melhoradas" sem o cliente** (multiplicadores infantis, valor à vista e validade).

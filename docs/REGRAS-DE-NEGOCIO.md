@@ -70,12 +70,13 @@ Um orçamento é montado no Editor sobre um estado (`State`) com seis blocos:
 | `desconto` | `tipo` (`nenhum`/`percentual`/`absoluto`), `valor` | `nenhum` / `0` |
 | `deslocamento` | `ativo`, `valor` | `config.editor.deslocamentoPadrao` |
 
-- Estado inicial: `src/contexts/orcamentoReducer.ts:23-39` (`buildInitialState`).
-- Tipos: `src/types/orcamento.ts:43-52` (`State` em `:52`).
+- Estado inicial: `src/contexts/orcamentoReducer.ts:24-40` (`buildInitialState`).
+- Tipos: `src/types/orcamento.ts:102-112` (`State` em `:112`).
 - O padrão de convidados vem de `CONFIG_DEFAULT.editor.convidadosPadrao` = 25 adultos
-  (`src/types/config.ts:104-108`).
+  (`src/types/config.ts:144-148`).
 - O `pagamento` não altera nenhum total: ele só muda o texto da condição e a mensagem
-  de WhatsApp. Todos os 4 planos sempre têm total à vista **e** total parcelado calculados.
+  de WhatsApp. Todos os 4 planos têm `totalAvista = total`; o app não calcula nem exibe
+  valor parcelado — ele é informado pelo atendente (PAMP-330).
 
 ---
 
@@ -116,14 +117,14 @@ pizzasSugeridas = ceil(adultosEquivalentes × 0,6)
 ```
 
 - `src/utils/convidados.ts:14-16` (`calcularPizzasSugeridas`), com o fator
-  `PIZZAS_POR_CONVIDADO = 0,6` em `src/services/precos.ts:19`.
+  `PIZZAS_POR_CONVIDADO = 0,6` em `src/services/precos.ts:23`.
 - O fator 0,6 significa **1 pizza a cada 1,67 pessoa**; o PDF deriva esse texto de `PIZZAS_POR_CONVIDADO` (§17.3).
 
 **Exemplo:** 25 equivalentes → `ceil(25 × 0,6) = ceil(15) = 15` pizzas.
 
 A função só é usada em dois lugares que importam para dinheiro:
-`calcularSubtotal` do plano por unidade (`src/utils/calculo.ts:48-55`) e o PDF
-(`src/pdf/pages/PageUnidade.tsx:28`).
+`calcularSubtotal` do plano por unidade (`src/utils/calculo.ts:34-41`) e o PDF
+(`src/pdf/pages/PageUnidade.tsx:31`).
 
 ✅ **Fonte única desde o estágio 10 (PAMP-232):** o `GuestBreakdown` passou a chamar
 `calcularPizzasSugeridas`, sem repetir `Math.ceil(total * 0.6)`.
@@ -136,12 +137,12 @@ A função só é usada em dois lugares que importam para dinheiro:
 
 Há **duas** tabelas de preço no repositório:
 
-1. `src/services/planos.ts:48-162` — tabela comercial fixa (`precoPessoaParcelado`
+1. `src/services/planos.ts:48-158` — tabela comercial fixa (`precoPessoaParcelado`
    e, no plano 4, `precoPizzaParcelado`), com os valores vindos das constantes de
-   `src/services/precos.ts:6-12`.
+   `src/services/precos.ts:9-14`.
 2. `config.pdf.precos` — os 4 campos `parcelado` da tela "Preços dos planos"
-   (`src/components/SettingsPrecos/index.tsx:14-57`, tipo em `src/types/config.ts:44-50`,
-   padrão em `src/types/config.ts:128-133`).
+   (`src/components/SettingsPrecos/index.tsx:20-64`, tipo em `src/types/config.ts:44-49`,
+   padrão em `src/types/config.ts:168-173`).
 
 O cálculo usa `config.pdf.precos` quando ele existe e cai na tabela de `planos.ts` quando
 não existe:
@@ -151,19 +152,25 @@ precoPlano(planoId) = config.pdf.precos[planoId]  se config existir
                     = planos.ts[planoId]          caso contrário
 ```
 
-- `src/utils/calculo.ts:19-31` (`precoPlano`), usado em `:46` (subtotal) e `:83`
+- `src/utils/calculo.ts:17-26` (`precoPlano`), usado em `:28` (subtotal) e `:66`
   (`precoPessoaUsado`, só informativo).
 
-✅ **Resolvido na PAMP-267:** a tabela só tem o preço de tabela (`parcelado`). O valor
-à vista é sempre derivado do total pelo percentual de `config.pdf.adicionais.descontoAvista`
-(§9). Os campos "à vista" por plano e os valores `precoPessoaAvista`/`precoPizzaAvista`
-foram removidos; configs antigas com `avista` são ignoradas. Os 4 campos `parcelado` são
+✅ **Decisão do cliente (2026-12-04, PAMP-328) — implementada na PAMP-330:** o preço de
+tabela **é o preço à vista**. Não há desconto em cima do total nem preço "de
+cartão" calculado pelo app; o valor parcelado é informado pelo atendente. O campo
+`config.pdf.adicionais.descontoAvista` saiu das Configurações. Os 4 campos `parcelado` são
 a única fonte de preço da tela que entra no cálculo.
 
+O nome da chave persistida `parcelado` é **legado** e foi mantido de propósito: renomear
+apagaria a lista de preços salva de quem já customizou (o sanitizador cairia no default).
+A renomeação, com migração, está registrada como pendência 17 em
+[`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md).
+
 No plano 4, `precoPlano` devolve `precoPessoaParcelado` (R$ 78,50) — e **não**
-`precoPizzaParcelado` (`src/services/planos.ts:38,152`), que é declarado mas nunca lido.
+`precoPizzaParcelado` (`src/services/planos.ts:40,149`), que é declarado mas nunca lido.
 Hoje os dois valores são iguais, então a conta fecha; se um dia divergirem, o cálculo
-continua usando `precoPessoaParcelado`.
+continua usando `precoPessoaParcelado`. O nome "Parcelado" também é legado: o valor é o
+preço à vista.
 
 ---
 
@@ -173,19 +180,20 @@ continua usando `precoPessoaParcelado`.
 
 ```
 Planos 1, 2 e 3 (por pessoa):
-    subtotal = adultosEquivalentes × precoParcelado(plano)
+    subtotal = adultosEquivalentes × precoAvista(plano)
 
 Plano 4 (por unidade/pizza):
-    subtotal = pizzasSugeridas × precoParcelado(plano 4)
+    subtotal = pizzasSugeridas × precoAvista(plano 4)
 ```
 
-- `src/utils/calculo.ts:41-63` (`calcularSubtotal`); o desvio do plano 4 está em
-  `:48-55`, os demais em `:57-62`.
-- No plano 4, o preço unitário usado é `precoPessoaParcelado` do plano (via
-  `precoPlano`, `src/utils/calculo.ts:46`) — não `precoPizzaParcelado` (ver §4).
+- `src/utils/calculo.ts:28-50` (`calcularSubtotal`); o desvio do plano 4 está em
+  `:34-41`, os demais em `:44-49`.
+- O valor de tabela é o **preço à vista** (§4); `precoPessoaParcelado` é o nome legado do
+  campo. No plano 4, o preço unitário usado é `precoPessoaParcelado` do plano (via
+  `precoPlano`, `src/utils/calculo.ts:33`) — não `precoPizzaParcelado` (ver §4).
 - O campo `tipoUnidade` retornado (`'pessoas'` ou `'pizzas'`) é o que decide, em
   `calcularTotais`, qual número vai para `adultosEquivalentes` e qual vai para `pizzas`
-  (`src/utils/calculo.ts:86-87`).
+  (`src/utils/calculo.ts:70-71`).
 
 **Exemplos (25 adultos, preços padrão):**
 
@@ -200,7 +208,7 @@ Plano 4 (por unidade/pizza):
 
 ## 6. Ordem das operações do total
 
-✅ **Implementada** (mas vale para os 4 planos — divergência de copy, pendência 3)
+✅ **Implementada**
 
 A ordem é fixa e igual para todos os planos:
 
@@ -209,16 +217,14 @@ A ordem é fixa e igual para todos os planos:
 2. base              = subtotal + deslocamento            (deslocamento só se ativo)
 3. descontoAplicado  = (§8), calculado sobre a base
 4. total             = max(0, base − descontoAplicado)
-5. totalParcelado    = total
-6. totalAvista       = round(total × (1 − descontoAvista)) (§9)
-7. parcela           = round(total / parcelas)             (§10)
+5. totalAvista       = total                               (§9)
 ```
 
-- `src/utils/calculo.ts:65-97` (`calcularTotais`). Ordem visível em `:74-82`.
-- O deslocamento entra **antes** do desconto (`:74-77`), então um desconto percentual
+- `src/utils/calculo.ts:52-78` (`calcularTotais`). Ordem visível em `:60-65`.
+- O deslocamento entra **antes** do desconto (`:60-61`), então um desconto percentual
   também incide sobre o deslocamento.
 - Os totais dos **4 planos** são calculados a cada mudança de estado:
-  `src/contexts/OrcamentoProvider.tsx:19-27`.
+  `src/contexts/OrcamentoProvider.tsx:44-49`.
 
 ---
 
@@ -231,7 +237,7 @@ valorDeslocamento = ativo ? max(0, valor) : 0
 base              = subtotal + valorDeslocamento
 ```
 
-- `src/utils/calculo.ts:74-75`.
+- `src/utils/calculo.ts:60-61`.
 - Entra no total dos **4 planos**, e entra **antes** do desconto.
 - O valor é digitado livremente no Editor (`src/components/EditorDeslocamento/index.tsx`, campo
   `min={0}`); o rótulo do toggle deriva de `config.editor.deslocamentoPadrao.valor` desde o
@@ -248,7 +254,7 @@ pendência 4 está resolvida.
 
 ## 8. Desconto manual
 
-✅ **Implementada** / ⚠️ **Divergente quanto ao escopo e à exibição**
+✅ **Implementada**
 
 ```
 se tipo == 'nenhum' ou valor <= 0:  descontoAplicado = 0
@@ -259,8 +265,8 @@ se tipo == 'absoluto':
     descontoAplicado  = min(base, max(0, valor))           // limitado à base
 ```
 
-- `src/utils/calculo.ts:99-106` (`calcularDesconto`), chamado em `:77`.
-- A base é `subtotal + deslocamento` (§6). O total nunca fica negativo (`:78`).
+- `src/utils/calculo.ts:80-87` (`calcularDesconto`), chamado em `:62`.
+- A base é `subtotal + deslocamento` (§6). O total nunca fica negativo (`:63`).
 
 **Exemplos (Premium, 25 adultos):**
 
@@ -282,85 +288,77 @@ está resolvida.
 
 ## 9. Total à vista (Pix)
 
-✅ **Implementada**
+✅ **Implementada — simplificada na PAMP-330**
 
 ```
-totalAvista = round(total × (1 − descontoAvista) × 100) / 100
+totalAvista = total
 ```
 
-- `src/utils/money.ts:36-37` (`applyDescontoAvista`), chamado em `src/utils/calculo.ts:80`.
-- `descontoAvista` vem de `config.pdf.adicionais.descontoAvista` (padrão **0,15 = 15%**,
-  `src/types/config.ts:137`), com fallback para `DESCONTO_AVISTA = 0,15`
-  (`src/services/precos.ts:15`, `src/utils/calculo.ts:33-35`).
+- `src/utils/calculo.ts:65` (rodízio) e `src/utils/calculoIlha.ts:97` (Ilha).
+- **Decisão do cliente (2026-12-04, PAMP-328):** o valor calculado **já é** o valor à
+  vista — não se aplica nenhum desconto em cima dele. O desconto à vista deixou de existir:
+  o campo `config.pdf.adicionais.descontoAvista`, o `applyDescontoAvista` e a constante
+  `DESCONTO_AVISTA` saíram do código na PAMP-330.
+- A fonte do preço por pessoa/pizza é `config.pdf.precos[plano].parcelado` (nome legado;
+  o valor é à vista, §4). No plano 4, `resumoUnidade` (`src/pdf/utils.ts:68-79`) usa esse
+  preço como `precoPizzaAvista`.
 
-**Exemplos:** 2.940,00 → **2.499,00**; 1.650,00 → **1.402,50**; 1.177,50 → **1.000,88**
-(1.177,50 × 0,85 = 1.000,875, arredondado para cima no centavo).
+**Exemplos (25 adultos, preços padrão):** 2.940,00 → **2.940,00**; 1.650,00 →
+**1.650,00**; 1.177,50 → **1.177,50**.
 
-**Estado desde a PAMP-267:** o preço "à vista" é sempre derivado do preço parcelado com o
-percentual global. Os antigos campos "à vista" por plano foram removidos das Configurações;
-configs antigas com `avista` são ignoradas na leitura. O PDF do plano 4 usa o preço de
-`config.pdf.precos.unidade` (`resumoUnidade` em `src/pdf/utils.ts`).
-
-**Exibição do desconto (PAMP-305):** o percentual de desconto à vista **não** é mais
-mostrado ao usuário em nenhum texto (PDF, app ou WhatsApp). Onde antes se lia
-"à vista no Pix com 15% de desconto", agora se lê apenas "à vista no Pix". O cálculo
-permanece exatamente o mesmo — o valor exibido como "à vista" continua sendo o valor
-com o desconto aplicado.
+**Exibição:** o PDF e o app continuam imprimindo "À vista no Pix: R$ X", com X igual ao
+total. A frase não cita percentual desde a PAMP-305 — e desde a PAMP-330 também não há
+desconto aplicado por trás do número.
 
 ---
 
 ## 10. Parcelamento
 
-✅ **Implementada**
+✅ **Removido do app na PAMP-330 — decisão do cliente em 2026-12-04 (PAMP-328)**
 
-```
-parcela       = round(total / parcelas × 100) / 100
-ultimaParcela = round((total − parcela × (parcelas − 1)) × 100) / 100
-```
+O app **não calcula** parcela nem valor parcelado, e nenhum PDF, tela ou mensagem exibe
+"Nx de R$ Y". O valor parcelado é informado pelo atendente na negociação.
 
-- `src/utils/money.ts` (`distribuirParcelas`), chamado em `src/utils/calculo.ts`.
-- `parcelas` vem de `config.pdf.adicionais.parcelas` (padrão **10**,
-  `src/types/config.ts:138`; fallback em `src/services/precos.ts:16`).
-- O total parcelado (`totalParcelado`) é o próprio total: o parcelamento **não** acrescenta
-  juros.
-
-**Exemplo:** 2.940,00 em 10x → **R$ 294,00** por parcela.
-
-✅ **Arredondamento corrigido no estágio 10 (PAMP-232):** a última parcela absorve a
-diferença (10,00 em 3x → 3,33 + 3,33 + 3,34 = 10,00). O PDF ainda não imprime a linha da
-última parcela; a exibição é decisão da PAMP-267.
+- `config.pdf.adicionais.parcelas` (padrão **10**, `src/types/config.ts:54`; constante
+  `PARCELAS` em `src/services/precos.ts:20`) continua existindo **apenas** para o texto da
+  condição de pagamento: `condicaoPagamento` (`src/utils/whatsapp.ts:8-13`) monta
+  "parcelado em 10x no cartão". Essa frase não exibe valor.
+- `distribuirParcelas`, `roundParcela`, `totalParcelado`, `parcela10x` e `ultimaParcela`
+  saíram do código (PAMP-329/PAMP-330).
 
 ---
 
 ## 11. Tabela dos 4 planos
 
-✅ **Implementada** — os dados comerciais vivem em `src/services/planos.ts:48-162` (valores
+✅ **Implementada** — os dados comerciais vivem em `src/services/planos.ts:48-158` (valores
 comuns em `src/services/precos.ts`)
 
-| # | Plano (`PlanoId`) | Preço parcelado | Preço "à vista" de tabela* | Unidade | Duração | O que inclui (resumo) |
-|---|---|---|---|---|---|---|
-| 1 | **Premium** (`premium`) | R$ 117,60 / pessoa | R$ 99,90 (não usado) | pessoa | 3h | Garçom para pizzas e bebidas; refrigerante, suco e água; serviço livre 3h; 1 pizzaiolo dedicado; 1 garçom a cada 40 convidados; descartáveis; sabores tradicionais, especiais, doces e salgados. Badge **RECOMENDADO**; 8 sabores premium com búfala; 4 "destaques Premium". |
-| 2 | **Rodízio Livre** (`livre-bebida`) | R$ 66,00 / pessoa | R$ 55,92 (não usado) | pessoa | 3h | Garçom para pizzas e bebidas; bebidas liberadas; 3h de serviço; 1 pizzaiolo; 1 garçom a cada 40; descartáveis; sabores (27 canônicos, contagem derivada no PDF). |
-| 3 | **Rodízio sem bebida** (`livre-sem-bebida`) | R$ 58,80 / pessoa | R$ 49,92 (não usado) | pessoa | 3h | Garçom só para pizzas; 3h de serviço; 1 pizzaiolo; 1 garçom a cada 40; descartáveis; sabores (27 canônicos, contagem derivada no PDF). Bebidas por conta do cliente. |
-| 4 | **Pizzas por unidade** (`unidade`) | R$ 78,50 / pizza | R$ 66,67 (não usado) | pizza | 3h | Mesa fixa de self service; luvas e guardanapos; sabores (27 canônicos). Estimativa de 0,6 pizza por adulto equivalente. |
+| # | Plano (`PlanoId`) | Preço de tabela (à vista) | Unidade | Duração | O que inclui (resumo) |
+|---|---|---|---|---|---|
+| 1 | **Premium** (`premium`) | R$ 117,60 / pessoa | pessoa | 3h | Garçom para pizzas e bebidas; refrigerante, suco e água; serviço livre 3h; 1 pizzaiolo dedicado; 1 garçom a cada 40 convidados; descartáveis; sabores tradicionais, especiais, doces e salgados. Badge **RECOMENDADO**; 8 sabores premium com búfala; 4 "destaques Premium". |
+| 2 | **Rodízio Livre** (`livre-bebida`) | R$ 66,00 / pessoa | pessoa | 3h | Garçom para pizzas e bebidas; bebidas liberadas; 3h de serviço; 1 pizzaiolo; 1 garçom a cada 40; descartáveis; sabores (27 canônicos, contagem derivada no PDF). |
+| 3 | **Rodízio sem bebida** (`livre-sem-bebida`) | R$ 58,80 / pessoa | pessoa | 3h | Garçom só para pizzas; 3h de serviço; 1 pizzaiolo; 1 garçom a cada 40; descartáveis; sabores (27 canônicos, contagem derivada no PDF). Bebidas por conta do cliente. |
+| 4 | **Pizzas por unidade** (`unidade`) | R$ 78,50 / pizza | pizza | 3h | Mesa fixa de self service; luvas e guardanapos; sabores (27 canônicos). Estimativa de 0,6 pizza por adulto equivalente. |
 
-\* Os preços "à vista" da tabela são apenas referenciais (ver §4) e já embutem um desconto
-de ~15,05–15,27% (arredondado), não os 15% exatos aplicados pelo cálculo.
+Os valores da tabela **são** os preços à vista (PAMP-330); o nome persistido `parcelado` é
+legado (§4).
 
 O bônus de deslocamento até 25 km é **global** (não é campo do plano) e é impresso no
 comparativo a partir de `config.pdf.adicionais.limiteKmDeslocamento` (§15).
 
 **Exemplo — os 4 planos para 25 adultos, sem deslocamento nem desconto:**
 
-| Plano | Total (`total`) | À vista (15%) | Parcela 10x |
-|---|---|---|---|
-| Premium | R$ 2.940,00 | R$ 2.499,00 | R$ 294,00 |
-| Rodízio Livre | R$ 1.650,00 | R$ 1.402,50 | R$ 165,00 |
-| Rodízio sem bebida | R$ 1.470,00 | R$ 1.249,50 | R$ 147,00 |
-| Por unidade (15 pizzas) | R$ 1.177,50 | R$ 1.000,88 | R$ 117,75 |
+| Plano | Total — que é o valor à vista |
+|---|---|
+| Premium | R$ 2.940,00 |
+| Rodízio Livre | R$ 1.650,00 |
+| Rodízio sem bebida | R$ 1.470,00 |
+| Por unidade (15 pizzas) | R$ 1.177,50 |
+
+O total e o valor à vista são o mesmo número (PAMP-330); o app não calcula parcela.
 
 **Onde os 4 planos aparecem:**
-- Cálculo: `src/contexts/OrcamentoProvider.tsx:19-27`.
+- Cálculo: `src/contexts/OrcamentoProvider.tsx:44-49`.
 - Comparativo no PDF: apenas os planos 1, 2 e 3 (`src/pdf/pages/PageComparativo.tsx:16`).
 - Página própria do plano 4: `src/pdf/pages/PageUnidade.tsx`.
 - **No app (telas), nenhum plano é exibido com total** — ver pendência 14.
@@ -459,12 +457,13 @@ Dois adicionais opcionais existem no cardápio:
 | Entrada | **R$ 350,00** | `pdf.adicionais.entrada` | 2 centos de salgados + 2 kg de batata |
 | Cento extra | **R$ 75,00** | `pdf.adicionais.salgadoExtra` | cada cento de salgados adicional |
 
-- Padrões em `src/types/config.ts:134-140`; constantes em `src/services/precos.ts:13-14`.
+- Padrões em `src/types/config.ts:51-56` e `:174-179`; constantes em
+  `src/services/precos.ts:16-17`.
 - Impressos no cardápio: `src/pdf/pages/PageCardapio.tsx:82-90`.
 - **Não existe toggle** no Editor para incluí-los (o Editor só tem deslocamento e desconto).
-- **Nunca são somados a nenhum total**: `calcularTotais` (`src/utils/calculo.ts:65-97`)
+- **Nunca são somados a nenhum total**: `calcularTotais` (`src/utils/calculo.ts:52-78`)
   não os menciona. O PDF ainda diz "Adicionais opcionais não estão incluídos neste total"
-  (`src/pdf/pages/PageUnidade.tsx:124`).
+  (`textoCalculoUnidade`, `src/pdf/utils.ts:90-96`).
 
 ✅ **Decisão do cliente em 2026-12-01** (PAMP-280 — "Vamos manter como catálogo informativo"):
 os adicionais continuam **fora de qualquer total** — o cliente escolhe à parte e o app não os
@@ -537,10 +536,9 @@ pizzas** — texto e total concordam.
 ✅ **Resolvido na PAMP-267**
 
 São duas condições independentes, explicitadas separadamente por `textoCondicaoReserva`
-(`src/pdf/utils.ts`): **sinal de 30% no Pix para reservar a data** e **à vista no Pix**.
-Desde a PAMP-305 o texto **não** exibe o percentual do desconto à vista; o valor "à vista"
-continua sendo calculado com `config.pdf.adicionais.descontoAvista` (padrão 15%), apenas
-sem anunciar o percentual.
+(`src/pdf/utils.ts:81-84`): **sinal de 30% no Pix para reservar a data** e **à vista no Pix**.
+Desde a PAMP-330 o valor à vista é o próprio total, sem desconto em cima; o texto continua
+sem citar percentual (PAMP-305).
 
 ---
 
@@ -551,8 +549,8 @@ sem anunciar o percentual.
 A mensagem é montada por `mensagemWhatsApp` a partir de `config.whatsapp.template`, com as
 variáveis `{nome}`, `{empresa}`, `{deData}`, `{emCidade}`, `{condicao}`, `{validadeHoras}`.
 Preview, Histórico e a prévia das Configurações usam `condicaoPagamento(pagamento,
-config.pdf.adicionais.descontoAvista, config.pdf.adicionais.parcelas)`, então percentual e
-parcelas vêm da config em todas as telas.
+config.pdf.adicionais.parcelas)` (`src/utils/whatsapp.ts:8-13`), então o número de parcelas
+do texto vem da config em todas as telas. A condição **não** exibe valor parcelado.
 
 | Tela | Condição `{condicao}` | Inclui total? |
 |---|---|---|
@@ -561,7 +559,7 @@ parcelas vêm da config em todas as telas.
 | Configurações (preview do template) | derivada da config | Não |
 
 O Histórico continua mostrando o total como parâmetro explícito; não há mais frase fixa de
-15%/10x. Ver pendência 13 (opção 1 aplicada).
+desconto/10x. Ver pendência 13 (opção 1 aplicada).
 
 ---
 
@@ -640,8 +638,8 @@ Tudo em `Config` (`src/types/config.ts:79-85`), editável nas seções `Settings
 | `validade.horas` | inteiro ≥ 1 | usado no PDF (agora + horas) e no status do Histórico |
 | `editor` | convidados padrão, pagamento padrão, deslocamento padrão | preenche o Editor ao abrir/resetar |
 | `whatsapp.template` | texto | base da mensagem de WhatsApp |
-| `pdf.precos` | 4 planos × `parcelado` | entra no cálculo (§4); o Pix aplica o percentual global de desconto (§9) |
-| `pdf.adicionais` | entrada, cento extra, desconto à vista, parcelas, limite de km | desconto à vista e parcelas entram no cálculo; entrada/cento só no cardápio; limite de km alimenta o bônus impresso no comparativo |
+| `pdf.precos` | 4 planos × `parcelado` (nome legado; o valor é à vista) | entra no cálculo (§4); o total já é o valor à vista (§9) |
+| `pdf.adicionais` | entrada, cento extra, parcelas, limite de km | `parcelas` só alimenta o texto da condição de pagamento; entrada/cento só no cardápio; limite de km alimenta o bônus impresso no comparativo |
 | `pdf.capa` | textos do "Sobre" + 3 promessas + rodapé | aparecem na capa |
 | `pdf.cardapio` | listas customizadas de salgados/doces | nas duas variantes do PDF (§17) |
 
@@ -709,11 +707,9 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 | `formatBRLCompact` | número sem "R$" | Sim (via `pdfFormatBRL`) |
 | `formatCentavos` | string `"inteiro,centavos"` | **Não** (só teste) |
 | `parseBRL` | texto → número | **Não** (só teste) |
-| `roundParcela` | `round(total/parcelas × 100)/100` | Sim (§10) |
-| `applyDescontoAvista` | `round(total × (1−desconto) × 100)/100` | Sim (§9) |
 | `dataValidade` (`src/utils/validade.ts`) | `criadoEm + horas` em tempo absoluto | **Não** (só teste) |
 
-- Dinheiro: `src/utils/money.ts:1-37`.
+- Dinheiro: `src/utils/money.ts:1-45`.
 - Datas/PDF: `src/pdf/utils.ts:9` (`pdfData`, que reexporta a mesma formatação por extenso de
   `src/utils/datas.ts:11-21`) e `src/pdf/utils.ts:52-55` (`pdfFormatBRL`).
 - Observação: `formatarData` fixa meio-dia quando recebe data sem hora
@@ -730,16 +726,16 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 |---|---|---|
 | ~~`validarDeslocamento`~~ | removida no PAMP-232 | — |
 | `dataValidade` | `src/utils/validade.ts` | Usada pelo Histórico e pelo Preview/PDF (fonte única da validade) |
-| `BATE_LIMITE_HORAS` | `src/services/precos.ts:18` | Nunca lido — mantido como **informativo** (PAMP-278) |
-| `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA` | `src/services/precos.ts:13-14` | Só reexportados em `OPCIONAIS` como texto |
-| `Plano.saboresPremium` | `src/services/planos.ts:42,71` | Nenhum código lê; o cardápio usa `SABORES_PREMIUM` de `src/services/cardapio.ts` |
-| `parseBRL`, `formatCentavos` | `src/utils/money.ts:20-30` | Só testes |
-| `precoPizzaParcelado` | `src/services/planos.ts:38,152` | Nunca lido: o plano 4 calcula com `precoPessoaParcelado` (`src/utils/calculo.ts:46`) |
+| `BATE_LIMITE_HORAS` | `src/services/precos.ts:22` | Nunca lido — mantido como **informativo** (PAMP-278) |
+| `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA` | `src/services/precos.ts:16-17` | Só reexportados em `OPCIONAIS` como texto |
+| `Plano.saboresPremium` | `src/services/planos.ts:43,71` | Nenhum código lê; o cardápio usa `SABORES_PREMIUM` de `src/services/cardapio.ts` |
+| `parseBRL`, `formatCentavos` | `src/utils/money.ts:19-45` | Só testes |
+| `precoPizzaParcelado` | `src/services/planos.ts:40,149` | Nunca lido: o plano 4 calcula com `precoPessoaParcelado` (`src/utils/calculo.ts:33`) |
 | `config.pdf.adicionais.limiteKmDeslocamento` | `src/types/config.ts` | Usado no bônus impresso no comparativo (`textoBonusDeslocamento`) |
 | Bônus `'Deslocamento até 25 km'` | `src/services/planos.ts` | Campo `Plano.bonus` **removido** na PAMP-298 (não tinha consumidor); o bônus impresso no PDF vem de `config.pdf.adicionais.limiteKmDeslocamento` |
-| `Plano.descricao` | `src/services/planos.ts:31` | Nenhum fluxo lê; o literal de sabores do texto do plano 4 foi removido na PAMP-297 |
+| `Plano.descricao` | `src/services/planos.ts:30` | Nenhum fluxo lê; o literal de sabores do texto do plano 4 foi removido na PAMP-297 |
 
-> **Não é código morto:** `Plano.destaquesPremium` (`src/services/planos.ts:43,72-88`) é
+> **Não é código morto:** `Plano.destaquesPremium` (`src/services/planos.ts:44,72-88`) é
 > **renderizado** no card do Premium no comparativo
 > (`src/pdf/pages/PageComparativo.tsx:65`). Só `saboresPremium` está morto.
 
@@ -753,7 +749,7 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 | 4 | ~~Deslocamento é somado a todos os planos~~ — resolvido (PAMP-276: confirmado) | — |
 | 5 | ~~Validade calculada de duas origens~~ — resolvido (`criadoEm + horas`) | — |
 | 6 | ~~PDF do plano 4 recalcula pizzas com pessoas brutas~~ — resolvido | — |
-| 7 | ~~"30% do valor no Pix" vs 15%~~ — resolvido (sinal × desconto separados) | — |
+| 7 | ~~"30% do valor no Pix" vs 15%~~ — resolvido: sinal de reserva separado do desconto à vista; o desconto à vista saiu do app na PAMP-330 | — |
 | 8 | ~~"26 sabores" vs 27 vs "30"~~ — resolvido: contagem derivada | — |
 | 9 | Hora extra após 22h é só texto — mantida informativa (PAMP-278) | — |
 | 10 | Quitação 1 dia antes é só texto — mantida informativa (PAMP-279) | — |
@@ -762,14 +758,17 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 | 13 | ~~Condição de pagamento da mensagem de WhatsApp divergente~~ — resolvido (`condicaoPagamento`) | — |
 | 14 | ~~Nenhuma tela mostra o total ao vivo~~ — promessa removida; totais no Preview/PDF | — |
 | 15 | ~~Nada é obrigatório no orçamento~~ — resolvido: nome/data/local obrigatórios para o download do PDF (PAMP-282) | — |
-| 16 | ~~Parcelamento perde centavos~~ — resolvido (`ultimaParcela`); exibição pendente | — |
-| 17 | ~~Rótulos "15%" fixos~~ — resolvido (derivados da config) | — |
+| 16 | ~~Parcelamento perde centavos~~ — resolvido: o parcelamento saiu do app na PAMP-330 | — |
+| 17 | ~~Rótulos "15%" fixos~~ — resolvido: não há mais desconto à vista (PAMP-330) | — |
 
 **Nenhuma regra de cálculo ou de preço está em aberto.** Há uma pendência de produto aberta,
 de texto e não de regra: a #16, a grafia do badge do Premium ("evendos" × "eventos"),
 registrada em [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md#16-grafia-do-badge-do-premium-evendos--eventos--bloqueante).
-As demais foram decididas pelo cliente em 2026-12-01 (PAMP-274 a PAMP-283); o histórico das
-decisões está no mesmo arquivo.
+Há também uma pendência **técnica** (não comercial): renomear a chave persistida
+`config.pdf.precos[plano].parcelado` para `avista`, com migração — registrada como #17 em
+[`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md).
+As demais foram decididas pelo cliente em 2026-12-01 (PAMP-274 a PAMP-283) e em 2026-12-04
+(PAMP-328); o histórico das decisões está no mesmo arquivo.
 
 
 ---
@@ -840,19 +839,19 @@ o cliente escolher tudo a partir de um único PDF.
    R$ 60; Eusébio/Caucaia R$ 100. Cobre itens e pacotes juntos (sem cobrança dupla).
 4. `base = subtotal + deslocamento` (deslocamento **antes** do desconto, como no rodízio).
 5. Desconto manual do editor (percentual 0–100 ou absoluto limitado à base): `total = max(0, base − desconto)`.
-6. **À vista no Pix:** `applyDescontoAvista(total, config.pdf.adicionais.descontoAvista)` —
-   a mesma regra global de 15%, valendo para itens e pacotes juntos. **Parcelamento:** 10x
-   (config) com a última parcela absorvendo o arredondamento.
+6. **À vista no Pix:** `totalAvista = total` — o preço de tabela já é o valor à vista;
+   não há desconto em cima nem parcelamento calculado pelo app (PAMP-330). O valor
+   parcelado é informado pelo atendente.
 7. O **total nunca é digitado**: o app recalcula a partir das quantidades.
 
-Exemplo: 10 pizzas (R$ 350) + deslocamento Fortaleza (R$ 60) = R$ 410; à vista (15%) =
-R$ 348,50; 10x de R$ 41,00.
+Exemplo: 10 pizzas (R$ 350) + deslocamento Fortaleza (R$ 60) = R$ 410; o valor à vista é
+**R$ 410** (o próprio total).
 
 ### 25.4 Modelo e entrada
 
 - `tipo: 'rodizio' | 'ilha'` no documento e no tipo TS. `totais` é união discriminada:
   `TotaisPorPlano` (rodízio) ou `TotaisIlha` (listas `itens` e `pacotes`/subtotal/deslocamento/
-  desconto/total/à vista/parcelas). Documentos antigos **sem `tipo`** são lidos como `'rodizio'`.
+  desconto/total/à vista). Documentos antigos **sem `tipo`** são lidos como `'rodizio'`.
 - **Não há seletor de tipo.** Cada tipo é uma seção da navegação com uma página única de
   edição (formulário + preview + PDF) e um Histórico próprio: `/rodizio*` e `/ilha*`. A área
   `/orcamentos` é a lista global, com filtro por tipo. As URLs legadas (`/`, `/preview`,
