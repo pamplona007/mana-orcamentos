@@ -47,11 +47,7 @@ export function useIlhaAcoes(): AcoesIlha {
 
   const orcamento = useMemo(() => toOrcamento(salvoAtual?.id), [toOrcamento, salvoAtual?.id])
 
-  const condicao = condicaoPagamento(
-    state.pagamento,
-    config.pdf.adicionais.descontoAvista,
-    config.pdf.adicionais.parcelas,
-  )
+  const condicao = condicaoPagamento(state.pagamento, config.pdf.adicionais.parcelas)
 
   const whatsappText = useMemo(
     () =>

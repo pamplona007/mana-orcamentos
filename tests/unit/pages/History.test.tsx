@@ -239,7 +239,7 @@ describe('History — ações', () => {
         <History />
         <RotaAtual />
       </>,
-      { route: '/history', config: { pdf: { adicionais: { descontoAvista: 0.2 } } } },
+      { route: '/history' },
     )
 
     await user.click(

@@ -51,7 +51,7 @@ function makeStyles(theme: PdfTheme) {
     metaRow: {
       flexDirection: 'row',
       flexWrap: 'wrap',
-      gap: 36,
+      gap: outlined ? 24 : 36,
       borderTopWidth: 0.5,
       borderTopColor: theme.border,
       paddingTop: 16,
@@ -133,12 +133,6 @@ function makeStyles(theme: PdfTheme) {
       fontVariantNumeric: 'tabular-nums',
       letterSpacing: -0.6,
       marginBottom: 4,
-    },
-    calloutPriceLabel: {
-      fontFamily: 'Inter',
-      fontSize: 9.5,
-      color: theme.textMid,
-      marginBottom: 14,
     },
     calloutDiscount: {
       fontFamily: 'Inter',

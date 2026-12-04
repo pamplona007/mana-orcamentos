@@ -32,18 +32,13 @@ export function SettingsMensagem() {
         empresa: config.empresa.nomeFantasia,
         data: '15/11/2026',
         cidade: 'Fortaleza, Aldeota',
-        condicao: condicaoPagamento(
-          'pix',
-          config.pdf.adicionais.descontoAvista,
-          config.pdf.adicionais.parcelas,
-        ),
+        condicao: condicaoPagamento('pix', config.pdf.adicionais.parcelas),
         validadeHoras: config.validade.horas,
       }),
     [
       config.whatsapp.template,
       config.empresa.nomeFantasia,
       config.validade.horas,
-      config.pdf.adicionais.descontoAvista,
       config.pdf.adicionais.parcelas,
     ],
   )

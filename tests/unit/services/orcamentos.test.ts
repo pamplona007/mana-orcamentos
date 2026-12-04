@@ -21,10 +21,7 @@ const totais: TotaisPorPlano = {
     deslocamento: 0,
     descontoAplicado: 0,
     total: 2940,
-    totalParcelado: 2940,
-    totalAvista: 2499,
-    parcela10x: 294,
-    ultimaParcela: 294,
+    totalAvista: 2940,
     precoPessoaUsado: 117.6,
   },
   livreBebida: {
@@ -34,10 +31,7 @@ const totais: TotaisPorPlano = {
     deslocamento: 0,
     descontoAplicado: 0,
     total: 1650,
-    totalParcelado: 1650,
-    totalAvista: 1402.5,
-    parcela10x: 165,
-    ultimaParcela: 165,
+    totalAvista: 1650,
     precoPessoaUsado: 66,
   },
   livreSemBebida: {
@@ -47,10 +41,7 @@ const totais: TotaisPorPlano = {
     deslocamento: 0,
     descontoAplicado: 0,
     total: 1470,
-    totalParcelado: 1470,
-    totalAvista: 1249.5,
-    parcela10x: 147,
-    ultimaParcela: 147,
+    totalAvista: 1470,
     precoPessoaUsado: 58.8,
   },
   unidade: {
@@ -60,10 +51,7 @@ const totais: TotaisPorPlano = {
     deslocamento: 0,
     descontoAplicado: 0,
     total: 1177.5,
-    totalParcelado: 1177.5,
-    totalAvista: 1000.88,
-    parcela10x: 117.75,
-    ultimaParcela: 117.75,
+    totalAvista: 1177.5,
     precoPessoaUsado: 78.5,
   },
 }
@@ -292,5 +280,33 @@ describe('totais da Ilha — sem parcelamento (PAMP-329)', () => {
     if (normalizado?.tipo !== 'ilha') throw new Error('esperava um orçamento da Ilha')
     expect(normalizado.totais.total).toBe(130)
     expect(normalizado.totais.totalAvista).toBe(0)
+  })
+})
+
+describe('totais do rodízio — sem parcelamento (PAMP-330)', () => {
+  it('abre um documento antigo com os campos de parcelamento sem erro e sem NaN', () => {
+    const antigo = {
+      ...makeOrcamento({ id: 'rodizio-antigo' }),
+      totais: {
+        ...totais,
+        premium: {
+          ...totais.premium,
+          totalParcelado: 2940,
+          parcela10x: 294,
+          ultimaParcela: 294,
+        },
+      },
+    }
+
+    const normalizado = normalizarOrcamentoSalvo(antigo)
+
+    expect(normalizado?.tipo).toBe('rodizio')
+    if (normalizado?.tipo !== 'rodizio') throw new Error('esperava um orçamento de rodízio')
+    expect(normalizado.totais.premium.totalAvista).toBe(2940)
+    for (const plano of Object.values(normalizado.totais)) {
+      for (const valor of Object.values(plano)) {
+        if (typeof valor === 'number') expect(Number.isNaN(valor)).toBe(false)
+      }
+    }
   })
 })

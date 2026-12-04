@@ -3,7 +3,6 @@ import { PIZZAS_POR_CONVIDADO, SINAL_RESERVA } from '@/services/precos'
 import type { Config } from '@/types/config'
 import type { Convidado, PlanoId, Totais, TotaisPorPlano } from '@/types/orcamento'
 import { calcularConvidados } from '@/utils/convidados'
-import { applyDescontoAvista } from '@/utils/money'
 import { formatBRL, formatBRLCompact } from '@/utils/money'
 
 export { formatarData as pdfData } from '@/utils/datas'
@@ -58,21 +57,15 @@ export type ResumoUnidade = {
   convidadosBrutos: number
   adultosEquivalentes: number
   pizzas: number
-  precoPizzaCartao: number
-  precoPizzaPix: number
+  precoPizzaAvista: number
 }
 
 /**
  * Dados exibidos pelo PDF do plano 4. Pizzas e equivalentes saem do mesmo
- * cálculo que gera o total cobrado; o preço Pix vem da tabela configurada com
- * o desconto global, nunca de um valor estático.
+ * cálculo que gera o total cobrado; o preço por pizza vem da tabela
+ * configurada — o preço de tabela já é o preço à vista.
  */
-export function resumoUnidade(
-  convidados: Convidado,
-  total: Totais,
-  descontoAvista: number,
-): ResumoUnidade {
-  const precoPizzaCartao = total.precoPessoaUsado
+export function resumoUnidade(convidados: Convidado, total: Totais): ResumoUnidade {
   return {
     convidadosBrutos:
       Math.max(0, convidados.adultos) +
@@ -80,8 +73,7 @@ export function resumoUnidade(
       Math.max(0, convidados.criancas5a9),
     adultosEquivalentes: calcularConvidados(convidados),
     pizzas: total.pizzas,
-    precoPizzaCartao,
-    precoPizzaPix: applyDescontoAvista(precoPizzaCartao, descontoAvista),
+    precoPizzaAvista: total.precoPessoaUsado,
   }
 }
 
@@ -92,12 +84,11 @@ export function textoCondicaoReserva(_config: Config): string {
 }
 
 /**
- * Rodapé de cálculo do plano 4. Mostra o preço de tabela e explica que o total
- * agregado é o valor à vista — não o produto "pizzas × preço Pix por unidade",
- * que não fecha por causa do arredondamento por unidade.
+ * Rodapé de cálculo do plano 4. O total é a soma das pizzas ao preço à vista
+ * da tabela; não existe desconto agregado nem preço de cartão.
  */
 export function textoCalculoUnidade(resumo: ResumoUnidade, _config: Config): string {
-  return `Calculado com ${resumo.pizzas} pizzas ao preço de tabela de ${formatBRL(
-    resumo.precoPizzaCartao,
-  )} por pizza. No Pix, o total corresponde ao valor à vista. Adicionais opcionais não estão incluídos neste total.`
+  return `Calculado com ${resumo.pizzas} pizzas ao preço à vista de ${formatBRL(
+    resumo.precoPizzaAvista,
+  )} por pizza. Adicionais opcionais não estão incluídos neste total.`
 }

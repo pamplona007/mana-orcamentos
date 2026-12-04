@@ -34,7 +34,6 @@ export function PageComparativo(props: PageComparativoProps) {
   const styles = PAGE_COMPARATIVO_STYLES[theme.variant]
   const deslocamentoAtivo = props.orcamento.deslocamento?.ativo
   const deslocamento = pdfFormatBRL(props.totais.premium.deslocamento)
-  const numParcelas = props.config.pdf.adicionais.parcelas
   return (
     <Page size="A4" style={styles.page}>
       <View style={styles.header}>
@@ -57,7 +56,6 @@ export function PageComparativo(props: PageComparativoProps) {
           const isDestaque = plano.badge === 'RECOMENDADO'
           const cardStyle = isDestaque ? styles.cardDestaque : styles.card
           const totalPix = pdfFormatBRL(totaisPlano.totalAvista)
-          const parcela = pdfFormatBRL(totaisPlano.parcela10x)
           const desconto = linhaDesconto(totaisPlano)
           const features = (isDestaque ? plano.inclusos.slice(0, 4) : plano.inclusos).map(
             (item) => renderizarSabores(item, props.config),
@@ -99,9 +97,6 @@ export function PageComparativo(props: PageComparativoProps) {
                   <Text style={styles.cardCentavos}>,{totalPix.centavos}</Text>
                 </View>
                 <Text style={styles.cardPixLabel}>À vista</Text>
-                <Text style={styles.cardParcela}>
-                  ou {numParcelas}x de {parcela.cifrao} {parcela.inteiro},{parcela.centavos}
-                </Text>
                 {desconto && <Text style={styles.cardDiscount}>{desconto}</Text>}
 
                 <View style={styles.cardDivider} />

@@ -44,7 +44,7 @@ describe('calcularPizzasSugeridas', () => {
 describe('calcularSubtotal: Premium', () => {
   const plano: PlanoId = 'premium'
 
-  it('25 adultos parcelado = 2940', () => {
+  it('25 adultos = 2940', () => {
     const r = calcularSubtotal(plano, { adultos: 25, criancas0a4: 0, criancas5a9: 0 })
     expect(r.subtotal).toBe(2940)
     expect(r.unidades).toBe(25)
@@ -80,16 +80,17 @@ describe('calcularTotais', () => {
   it('Premium 25 adultos, sem deslocamento', () => {
     const t = calcularTotais('premium', makeState())
     expect(t.total).toBe(2940)
-    expect(t.totalParcelado).toBe(2940)
-    expect(t.totalAvista).toBe(2499)
-    expect(t.parcela10x).toBe(294)
+    expect(t.totalAvista).toBe(2940)
+    // Protege a regra nova: o valor à vista não pode voltar a receber desconto.
+    expect(t.totalAvista).toBe(t.total)
+    expect(t.totalAvista).not.toBe(Math.round(t.total * 0.85 * 100) / 100)
   })
 
   it('Livre c/ bebida não inclui adicionais opcionais', () => {
     const t = calcularTotais('livre-bebida', makeState())
     expect(t.subtotal).toBe(1650)
     expect(t.total).toBe(1650)
-    expect(t.totalAvista).toBe(1402.5)
+    expect(t.totalAvista).toBe(1650)
   })
 
   it('soma o deslocamento ao total do plano', () => {
@@ -99,7 +100,7 @@ describe('calcularTotais', () => {
     )
     expect(t.deslocamento).toBe(150)
     expect(t.total).toBe(3090)
-    expect(t.totalAvista).toBe(2626.5)
+    expect(t.totalAvista).toBe(3090)
   })
 
   it('20 adultos + 10 crianças 5-9 no Premium', () => {
@@ -110,11 +111,11 @@ describe('calcularTotais', () => {
     expect(t.subtotal).toBe(2940)
   })
 
-  it('Por unidade: 15 pizzas parcelado', () => {
+  it('Por unidade: 15 pizzas', () => {
     const t = calcularTotais('unidade', makeState())
     expect(t.pizzas).toBe(15)
     expect(t.subtotal).toBe(1177.5)
-    expect(t.totalParcelado).toBe(1177.5)
+    expect(t.totalAvista).toBe(1177.5)
   })
 })
 

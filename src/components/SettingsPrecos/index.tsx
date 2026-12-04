@@ -38,12 +38,7 @@ export function SettingsPrecos() {
     <SettingsSection
       icon={<IconReceipt size={18} aria-hidden="true" />}
       title="Preços dos planos"
-      helper={
-        <>
-          Valor de tabela por pessoa (ou por pizza no plano por unidade). O valor à vista é
-          este preço com o desconto Pix global, definido em Adicionais e pagamento.
-        </>
-      }
+      helper="Valor à vista por pessoa (ou por pizza no plano por unidade). É o valor do orçamento à vista; o valor parcelado é informado pelo atendente."
     >
       <SettingsGrid>
         {CAMPOS.map((campo) => (

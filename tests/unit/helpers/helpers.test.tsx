@@ -61,7 +61,6 @@ describe('fábricas', () => {
   it('makeConfig faz merge profundo de seções aninhadas', () => {
     const config = makeConfig({ pdf: { adicionais: { parcelas: 3 } }, validade: { horas: 12 } })
     expect(config.pdf.adicionais.parcelas).toBe(3)
-    expect(config.pdf.adicionais.descontoAvista).toBe(0.15)
     expect(config.validade.horas).toBe(12)
   })
 

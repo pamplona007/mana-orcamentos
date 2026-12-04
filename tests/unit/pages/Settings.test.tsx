@@ -77,15 +77,21 @@ describe('Settings — estrutura', () => {
     expect(screen.getByRole('heading', { name: 'Mensagem do WhatsApp' })).toBeInTheDocument()
   })
 
-  // Decisão PAMP-267 #1: o preço Pix é derivado do percentual global; os
-  // antigos campos "à vista" por plano deixaram de existir.
-  it('mostra só os quatro preços de tabela (parcelado)', () => {
+  // PAMP-330: o preço de tabela é o valor à vista e o campo de desconto à
+  // vista saiu das Configurações.
+  it('mostra só os quatro preços de tabela, sem campo de desconto à vista', () => {
     montar()
 
     for (const label of ['Premium', 'Rodízio livre', 'Sem bebida', 'Por unidade']) {
       expect(screen.getByLabelText(label)).toBeInTheDocument()
     }
     expect(screen.queryByLabelText(/· à vista/)).not.toBeInTheDocument()
+    expect(screen.queryByLabelText(/Desconto à vista/)).not.toBeInTheDocument()
+  })
+
+  it('o valor à vista do rodízio é o próprio total', () => {
+    montar()
+    expect(screen.getByTestId('avista-premium')).toHaveTextContent('2940')
   })
 })
 
@@ -106,18 +112,6 @@ describe('Settings — preços refletem no total', () => {
     expect(obterConfig().pdf.precos.premium.parcelado).toBe(200)
   })
 
-
-  it('editar o desconto à vista reflete no total à vista', async () => {
-    const user = userEvent.setup()
-    montar()
-
-    const campo = screen.getByLabelText('Desconto à vista (0–1)')
-    await user.clear(campo)
-    await user.type(campo, '0.5')
-
-    // 2.940 × 0,50 = 1.470
-    await waitFor(() => expect(screen.getByTestId('avista-premium')).toHaveTextContent('1470'))
-  })
 })
 
 describe('Settings — empresa', () => {
@@ -341,18 +335,6 @@ describe('Settings — adicionais', () => {
     expect(screen.getByTestId('adicionais-km')).toHaveTextContent('30')
   })
 
-  it('editar o desconto à vista reflete no total à vista', async () => {
-    const user = userEvent.setup()
-    montar()
-
-    const campo = screen.getByLabelText('Desconto à vista (0–1)')
-    await user.clear(campo)
-    await user.type(campo, '0.2')
-
-    // 2.940 × 0,80 = 2.352
-    await waitFor(() => expect(screen.getByTestId('avista-premium')).toHaveTextContent('2352'))
-    expect(obterConfig().pdf.adicionais.descontoAvista).toBe(0.2)
-  })
 })
 
 describe('Settings — capa', () => {

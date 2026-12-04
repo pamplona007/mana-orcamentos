@@ -1,11 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import {
-  applyDescontoAvista,
   formatBRL,
   formatBRLCompact,
   formatCentavos,
   parseBRL,
-  roundParcela,
 } from '@/utils/money'
 
 const norm = (s: string) => s.replace(/\u00a0/g, ' ')
@@ -52,40 +50,6 @@ describe('parseBRL: casos de borda', () => {
     expect(parseBRL('12.5')).toBe(12.5)
     expect(parseBRL('0.99')).toBe(0.99)
     expect(parseBRL('R$ 12.50')).toBe(12.5)
-  })
-})
-
-describe('roundParcela: total não divisível', () => {
-  it('arredonda para duas casas', () => {
-    expect(roundParcela(1650, 7)).toBe(235.71)
-  })
-
-  it('perde centavos quando o total não é divisível (documenta PAMP-232 #4)', () => {
-    const parcela = roundParcela(10, 3)
-    expect(parcela).toBe(3.33)
-    expect(parcela * 3).toBeCloseTo(9.99, 2)
-  })
-
-  it('valor exato permanece exato', () => {
-    expect(roundParcela(2940, 10)).toBe(294)
-  })
-})
-
-describe('applyDescontoAvista: casos de borda', () => {
-  it('desconto de 100% zera o total', () => {
-    expect(applyDescontoAvista(1000, 1)).toBe(0)
-  })
-
-  it('arredonda o resultado para duas casas', () => {
-    expect(applyDescontoAvista(100, 0.333)).toBe(66.7)
-  })
-
-  it('aplica o desconto configurado de 15%', () => {
-    expect(applyDescontoAvista(1650, 0.15)).toBe(1402.5)
-  })
-
-  it('mantém o total com desconto zero', () => {
-    expect(applyDescontoAvista(2940, 0)).toBe(2940)
   })
 })
 

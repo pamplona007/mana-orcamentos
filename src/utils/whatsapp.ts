@@ -2,14 +2,10 @@ import type { Pagamento } from '@/types/orcamento'
 
 /**
  * Fonte única da frase de condição de pagamento usada no WhatsApp. Deriva o
- * percentual e o número de parcelas da config para Preview, Histórico e a
- * prévia das Configurações não divergirem.
+ * número de parcelas da config para Preview, Histórico e a prévia das
+ * Configurações não divergirem. A condição não exibe valor parcelado.
  */
-export function condicaoPagamento(
-  pagamento: Pagamento,
-  _descontoAvista: number,
-  parcelas: number,
-): string {
+export function condicaoPagamento(pagamento: Pagamento, parcelas: number): string {
   if (pagamento === 'pix') {
     return 'à vista no Pix'
   }

@@ -26,7 +26,7 @@ export function SettingsAdicionais() {
     <SettingsSection
       icon={<IconClock size={18} aria-hidden="true" />}
       title="Adicionais e pagamento"
-      helper="Adicionais do cardápio, percentual de desconto à vista no Pix e número de parcelas."
+      helper="Adicionais do cardápio e número de parcelas."
     >
       <SettingsGrid>
         <Controller
@@ -59,33 +59,6 @@ export function SettingsAdicionais() {
               step={1}
               error={fieldState.error?.message}
             />
-          )}
-        />
-        <Controller
-          control={control}
-          name="descontoAvista"
-          render={({ field, fieldState }) => (
-            <SettingsField
-              id="adi-desc"
-              label="Desconto à vista (0–1)"
-              error={fieldState.error?.message}
-            >
-              <input
-                id="adi-desc"
-                name={field.name}
-                type="number"
-                min={0}
-                max={1}
-                step={0.01}
-                value={field.value}
-                onBlur={field.onBlur}
-                onChange={(e) => {
-                  const valor = Number(e.target.value)
-                  field.onChange(valor)
-                  update({ descontoAvista: valor })
-                }}
-              />
-            </SettingsField>
           )}
         />
         <Controller

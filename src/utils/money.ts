@@ -41,28 +41,3 @@ export function parseBRL(input: string): number | null {
   const parsed = Number.parseFloat(normalizado)
   return Number.isFinite(parsed) ? parsed : null
 }
-
-export function roundParcela(total: number, parcelas: number): number {
-  return Math.round((total / parcelas) * 100) / 100
-}
-
-export type Parcelamento = {
-  parcela: number
-  ultimaParcela: number
-}
-
-/**
- * Divide `total` em `parcelas` sem perder centavos: as primeiras parcelas usam
- * o valor arredondado e a última absorve a diferença, de modo que
- * `parcela * (parcelas - 1) + ultimaParcela === total`.
- */
-export function distribuirParcelas(total: number, parcelas: number): Parcelamento {
-  const quantidade = Math.max(1, Math.trunc(parcelas))
-  const parcela = roundParcela(total, quantidade)
-  const ultimaParcela = Math.round((total - parcela * (quantidade - 1)) * 100) / 100
-  return { parcela, ultimaParcela }
-}
-
-export function applyDescontoAvista(total: number, desconto: number): number {
-  return Math.round(total * (1 - desconto) * 100) / 100
-}

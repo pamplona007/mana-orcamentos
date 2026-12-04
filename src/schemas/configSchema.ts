@@ -57,7 +57,6 @@ export const precosSchema = z.object({
 export const adicionaisSchema = z.object({
   entrada: numeroDecimal(0),
   salgadoExtra: numeroDecimal(0),
-  descontoAvista: numeroDecimal(0, 1),
   parcelas: numeroInteiro(1),
   limiteKmDeslocamento: numeroDecimal(0),
 })

@@ -78,11 +78,7 @@ export function useRodizioAcoes(): AcoesOrcamento {
     [totais],
   )
 
-  const condicao = condicaoPagamento(
-    state.pagamento,
-    config.pdf.adicionais.descontoAvista,
-    config.pdf.adicionais.parcelas,
-  )
+  const condicao = condicaoPagamento(state.pagamento, config.pdf.adicionais.parcelas)
 
   const whatsappText = useMemo(
     () =>
