@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import pageComparativo from '@/pdf/pages/PageComparativo.tsx?raw'
 import pageUnidade from '@/pdf/pages/PageUnidade.tsx?raw'
-import { PLANO_POR_ID } from '@/services/planos'
+import { PLANO_POR_ID, PLANOS } from '@/services/planos'
+import glossario from '../../../docs/GLOSSARIO.md?raw'
 
 // PAMP-304: os badges de uso ideal saem do copy dos planos, não de literais
 // nas páginas do PDF. Se o badge for removido da página, estes testes falham.
@@ -31,21 +32,21 @@ describe('badges de uso ideal no PDF do rodízio', () => {
     expect(PLANO_POR_ID.unidade.usoIdeal).toContain('buffets')
   })
 
-  it('o badge RECOMENDADO do Premium continua no comparativo e sai no P&B', () => {
+  it('o badge RECOMENDADO do Premium continua no comparativo', () => {
     expect(pageComparativo).toContain('plano.badge')
     expect(pageComparativo).toContain('RECOMENDADO')
     expect(PLANO_POR_ID.premium.badge).toBe('RECOMENDADO')
-    // PAMP-326: o selo não pode depender de `theme.showImages` (false no P&B).
-    // Ele é renderizado dentro do cardBody, depois do bloco (condicional) da
-    // imagem — asserção por posição, sem depender de distância entre trechos.
-    const indiceShowImages = pageComparativo.indexOf('theme.showImages')
-    const indiceCardBody = pageComparativo.indexOf('styles.cardBody')
-    const indiceBadge = pageComparativo.indexOf('styles.cardBadge')
-    expect(indiceShowImages).toBeGreaterThanOrEqual(0)
-    expect(indiceCardBody).toBeGreaterThan(indiceShowImages)
-    expect(indiceBadge).toBeGreaterThan(indiceCardBody)
-    expect(pageComparativo).toMatch(
-      /<View style=\{styles\.cardBody\}>\s*\{isDestaque && <Text style=\{styles\.cardBadge\}>\{plano\.badge\}<\/Text>\}/,
-    )
+    // PAMP-326/327: a posição do selo (sobre a foto no colorido, no corpo do
+    // card no P&B) é coberta por `seloRecomendado.test.tsx`.
+  })
+
+  // PAMP-327: o glossário descrevia "eventos" enquanto o código imprimia
+  // "evendos" (literal do cliente). A doc passa a citar o texto impresso.
+  it('o glossário cita o mesmo texto de uso ideal que o código imprime', () => {
+    const planosComUsoIdeal = PLANOS.filter((plano) => plano.usoIdeal)
+    expect(planosComUsoIdeal).toHaveLength(3)
+    for (const plano of planosComUsoIdeal) {
+      expect(glossario).toContain(`"${plano.usoIdeal}"`)
+    }
   })
 })

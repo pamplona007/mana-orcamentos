@@ -69,19 +69,28 @@ export function PageComparativo(props: PageComparativoProps) {
               {theme.showImages && (
                 <View style={styles.cardImageWrap}>
                   <Image src={PLANO_IMAGES[plano.id]} style={styles.cardImage} />
+                  {isDestaque && (
+                    <Text style={[styles.cardBadge, styles.cardBadgeSobreImagem]}>
+                      {plano.badge}
+                    </Text>
+                  )}
                 </View>
               )}
 
               <View style={styles.cardBody}>
-                {isDestaque && <Text style={styles.cardBadge}>{plano.badge}</Text>}
+                {isDestaque && !theme.showImages && (
+                  <Text style={styles.cardBadge}>{plano.badge}</Text>
+                )}
                 <Text style={styles.cardNumber}>Plano {plano.numero}</Text>
                 <Text style={styles.cardNome}>{plano.nome}</Text>
                 <Text style={styles.cardTagline}>{plano.tagline}</Text>
 
-                {plano.usoIdeal && (
+                {plano.usoIdeal ? (
                   <View style={styles.usoIdealBadge}>
                     <Text style={styles.usoIdealText}>{plano.usoIdeal}</Text>
                   </View>
+                ) : (
+                  <View style={styles.usoIdealSlot} />
                 )}
 
                 <View style={styles.cardPrice}>

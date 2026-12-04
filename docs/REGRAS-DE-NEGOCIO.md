@@ -741,7 +741,7 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 
 > **Não é código morto:** `Plano.destaquesPremium` (`src/services/planos.ts:43,72-88`) é
 > **renderizado** no card do Premium no comparativo
-> (`src/pdf/pages/PageComparativo.tsx:57`). Só `saboresPremium` está morto.
+> (`src/pdf/pages/PageComparativo.tsx:65`). Só `saboresPremium` está morto.
 
 ### Divergências entre telas, cálculo e PDF
 
@@ -765,9 +765,11 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 | 16 | ~~Parcelamento perde centavos~~ — resolvido (`ultimaParcela`); exibição pendente | — |
 | 17 | ~~Rótulos "15%" fixos~~ — resolvido (derivados da config) | — |
 
-**Não há regra de negócio em aberto**: todas as pendências de produto foram decididas pelo
-cliente em 2026-12-01 (PAMP-274 a PAMP-283). O histórico das decisões está em
-[`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md).
+**Nenhuma regra de cálculo ou de preço está em aberto.** Há uma pendência de produto aberta,
+de texto e não de regra: a #16, a grafia do badge do Premium ("evendos" × "eventos"),
+registrada em [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md#16-grafia-do-badge-do-premium-evendos--eventos--bloqueante).
+As demais foram decididas pelo cliente em 2026-12-01 (PAMP-274 a PAMP-283); o histórico das
+decisões está no mesmo arquivo.
 
 
 ---

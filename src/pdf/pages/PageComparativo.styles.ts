@@ -14,7 +14,7 @@ function makeStyles(theme: PdfTheme) {
       color: theme.text,
     },
     header: {
-      marginBottom: 24,
+      marginBottom: 20,
     },
     kicker: {
       fontFamily: 'Inter',
@@ -68,13 +68,14 @@ function makeStyles(theme: PdfTheme) {
       overflow: 'hidden',
     },
     cardImageWrap: {
-      height: 100,
+      height: 72,
       backgroundColor: theme.imageBg,
       position: 'relative',
     },
     cardImage: {
       width: '100%',
       height: '100%',
+      objectFit: 'cover',
     },
     cardBadge: {
       alignSelf: 'flex-start',
@@ -90,6 +91,7 @@ function makeStyles(theme: PdfTheme) {
       borderRadius: 2,
       marginBottom: 8,
     },
+    cardBadgeSobreImagem: { position: 'absolute', top: 10, right: 10, marginBottom: 0 },
     cardBody: {
       padding: 14,
     },
@@ -118,11 +120,9 @@ function makeStyles(theme: PdfTheme) {
       marginBottom: 10,
       lineHeight: 1.3,
     },
-    usoIdealBadge: {
-      ...usoIdeal.badge,
-      marginBottom: 10,
-    },
+    usoIdealBadge: { ...usoIdeal.badge, marginBottom: 10 },
     usoIdealText: usoIdeal.text,
+    usoIdealSlot: { ...usoIdeal.slot, marginBottom: 10 },
     cardPrice: {
       flexDirection: 'row',
       alignItems: 'baseline',
@@ -212,7 +212,7 @@ function makeStyles(theme: PdfTheme) {
           }
         : { backgroundColor: theme.accentSoftBg }),
       borderRadius: 4,
-      padding: 10,
+      padding: 8,
       marginTop: 4,
     },
     destaqueKicker: {
@@ -225,7 +225,7 @@ function makeStyles(theme: PdfTheme) {
       marginBottom: 6,
     },
     destaqueItem: {
-      marginBottom: 5,
+      marginBottom: 3,
     },
     destaqueTitulo: {
       fontFamily: 'Fraunces',

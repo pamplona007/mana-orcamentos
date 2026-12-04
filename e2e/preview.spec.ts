@@ -7,9 +7,15 @@ import {
   abrirEditor,
   aguardarPdfPronto,
   ajustarConvidados,
+  ativarDeslocamento,
+  baixarPdfPelaBarra,
+  contarPaginasPdf,
   irParaPreview,
   preencherDadosBasicos,
 } from './helpers'
+
+// capa, cardápio, comparativo (3 planos lado a lado), plano 4 e condições.
+const PAGINAS_PDF_RODIZIO = 5
 
 test.describe('Página única, preview, PDF e WhatsApp', () => {
   test.beforeEach(async ({ page }) => {
@@ -78,6 +84,22 @@ test.describe('Página única, preview, PDF e WhatsApp', () => {
     await expect(page.getByRole('heading', { name: 'Cliente e evento' })).toBeVisible()
     await expect(page.getByRole('dialog')).toHaveCount(0)
   })
+
+  // PAMP-327: o comparativo do PDF colorido vazava para uma 4ª página (só o
+  // "3 HORAS" do Premium e a nota de deslocamento), com e sem deslocamento.
+  for (const comDeslocamento of [false, true]) {
+    test(`os dois PDFs têm ${PAGINAS_PDF_RODIZIO} páginas, com o comparativo inteiro na página 3, ${comDeslocamento ? 'com' : 'sem'} deslocamento`, async ({
+      page,
+    }) => {
+      if (comDeslocamento) await ativarDeslocamento(page)
+
+      const colorido = await baixarPdfPelaBarra(page, 'Baixar PDF')
+      const pretoBranco = await baixarPdfPelaBarra(page, 'PDF preto e branco')
+
+      expect(contarPaginasPdf(colorido)).toBe(PAGINAS_PDF_RODIZIO)
+      expect(contarPaginasPdf(pretoBranco)).toBe(PAGINAS_PDF_RODIZIO)
+    })
+  }
 
   test('link do WhatsApp carrega os dados do orçamento', async ({ page }) => {
     const href = await page
