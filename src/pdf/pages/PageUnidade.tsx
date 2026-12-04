@@ -114,7 +114,7 @@ export function PageUnidade(props: PageUnidadeProps) {
         </Text>
         <Text style={styles.calloutDiscount}>À vista no Pix</Text>
         {desconto && <Text style={styles.calloutDiscount}>{desconto}</Text>}
-        <Text style={styles.calloutBody}>{textoCalculoUnidade(resumo, props.config)}</Text>
+        <Text style={styles.calloutBody}>{textoCalculoUnidade(resumo, total)}</Text>
       </View>
     </Page>
   )
