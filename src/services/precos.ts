@@ -3,9 +3,8 @@ export type PrecoPlano = {
 }
 
 /**
- * Tabela de preços de tabela (cartão). O valor à vista é derivado do total
- * aplicando o percentual global de desconto (config.pdf.adicionais.descontoAvista),
- * fonte única do preço Pix.
+ * Tabela de preços do rodízio. O valor configurado já é o preço à vista — não
+ * existe desconto sobre ele nem preço de cartão calculado pelo app.
  */
 export const PRECOS_PLANOS = {
   premium: { parcelado: 117.6 },
@@ -16,8 +15,7 @@ export const PRECOS_PLANOS = {
 
 export const ADICIONAL_ENTRADA = 350
 export const ADICIONAL_SALGADO_EXTRA = 75
-export const DESCONTO_AVISTA = 0.15
-/** Sinal de reserva da data (30%), independente do desconto à vista. */
+/** Sinal de reserva da data (30%), calculado sobre o total do orçamento. */
 export const SINAL_RESERVA = 0.3
 export const PARCELAS = 10
 export const LIMITE_KM_DESLOCAMENTO = 25

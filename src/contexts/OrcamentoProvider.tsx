@@ -40,14 +40,14 @@ export function OrcamentoProvider({ children }: { children: ReactNode }) {
   }, [auth?.user, config])
 
   const totais = useMemo<TotaisPorPlano>(() => {
-    const opts = { precos: config.pdf.precos, adicionais: config.pdf.adicionais }
+    const opts = { precos: config.pdf.precos }
     return {
       premium: calcularTotais('premium', state, opts),
       livreBebida: calcularTotais('livre-bebida', state, opts),
       livreSemBebida: calcularTotais('livre-sem-bebida', state, opts),
       unidade: calcularTotais('unidade', state, opts),
     }
-  }, [state, config.pdf.precos, config.pdf.adicionais])
+  }, [state, config.pdf.precos])
 
   // Identidade estável enquanto o estado não muda: evita recriar o objeto (e o
   // documento do PDF) a cada render do provider.

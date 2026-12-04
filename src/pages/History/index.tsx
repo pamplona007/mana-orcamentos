@@ -111,11 +111,7 @@ export function History({ tipo }: HistoryProps = {}) {
 
   const handleEnviarWhatsApp = (o: OrcamentoSalvo) => {
     const total = totalAvistaDoOrcamento(o)
-    const condicao = condicaoPagamento(
-      o.pagamento,
-      config.pdf.adicionais.descontoAvista,
-      config.pdf.adicionais.parcelas,
-    )
+    const condicao = condicaoPagamento(o.pagamento, config.pdf.adicionais.parcelas)
     const texto = mensagemWhatsApp({
       template: config.whatsapp.template,
       nome: o.cliente.nome,

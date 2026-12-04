@@ -61,7 +61,7 @@ export function SettingsIlha() {
         helper={
           <>
             Preços do orçamento por item (tipo &quot;Ilha de pizzas&quot;). O total é sempre
-            recalculado: quantidade × valor unitário + deslocamento, com o desconto à vista global.
+            recalculado: quantidade × valor unitário + deslocamento − desconto manual negociado.
             O rodízio em casa não usa estes valores.
           </>
         }

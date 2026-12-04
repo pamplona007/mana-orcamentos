@@ -18,7 +18,6 @@ export {
   ADICIONAL_ENTRADA,
   ADICIONAL_SALGADO_EXTRA,
   BATE_LIMITE_HORAS,
-  DESCONTO_AVISTA,
   LIMITE_KM_DESLOCAMENTO,
   PARCELAS,
 } from './precos';
@@ -35,6 +34,8 @@ export type Plano = {
   icone: Icon;
   iconeLabel: string;
   cor: 'wine' | 'ochre' | 'rust' | 'cream';
+  /** Preço à vista por pessoa, vindo de `config.pdf.precos[plano].parcelado`.
+   *  O nome "Parcelado" é legado da chave persistida; o valor é o preço à vista. */
   precoPessoaParcelado: number;
   precoPizzaParcelado?: number;
   pizzasPorPessoa?: number;

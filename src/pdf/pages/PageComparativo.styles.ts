@@ -148,12 +148,6 @@ function makeStyles(theme: PdfTheme) {
       fontSize: 12,
       color: theme.textMid,
     },
-    cardParcela: {
-      fontFamily: 'Inter',
-      fontSize: 8.5,
-      color: theme.textMid,
-      marginBottom: 10,
-    },
     cardDiscount: {
       fontFamily: 'Inter',
       fontSize: 8,

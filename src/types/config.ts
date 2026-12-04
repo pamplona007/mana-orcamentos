@@ -1,7 +1,6 @@
 import {
   ADICIONAL_ENTRADA,
   ADICIONAL_SALGADO_EXTRA,
-  DESCONTO_AVISTA,
   LIMITE_KM_DESLOCAMENTO,
   PARCELAS,
   PRECOS_ILHA,
@@ -52,7 +51,6 @@ export type ConfigPdfPrecos = {
 export type ConfigPdfAdicionais = {
   entrada: number
   salgadoExtra: number
-  descontoAvista: number
   parcelas: number
   limiteKmDeslocamento: number
 }
@@ -176,7 +174,6 @@ export const CONFIG_DEFAULT: Config = {
     adicionais: {
       entrada: ADICIONAL_ENTRADA,
       salgadoExtra: ADICIONAL_SALGADO_EXTRA,
-      descontoAvista: DESCONTO_AVISTA,
       parcelas: PARCELAS,
       limiteKmDeslocamento: LIMITE_KM_DESLOCAMENTO,
     },

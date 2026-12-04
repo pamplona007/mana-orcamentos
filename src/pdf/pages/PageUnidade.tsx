@@ -25,19 +25,12 @@ export function PageUnidade(props: PageUnidadeProps) {
   const { theme = PDF_THEME } = props
   const styles = PAGE_UNIDADE_STYLES[theme.variant]
   const total = props.totais.unidade
-  const numParcelas = props.config.pdf.adicionais.parcelas
-  const resumo = resumoUnidade(
-    props.orcamento.convidados,
-    total,
-    props.config.pdf.adicionais.descontoAvista,
-  )
+  const resumo = resumoUnidade(props.orcamento.convidados, total)
   const convidadosBrutos = resumo.convidadosBrutos
   const adultosEquivalentes = resumo.adultosEquivalentes
   const pizzasSugeridas = resumo.pizzas
   const fmt = pdfFormatBRL(total.totalAvista)
-  const fmtPizza = pdfFormatBRL(resumo.precoPizzaPix)
-  const fmtPizzaCard = pdfFormatBRL(resumo.precoPizzaCartao)
-  const fmtParcela = pdfFormatBRL(total.parcela10x)
+  const fmtPizza = pdfFormatBRL(resumo.precoPizzaAvista)
   const totalSabores = contarSabores(props.config)
   const desconto = linhaDesconto(total)
   const pessoasPorPizza = pessoasPorPizzaTexto()
@@ -70,10 +63,7 @@ export function PageUnidade(props: PageUnidadeProps) {
           <View style={styles.metaItem}>
               <Text style={styles.metaLabel}>Preço por pizza</Text>
               <Text style={styles.metaPixValue}>
-                Pix: {fmtPizza.cifrao} {fmtPizza.inteiro},{fmtPizza.centavos}
-              </Text>
-              <Text style={styles.metaCardValue}>
-                Cartão: {fmtPizzaCard.cifrao} {fmtPizzaCard.inteiro},{fmtPizzaCard.centavos}
+                À vista: {fmtPizza.cifrao} {fmtPizza.inteiro},{fmtPizza.centavos}
               </Text>
           </View>
           <View style={styles.metaItem}>
@@ -124,9 +114,6 @@ export function PageUnidade(props: PageUnidadeProps) {
         </Text>
         <Text style={styles.calloutDiscount}>À vista no Pix</Text>
         {desconto && <Text style={styles.calloutDiscount}>{desconto}</Text>}
-        <Text style={styles.calloutPriceLabel}>
-          ou {numParcelas}x de {fmtParcela.cifrao} {fmtParcela.inteiro},{fmtParcela.centavos} no cartão
-        </Text>
         <Text style={styles.calloutBody}>{textoCalculoUnidade(resumo, props.config)}</Text>
       </View>
     </Page>
