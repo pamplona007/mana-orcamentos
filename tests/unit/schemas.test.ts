@@ -231,14 +231,12 @@ describe('configSchema', () => {
     const parsed = adicionaisSchema.parse({
       entrada: -10,
       salgadoExtra: 0,
-      descontoAvista: 2,
       parcelas: 0,
       limiteKmDeslocamento: -5,
     })
     expect(parsed).toEqual({
       entrada: 0,
       salgadoExtra: 0,
-      descontoAvista: 1,
       parcelas: 1,
       limiteKmDeslocamento: 0,
     })
@@ -303,6 +301,16 @@ describe('sanitizarConfig', () => {
     expect('avista' in sanitizada.pdf.precos.premium).toBe(false)
   })
 
+  // PAMP-330: configs antigas com o desconto à vista são lidas sem erro; o
+  // campo simplesmente deixa de existir no contrato.
+  it('ignora o antigo campo descontoAvista da config persistida', () => {
+    const sanitizada = sanitizarConfig({
+      pdf: { adicionais: { ...CONFIG_DEFAULT.pdf.adicionais, descontoAvista: 0.2 } },
+    })
+    expect(sanitizada.pdf.adicionais).toEqual(CONFIG_DEFAULT.pdf.adicionais)
+    expect('descontoAvista' in sanitizada.pdf.adicionais).toBe(false)
+  })
+
   it('cai para o default no campo inválido sem perder os irmãos válidos', () => {
     const sanitizada = sanitizarConfig({
       empresa: { nomeFantasia: 'Pizzaria Teste', email: 'invalido' },
@@ -316,10 +324,9 @@ describe('sanitizarConfig', () => {
   it('clampa os valores coercíveis em vez de descartar a seção', () => {
     const sanitizada = sanitizarConfig({
       pdf: {
-        adicionais: { ...CONFIG_DEFAULT.pdf.adicionais, descontoAvista: 5, parcelas: 0 },
+        adicionais: { ...CONFIG_DEFAULT.pdf.adicionais, parcelas: 0 },
       },
     })
-    expect(sanitizada.pdf.adicionais.descontoAvista).toBe(1)
     expect(sanitizada.pdf.adicionais.parcelas).toBe(1)
   })
 

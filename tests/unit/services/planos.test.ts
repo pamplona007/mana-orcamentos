@@ -4,7 +4,6 @@ import {
   ADICIONAL_ENTRADA,
   ADICIONAL_SALGADO_EXTRA,
   BATE_LIMITE_HORAS,
-  DESCONTO_AVISTA,
   LIMITE_KM_DESLOCAMENTO,
   PARCELAS,
   PIZZAS_POR_CONVIDADO,
@@ -87,7 +86,6 @@ describe('constantes comerciais', () => {
   it('fixa os adicionais e as condições de pagamento', () => {
     expect(ADICIONAL_ENTRADA).toBe(350)
     expect(ADICIONAL_SALGADO_EXTRA).toBe(75)
-    expect(DESCONTO_AVISTA).toBe(0.15)
     expect(PARCELAS).toBe(10)
     expect(PIZZAS_POR_CONVIDADO).toBe(0.6)
     expect(LIMITE_KM_DESLOCAMENTO).toBe(25)

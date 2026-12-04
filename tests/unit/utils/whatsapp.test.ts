@@ -50,13 +50,13 @@ describe('mensagemWhatsApp', () => {
 describe('condicaoPagamento', () => {
   // PAMP-305: o texto não anuncia mais o percentual do desconto Pix.
   it('mostra somente "à vista no Pix", sem percentual de desconto', () => {
-    expect(condicaoPagamento('pix', 0.2, 10)).toBe('à vista no Pix')
-    expect(condicaoPagamento('pix', 0.15, 10)).toBe('à vista no Pix')
-    expect(condicaoPagamento('pix', 0.15, 10)).not.toMatch(/% de desconto/)
+    expect(condicaoPagamento('pix', 10)).toBe('à vista no Pix')
+    expect(condicaoPagamento('pix', 10)).toBe('à vista no Pix')
+    expect(condicaoPagamento('pix', 10)).not.toMatch(/% de desconto/)
   })
 
   it('deriva o número de parcelas do cartão da config', () => {
-    expect(condicaoPagamento('parcelado', 0.15, 6)).toBe('parcelado em 6x no cartão')
+    expect(condicaoPagamento('parcelado', 6)).toBe('parcelado em 6x no cartão')
   })
 })
 

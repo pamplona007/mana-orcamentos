@@ -13,7 +13,6 @@ import {
   resumoUnidade,
 } from '@/pdf/utils'
 import { PLANO_POR_ID } from '@/services/planos'
-import { applyDescontoAvista } from '@/utils/money'
 import pageComparativo from '@/pdf/pages/PageComparativo.tsx?raw'
 import pageUnidade from '@/pdf/pages/PageUnidade.tsx?raw'
 import { makeConfig, makeState } from '../../helpers'
@@ -166,60 +165,45 @@ describe('textoBonusDeslocamento', () => {
 })
 
 describe('resumoUnidade', () => {
-  // Decisão PAMP-267 #2: o PDF do plano 4 usa o total cobrado (equivalentes),
-  // não a contagem bruta de convidados, e o preço configurado — não o estático.
+  // PAMP-330: o preço da tabela já é o preço à vista; existe um único valor
+  // por pizza e o total é a soma das pizzas por esse preço.
   const estado = makeState({
     convidados: { adultos: 20, criancas0a4: 0, criancas5a9: 10 },
   })
 
   it('mostra 30 convidados, 25 equivalentes e 15 pizzas (não 18)', () => {
     const config = makeConfig()
-    const total = calcularTotais('unidade', estado, {
-      precos: config.pdf.precos,
-      adicionais: config.pdf.adicionais,
-    })
-    const resumo = resumoUnidade(estado.convidados, total, config.pdf.adicionais.descontoAvista)
+    const total = calcularTotais('unidade', estado, { precos: config.pdf.precos })
+    const resumo = resumoUnidade(estado.convidados, total)
 
     expect(resumo).toMatchObject({
       convidadosBrutos: 30,
       adultosEquivalentes: 25,
       pizzas: 15,
-      precoPizzaCartao: 78.5,
-      precoPizzaPix: 66.72,
+      precoPizzaAvista: 78.5,
     })
   })
 
-  it('a linha do rodapé reconcilia com o total do Pix sem multiplicar o preço unitário', () => {
+  it('a linha do rodapé reconcilia pizzas × preço à vista com o total', () => {
     const config = makeConfig()
-    const total = calcularTotais('unidade', estado, {
-      precos: config.pdf.precos,
-      adicionais: config.pdf.adicionais,
-    })
-    const resumo = resumoUnidade(estado.convidados, total, config.pdf.adicionais.descontoAvista)
+    const total = calcularTotais('unidade', estado, { precos: config.pdf.precos })
+    const resumo = resumoUnidade(estado.convidados, total)
     const texto = textoCalculoUnidade(resumo, config).replace(/\u00a0/g, ' ')
 
     expect(texto).toContain('15 pizzas')
     expect(texto).toContain('R$ 78,50 por pizza')
-    expect(texto).toContain('No Pix, o total corresponde ao valor à vista')
+    expect(texto).toContain('preço à vista')
     expect(texto).not.toMatch(/% de desconto/)
-    // Não repete o preço Pix por unidade (66,72), cujo produto não fecha o total.
-    expect(texto).not.toContain('66,72')
-    // O total impresso é o desconto agregado sobre o preço de tabela.
-    expect(
-      applyDescontoAvista(resumo.pizzas * resumo.precoPizzaCartao, 0.15),
-    ).toBe(total.totalAvista)
+    expect(texto).not.toContain('No Pix, o total corresponde')
+    expect(resumo.pizzas * resumo.precoPizzaAvista).toBe(total.totalAvista)
   })
 
   it('deriva o preço por pizza da config, não do valor estático antigo', () => {
     const config = makeConfig({ pdf: { precos: { unidade: { parcelado: 100 } } } })
-    const total = calcularTotais('unidade', estado, {
-      precos: config.pdf.precos,
-      adicionais: config.pdf.adicionais,
-    })
-    const resumo = resumoUnidade(estado.convidados, total, 0.2)
+    const total = calcularTotais('unidade', estado, { precos: config.pdf.precos })
+    const resumo = resumoUnidade(estado.convidados, total)
 
-    expect(resumo.precoPizzaCartao).toBe(100)
-    expect(resumo.precoPizzaPix).toBe(80)
+    expect(resumo.precoPizzaAvista).toBe(100)
   })
 })
 
@@ -230,9 +214,7 @@ describe('textoCondicaoReserva', () => {
     expect(textoCondicaoReserva(makeConfig())).toBe(
       'Sinal de 30% do valor no Pix para reservar a data. À vista no Pix.',
     )
-    const texto = textoCondicaoReserva(
-      makeConfig({ pdf: { adicionais: { descontoAvista: 0.2 } } }),
-    )
+    const texto = textoCondicaoReserva(makeConfig())
     expect(texto).toContain('À vista no Pix.')
     expect(texto).not.toMatch(/% de desconto/)
   })
@@ -246,11 +228,11 @@ describe('textoCondicaoReserva', () => {
 })
 
 describe('exibição das parcelas no PDF', () => {
-  // Decisão PAMP-267 #7: só "Nx de R$ Y"; a última parcela não é impressa.
-  it('páginas de preço não renderizam a linha da última parcela', () => {
+  // PAMP-330: nenhuma página do rodízio volta a imprimir valor parcelado.
+  it('páginas de preço não renderizam nenhum valor parcelado', () => {
     for (const source of [pageComparativo, pageUnidade]) {
-      expect(source).not.toMatch(/ultimaParcela/)
-      expect(source).toMatch(/x de/)
+      expect(source).not.toMatch(/parcela10x|totalParcelado|ultimaParcela/)
+      expect(source).not.toMatch(/x de/)
     }
   })
 })

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { calcularSubtotal, calcularTotais } from '@/utils/calculo'
-import type { ConfigPdfAdicionais, ConfigPdfPrecos } from '@/types/config'
-import { DESCONTO_AVISTA, PARCELAS, PRECOS_PLANOS } from '@/services/precos'
+import type { ConfigPdfPrecos } from '@/types/config'
+import { PRECOS_PLANOS } from '@/services/precos'
 import { makeConfig, makeState } from '../../helpers'
 
 const VINTE_E_CINCO = { adultos: 25, criancas0a4: 0, criancas5a9: 0 }
@@ -155,63 +155,29 @@ describe('calcularTotais: descontos e deslocamento', () => {
   })
 })
 
-describe('calcularTotais: pagamento à vista e parcelamento', () => {
-  it('usa o desconto à vista da config', () => {
-    const adicionais: ConfigPdfAdicionais = {
-      ...makeConfig().pdf.adicionais,
-      descontoAvista: 0.1,
-    }
-    const t = calcularTotais('premium', makeState(), { adicionais })
-    expect(t.totalAvista).toBe(2646)
-  })
-
-  it('usa o número de parcelas da config', () => {
-    const adicionais: ConfigPdfAdicionais = {
-      ...makeConfig().pdf.adicionais,
-      parcelas: 6,
-    }
-    const t = calcularTotais('premium', makeState(), { adicionais })
-    expect(t.parcela10x).toBe(490)
-  })
-
-  it('parcelamento com total não divisível arredonda a parcela', () => {
-    const adicionais: ConfigPdfAdicionais = {
-      ...makeConfig().pdf.adicionais,
-      parcelas: 7,
-    }
-    const t = calcularTotais('livre-bebida', makeState(), { adicionais })
-    expect(t.total).toBe(1650)
-    expect(t.parcela10x).toBe(235.71)
-  })
-
-  // Regressão (PAMP-232 #4): a última parcela absorve a diferença de
-  // arredondamento, então as parcelas fecham o total cobrado.
-  it('expõe a última parcela que fecha o total', () => {
-    const adicionais: ConfigPdfAdicionais = {
-      ...makeConfig().pdf.adicionais,
-      parcelas: 3,
-    }
-    const precos: ConfigPdfPrecos = {
-      ...makeConfig().pdf.precos,
-      premium: { parcelado: 10 },
-    }
-    const t = calcularTotais(
-      'premium',
-      makeState({ convidados: { adultos: 1, criancas0a4: 0, criancas5a9: 0 } }),
-      { precos, adicionais },
-    )
-
-    expect(t.total).toBe(10)
-    expect(t.parcela10x).toBe(3.33)
-    expect(t.ultimaParcela).toBe(3.34)
-    expect(t.parcela10x * 2 + t.ultimaParcela).toBe(10)
-  })
-
-  it('usa os padrões de desconto à vista e parcelas quando não há config', () => {
+describe('calcularTotais: valor à vista direto', () => {
+  it('o valor à vista é o próprio total, sem desconto em cima', () => {
     const t = calcularTotais('premium', makeState())
 
-    expect(t.totalAvista).toBe(Math.round(2940 * (1 - DESCONTO_AVISTA) * 100) / 100)
-    expect(t.parcela10x).toBe(Math.round((2940 / PARCELAS) * 100) / 100)
+    expect(t.total).toBe(2940)
+    expect(t.totalAvista).toBe(2940)
+    expect(t.totalAvista).toBe(t.total)
+    // Falha se o desconto de 15% voltar: 2.940 × 0,85 = 2.499.
+    expect(t.totalAvista).not.toBe(Math.round(t.total * 0.85 * 100) / 100)
+  })
+
+  it('vale para os quatro planos', () => {
+    for (const plano of ['premium', 'livre-bebida', 'livre-sem-bebida', 'unidade'] as const) {
+      const t = calcularTotais(plano, makeState())
+      expect(t.totalAvista).toBe(t.total)
+    }
+  })
+
+  it('não devolve mais nenhum campo de parcelamento', () => {
+    const t = calcularTotais('premium', makeState())
+    expect(t).not.toHaveProperty('totalParcelado')
+    expect(t).not.toHaveProperty('parcela10x')
+    expect(t).not.toHaveProperty('ultimaParcela')
   })
 
   it('expõe o preço por pessoa efetivamente usado', () => {
@@ -225,9 +191,9 @@ describe('calcularTotais: pagamento à vista e parcelamento', () => {
     expect(t.pizzas).toBe(15)
   })
 
-  it('os 4 planos reagem ao deslocamento e ao desconto da config', () => {
+  it('os 4 planos reagem ao deslocamento e ao desconto', () => {
     const cfg = makeConfig()
-    const opts = { precos: cfg.pdf.precos, adicionais: cfg.pdf.adicionais }
+    const opts = { precos: cfg.pdf.precos }
     const state = makeState({
       desconto: { tipo: 'percentual', valor: 5 },
       deslocamento: { ativo: true, valor: 150 },
@@ -238,6 +204,7 @@ describe('calcularTotais: pagamento à vista e parcelamento', () => {
       expect(t.deslocamento).toBe(150)
       expect(t.descontoAplicado).toBeCloseTo((t.subtotal + 150) * 0.05, 2)
       expect(t.total).toBeCloseTo(t.subtotal + 150 - t.descontoAplicado, 2)
+      expect(t.totalAvista).toBe(t.total)
     }
   })
 })

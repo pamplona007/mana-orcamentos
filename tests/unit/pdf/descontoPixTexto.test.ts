@@ -4,18 +4,24 @@ import pageUnidade from '@/pdf/pages/PageUnidade.tsx?raw'
 import pageIlhaItens from '@/pdf/pages/PageIlhaItens.tsx?raw'
 import resumoIlha from '@/pages/Ilha/Resumo.tsx?raw'
 
-// PAMP-305: o texto visível deixa de anunciar o percentual do desconto Pix.
-// O desconto continua sendo aplicado ao valor — só a menção ao percentual saiu.
-describe('texto do desconto Pix nas páginas', () => {
-  it('não mostra o percentual de desconto no comparativo de planos', () => {
+// PAMP-330: o preço de tabela é o valor à vista. Nenhuma página do rodízio
+// pode voltar a exibir valor parcelado, e nenhum texto visível anuncia
+// desconto à vista.
+describe('valor à vista direto no PDF', () => {
+  it('o comparativo mantém "À vista" e não exibe parcela', () => {
     expect(pageComparativo).toContain('À vista')
     expect(pageComparativo).not.toMatch(/% de desconto/)
-    expect(pageComparativo).not.toMatch(/desconto.*\{pctDesconto\}/)
+    expect(pageComparativo).not.toMatch(/x de/)
+    expect(pageComparativo).not.toMatch(/parcela10x|totalParcelado|ultimaParcela/)
   })
 
-  it('não mostra o percentual de desconto na página do plano 4', () => {
+  it('a página do plano 4 tem um único preço por pizza, rotulado à vista', () => {
     expect(pageUnidade).toContain('À vista no Pix')
+    expect(pageUnidade).toMatch(/À vista:\s*\{fmtPizza/)
+    expect(pageUnidade).not.toMatch(/Cartão:/)
     expect(pageUnidade).not.toMatch(/% de desconto/)
+    expect(pageUnidade).not.toMatch(/x de/)
+    expect(pageUnidade).not.toMatch(/parcela10x|totalParcelado|ultimaParcela/)
   })
 
   it('não mostra o percentual de desconto na tabela de itens da Ilha', () => {

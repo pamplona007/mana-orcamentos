@@ -40,10 +40,10 @@ test.describe('Histórico do atendente', () => {
       .click()
     await expect(page.getByRole('heading', { name: '2 orçamentos salvos' })).toBeVisible()
 
-    // Sem deslocamento/desconto: 11 × 58,80 = 646,80 → à vista R$ 549,78.
-    await expect(page.getByText(/R\$\s*549,78/)).toBeVisible()
-    // Com +150 de deslocamento e 10% de desconto → à vista R$ 609,55.
-    await expect(page.getByText(/R\$\s*609,55/)).toBeVisible()
+    // Sem deslocamento/desconto: 11 × 58,80 = 646,80, que já é o valor à vista.
+    await expect(page.getByText(/R\$\s*646,80/)).toBeVisible()
+    // Com +150 de deslocamento e 10% de desconto: 646,80 + 150 − 79,68 = 717,12.
+    await expect(page.getByText(/R\$\s*717,12/)).toBeVisible()
   })
 
   test('salva, busca, duplica, exclui e persiste após recarregar', async ({ page }) => {
