@@ -84,11 +84,21 @@ export function textoCondicaoReserva(_config: Config): string {
 }
 
 /**
- * Rodapé de cálculo do plano 4. O total é a soma das pizzas ao preço à vista
- * da tabela; não existe desconto agregado nem preço de cartão.
+ * Rodapé de cálculo do plano 4. Fecha com o total impresso no callout em
+ * qualquer combinação: pizzas × preço à vista + deslocamento − desconto
+ * negociado. Sem os ajustes explícitos, um total com deslocamento ou desconto
+ * lia como um erro de conta.
  */
-export function textoCalculoUnidade(resumo: ResumoUnidade, _config: Config): string {
+export function textoCalculoUnidade(resumo: ResumoUnidade, total: Totais): string {
+  const ajustes: string[] = []
+  if (total.deslocamento > 0) {
+    ajustes.push(`mais ${formatBRL(total.deslocamento)} de deslocamento`)
+  }
+  if (total.descontoAplicado > 0) {
+    ajustes.push(`menos ${formatBRL(total.descontoAplicado)} de desconto negociado`)
+  }
+  const complemento = ajustes.length > 0 ? `, ${ajustes.join(' e ')}` : ''
   return `Calculado com ${resumo.pizzas} pizzas ao preço à vista de ${formatBRL(
     resumo.precoPizzaAvista,
-  )} por pizza. Adicionais opcionais não estão incluídos neste total.`
+  )} por pizza${complemento}. Adicionais opcionais não estão incluídos neste total.`
 }

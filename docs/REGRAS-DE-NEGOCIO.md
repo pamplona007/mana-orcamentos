@@ -463,7 +463,8 @@ Dois adicionais opcionais existem no cardápio:
 - **Não existe toggle** no Editor para incluí-los (o Editor só tem deslocamento e desconto).
 - **Nunca são somados a nenhum total**: `calcularTotais` (`src/utils/calculo.ts:52-78`)
   não os menciona. O PDF ainda diz "Adicionais opcionais não estão incluídos neste total"
-  (`textoCalculoUnidade`, `src/pdf/utils.ts:90-96`).
+  (`textoCalculoUnidade`, `src/pdf/utils.ts:92-104`). O texto fecha com o total do
+  callout: informa o deslocamento e o desconto negociado quando existem.
 
 ✅ **Decisão do cliente em 2026-12-01** (PAMP-280 — "Vamos manter como catálogo informativo"):
 os adicionais continuam **fora de qualquer total** — o cliente escolhe à parte e o app não os
