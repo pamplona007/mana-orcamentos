@@ -2,11 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   duplicarOrcamento,
   listarOrcamentos,
+  normalizarOrcamentoSalvo,
+  normalizarTotaisIlha,
   obterOrcamento,
   removerOrcamento,
   salvarOrcamento,
 } from '@/services/orcamentos'
-import type { TotaisPorPlano } from '@/types/orcamento'
+import type { TotaisIlha, TotaisPorPlano } from '@/types/orcamento'
 import { makeOrcamento, makeState } from '../../helpers'
 
 const STORAGE_KEY = 'mana-orcamentos:v1'
@@ -230,5 +232,65 @@ describe('estado vindo do editor', () => {
     if (lido?.tipo !== 'rodizio') throw new Error('esperava um orçamento de rodízio')
     expect(lido.convidados.adultos).toBe(25)
     expect(lerStorage()).toHaveLength(1)
+  })
+})
+
+const totaisIlha: TotaisIlha = {
+  itens: [{ rotulo: 'Pizza', quantidade: 2, valorUnitario: 35, total: 70 }],
+  pacotes: [],
+  subtotal: 70,
+  deslocamento: 60,
+  descontoAplicado: 0,
+  total: 130,
+  totalAvista: 130,
+}
+
+function documentoIlha(totaisDoDocumento: unknown): Record<string, unknown> {
+  return {
+    id: 'ilha-1',
+    criadoEm: '2026-12-01T12:00:00.000Z',
+    tipo: 'ilha',
+    cliente: { nome: 'Ana', whatsapp: '' },
+    evento: { data: '2026-12-20', cidadeBairro: 'Fortaleza', observacoes: '' },
+    pagamento: 'pix',
+    desconto: { tipo: 'nenhum', valor: 0 },
+    ilha: { itens: { pizza: 2 }, pacotes: {}, regiaoDeslocamento: 'fortaleza' },
+    totais: totaisDoDocumento,
+  }
+}
+
+describe('totais da Ilha — sem parcelamento (PAMP-329)', () => {
+  it('normaliza no shape novo, sem campos de parcelamento', () => {
+    const normalizado = normalizarTotaisIlha(totaisIlha)
+    expect(normalizado).toEqual(totaisIlha)
+    expect(normalizado).not.toHaveProperty('totalParcelado')
+    expect(normalizado).not.toHaveProperty('parcela10x')
+    expect(normalizado).not.toHaveProperty('ultimaParcela')
+  })
+
+  it('abre um documento antigo com os campos de parcelamento sem erro e sem NaN', () => {
+    const antigo = {
+      ...totaisIlha,
+      totalAvista: 110.5,
+      totalParcelado: 130,
+      parcela10x: 13,
+      ultimaParcela: 13,
+    }
+    const normalizado = normalizarOrcamentoSalvo(documentoIlha(antigo))
+
+    expect(normalizado?.tipo).toBe('ilha')
+    if (normalizado?.tipo !== 'ilha') throw new Error('esperava um orçamento da Ilha')
+    expect(normalizado.totais).toEqual({ ...totaisIlha, totalAvista: 110.5 })
+    expect(normalizado.totais).not.toHaveProperty('parcela10x')
+    for (const valor of Object.values(normalizado.totais)) {
+      if (typeof valor === 'number') expect(Number.isNaN(valor)).toBe(false)
+    }
+  })
+
+  it('abre um documento da Ilha sem totais de parcelamento e sem valor à vista salvo', () => {
+    const normalizado = normalizarOrcamentoSalvo(documentoIlha({ itens: [], total: 130 }))
+    if (normalizado?.tipo !== 'ilha') throw new Error('esperava um orçamento da Ilha')
+    expect(normalizado.totais.total).toBe(130)
+    expect(normalizado.totais.totalAvista).toBe(0)
   })
 })
