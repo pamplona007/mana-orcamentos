@@ -188,7 +188,7 @@ describe('resumoUnidade', () => {
     const config = makeConfig()
     const total = calcularTotais('unidade', estado, { precos: config.pdf.precos })
     const resumo = resumoUnidade(estado.convidados, total)
-    const texto = textoCalculoUnidade(resumo, config).replace(/\u00a0/g, ' ')
+    const texto = textoCalculoUnidade(resumo, total).replace(/\u00a0/g, ' ')
 
     expect(texto).toContain('15 pizzas')
     expect(texto).toContain('R$ 78,50 por pizza')
@@ -196,6 +196,61 @@ describe('resumoUnidade', () => {
     expect(texto).not.toMatch(/% de desconto/)
     expect(texto).not.toContain('No Pix, o total corresponde')
     expect(resumo.pizzas * resumo.precoPizzaAvista).toBe(total.totalAvista)
+  })
+
+  // PAMP-332: o rodapé precisa fechar com o total impresso também quando há
+  // deslocamento e/ou desconto manual — o total do callout já os inclui.
+  it('explica o deslocamento no rodapé e fecha com o total', () => {
+    const config = makeConfig()
+    const comDeslocamento = makeState({
+      convidados: estado.convidados,
+      deslocamento: { ativo: true, valor: 150 },
+    })
+    const total = calcularTotais('unidade', comDeslocamento, { precos: config.pdf.precos })
+    const resumo = resumoUnidade(comDeslocamento.convidados, total)
+    const texto = textoCalculoUnidade(resumo, total).replace(/\u00a0/g, ' ')
+
+    expect(texto).toContain('mais R$ 150,00 de deslocamento')
+    expect(texto).not.toContain('desconto negociado')
+    expect(resumo.pizzas * resumo.precoPizzaAvista + total.deslocamento).toBe(total.totalAvista)
+  })
+
+  it('explica o desconto negociado no rodapé e fecha com o total', () => {
+    const config = makeConfig()
+    const comDesconto = makeState({
+      convidados: estado.convidados,
+      desconto: { tipo: 'percentual', valor: 10 },
+    })
+    const total = calcularTotais('unidade', comDesconto, { precos: config.pdf.precos })
+    const resumo = resumoUnidade(comDesconto.convidados, total)
+    const texto = textoCalculoUnidade(resumo, total).replace(/\u00a0/g, ' ')
+
+    expect(texto).toContain('menos R$ 117,75 de desconto negociado')
+    expect(texto).not.toContain('de deslocamento')
+    expect(
+      resumo.pizzas * resumo.precoPizzaAvista - total.descontoAplicado,
+    ).toBeCloseTo(total.totalAvista, 10)
+  })
+
+  it('explica deslocamento e desconto juntos, na ordem do cálculo', () => {
+    const config = makeConfig()
+    const completo = makeState({
+      convidados: estado.convidados,
+      deslocamento: { ativo: true, valor: 150 },
+      desconto: { tipo: 'percentual', valor: 10 },
+    })
+    const total = calcularTotais('unidade', completo, { precos: config.pdf.precos })
+    const resumo = resumoUnidade(completo.convidados, total)
+    const texto = textoCalculoUnidade(resumo, total).replace(/\u00a0/g, ' ')
+
+    expect(texto).toContain(
+      'mais R$ 150,00 de deslocamento e menos R$ 132,75 de desconto negociado',
+    )
+    expect(
+      resumo.pizzas * resumo.precoPizzaAvista +
+        total.deslocamento -
+        total.descontoAplicado,
+    ).toBeCloseTo(total.totalAvista, 10)
   })
 
   it('deriva o preço por pizza da config, não do valor estático antigo', () => {
