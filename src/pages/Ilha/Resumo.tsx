@@ -1,12 +1,9 @@
 import { useIlha } from '@/hooks/useIlha'
-import { useConfig } from '@/hooks/useConfig'
 import { formatBRL } from '@/utils/money'
 import styles from './resumo.module.scss'
 
 export function IlhaResumo() {
   const { totais } = useIlha()
-  const { config } = useConfig()
-  const parcelas = config.pdf.adicionais.parcelas
 
   return (
     <section className={styles.card} aria-label="Resumo do orçamento">
@@ -67,9 +64,6 @@ export function IlhaResumo() {
       </div>
       <p className={styles.condicao}>
         À vista no Pix: <strong>{formatBRL(totais.totalAvista)}</strong>
-      </p>
-      <p className={styles.condicao}>
-        ou {parcelas}x de <strong>{formatBRL(totais.parcela10x)}</strong> no cartão
       </p>
     </section>
   )

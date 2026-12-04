@@ -48,7 +48,9 @@ function normalizarLinhas(valor: unknown): TotaisIlhaItem[] {
 /**
  * Normaliza os totais congelados da Ilha: um documento corrompido ou parcial
  * não pode derrubar o Histórico nem exibir `NaN`. Arrays ausentes viram `[]` e
- * qualquer número inválido vira 0.
+ * qualquer número inválido vira 0. Os campos de parcelamento que documentos
+ * antigos ainda carregam são descartados — o app não modela mais valor
+ * parcelado.
  */
 export function normalizarTotaisIlha(bruto: unknown): TotaisIlha {
   if (!ehObjeto(bruto)) {
@@ -60,9 +62,6 @@ export function normalizarTotaisIlha(bruto: unknown): TotaisIlha {
       descontoAplicado: 0,
       total: 0,
       totalAvista: 0,
-      totalParcelado: 0,
-      parcela10x: 0,
-      ultimaParcela: 0,
     }
   }
   return {
@@ -73,9 +72,6 @@ export function normalizarTotaisIlha(bruto: unknown): TotaisIlha {
     descontoAplicado: numeroSeguro(bruto.descontoAplicado),
     total: numeroSeguro(bruto.total),
     totalAvista: numeroSeguro(bruto.totalAvista),
-    totalParcelado: numeroSeguro(bruto.totalParcelado),
-    parcela10x: numeroSeguro(bruto.parcela10x),
-    ultimaParcela: numeroSeguro(bruto.ultimaParcela),
   }
 }
 

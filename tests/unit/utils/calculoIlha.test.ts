@@ -18,11 +18,7 @@ function payload(
 
 function calcular(ilha: IlhaPayload, desconto: Desconto = { tipo: 'nenhum', valor: 0 }) {
   const config = makeConfig()
-  return calcularTotaisIlha(ilha, desconto, {
-    precos: config.pdf.ilha,
-    descontoAvista: config.pdf.adicionais.descontoAvista,
-    parcelas: config.pdf.adicionais.parcelas,
-  })
+  return calcularTotaisIlha(ilha, desconto, { precos: config.pdf.ilha })
 }
 
 describe('calcularTotaisIlha', () => {
@@ -41,7 +37,7 @@ describe('calcularTotaisIlha', () => {
       { rotulo: 'Pizza', quantidade: 10, valorUnitario: 35, total: 350 },
     ])
     expect(totais.total).toBe(350)
-    expect(totais.totalAvista).toBe(297.5)
+    expect(totais.totalAvista).toBe(350)
   })
 
   it('cobra a bebida livre com piso de R$ 300 e mínimo de 20 convidados', () => {
@@ -69,22 +65,30 @@ describe('calcularTotaisIlha', () => {
     expect(totais.deslocamento).toBe(60)
     expect(totais.descontoAplicado).toBe(41)
     expect(totais.total).toBe(369)
-    expect(totais.totalAvista).toBe(313.65)
+    expect(totais.totalAvista).toBe(369)
   })
 
   it('cobra o deslocamento de Eusébio/Caucaia', () => {
     expect(calcular(payload({ pizza: 1 }, {}, 'eusebio')).deslocamento).toBe(100)
   })
 
-  it('distribui o total em 10x absorvendo a diferença na última parcela', () => {
-    const totais = calcular(payload({ pizza: 3 }, {}, 'fortaleza'))
-    expect(totais.total).toBe(165)
-    expect(totais.parcela10x).toBe(16.5)
-    expect(totais.ultimaParcela).toBe(16.5)
-  })
-
   it('nunca deixa o total abaixo de zero', () => {
     const totais = calcular(payload({ pizza: 1 }), { tipo: 'absoluto', valor: 999 })
     expect(totais.total).toBe(0)
+  })
+
+  // PAMP-329: o valor calculado já é o valor à vista — nada de desconto em cima.
+  it('não aplica desconto à vista sobre o total', () => {
+    const totais = calcular(payload({ pizza: 3 }, {}, 'fortaleza'))
+    expect(totais.total).toBe(165)
+    expect(totais.totalAvista).toBe(totais.total)
+    expect(totais.totalAvista).not.toBe(Math.round(totais.total * 0.85 * 100) / 100)
+  })
+
+  it('não devolve mais nenhum campo de parcelamento', () => {
+    const totais = calcular(payload({ pizza: 3 }, {}, 'fortaleza'))
+    expect(totais).not.toHaveProperty('totalParcelado')
+    expect(totais).not.toHaveProperty('parcela10x')
+    expect(totais).not.toHaveProperty('ultimaParcela')
   })
 })

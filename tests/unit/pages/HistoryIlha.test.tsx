@@ -55,11 +55,7 @@ function semearIlha(nome: string, id: string): OrcamentoSalvoIlha {
     pagamento: state.pagamento,
     desconto: state.desconto,
     ilha: state.ilha,
-    totais: calcularTotaisIlha(state.ilha, state.desconto, {
-      precos: config.pdf.ilha,
-      descontoAvista: config.pdf.adicionais.descontoAvista,
-      parcelas: config.pdf.adicionais.parcelas,
-    }),
+    totais: calcularTotaisIlha(state.ilha, state.desconto, { precos: config.pdf.ilha }),
   }
   semearFake(doc)
   return doc
