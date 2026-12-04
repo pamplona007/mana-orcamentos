@@ -107,7 +107,7 @@ As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e
 | `src/hooks/useRodizioAcoes.ts` / `useIlhaAcoes.ts` | Fonte única das ações do orçamento (salvar, validade, WhatsApp, `verificarDownload` e o documento do PDF), compartilhada pela página única e pelo `PreviewPanel`. |
 | `src/hooks/useDownloadOrcamento.ts` | Baixa o PDF sob demanda: importa `src/pdf/baixarPdf.tsx` no clique e mantém o renderer fora do chunk do editor. |
 
-**Estado versus derivado:** só `state` é armazenado. `totais` é derivado por `useMemo` a partir de `state`, `config.pdf.precos` e `config.pdf.adicionais` (`src/contexts/OrcamentoProvider.tsx:19-27`). Não existe cache de cálculo.
+**Estado versus derivado:** só `state` é armazenado. `totais` é derivado por `useMemo` a partir de `state` e `config.pdf.precos` (`src/contexts/OrcamentoProvider.tsx:42-50`). Não existe cache de cálculo.
 
 **Ciclo de vida do orçamento:** `buildInitialState(config)` define convidados, forma de pagamento e deslocamento a partir dos padrões do editor. `reset` volta a esse estado. `load` substitui o estado inteiro (usado pelo Histórico). Salvar não altera o estado em edição — apenas grava uma cópia no Firestore via `useSalvarOrcamento`.
 
@@ -115,17 +115,17 @@ As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e
 
 | Módulo | Responsabilidade |
 |---|---|
-| `src/utils/calculo.ts` | `precoPlano`, `calcularSubtotal` por plano e `calcularTotais` (subtotal → + deslocamento → − desconto → total; à vista e parcelas vêm de `config.pdf.adicionais`). Reexporta `calcularConvidados`, `calcularPizzasSugeridas` e `dataValidade` para manter a API pública. |
-| `src/utils/calculoIlha.ts` | Motor do tipo Ilha: soma `quantidade × valor unitário` dos itens e pacotes, aplica a bebida livre (por convidado com piso), soma o deslocamento por região **antes** do desconto e deriva à vista/parcelas. Puro, independente do motor do rodízio. |
+| `src/utils/calculo.ts` | `precoPlano`, `calcularSubtotal` por plano e `calcularTotais` (subtotal → + deslocamento → − desconto → total, com `totalAvista = total`). Reexporta `calcularConvidados`, `calcularPizzasSugeridas` e `dataValidade` para manter a API pública. |
+| `src/utils/calculoIlha.ts` | Motor do tipo Ilha: soma `quantidade × valor unitário` dos itens e pacotes, aplica a bebida livre (por convidado com piso), soma o deslocamento por região **antes** do desconto e devolve `totalAvista = total`. Puro, independente do motor do rodízio. |
 | `src/utils/historico.ts` | `totalAvistaDoOrcamento` (lê o total certo conforme o `tipo`) e `ROTULO_TIPO`. |
 | `src/utils/convidados.ts` | `calcularConvidados` (`:7-12`), `calcularPizzasSugeridas` (`:14-16`) e os multiplicadores `MULTIPLICADOR_CRIANCA_5A9`/`MULTIPLICADOR_CRIANCA_0A4` (`:4-5`). |
 | `src/utils/validade.ts` | `dataValidade` (`:1-5`), data + horas de validade. |
 | `src/utils/datas.ts` | `MESES` (`:1-4`), `formatarMes` (`:6-9`) e `formatarData` (`:11-21`, data por extenso em pt-BR). |
-| `src/utils/whatsapp.ts` | `condicaoPagamento` (fonte única da frase Pix/cartão, derivando percentual e parcelas da config), `mensagemWhatsApp` (interpolação do template) e `linkWhatsApp` (link `wa.me`). |
+| `src/utils/whatsapp.ts` | `condicaoPagamento` (fonte única da frase Pix/cartão, derivando o número de parcelas da config), `mensagemWhatsApp` (interpolação do template) e `linkWhatsApp` (link `wa.me`). |
 | `src/utils/orcamento.ts` | `statusDoOrcamento` (Válido / Expirado), `assinaturaOrcamento` (detecta se o snapshot salvo ainda representa o estado do editor) e `verificarDownload` (campos obrigatórios para baixar o PDF, consumindo `orcamentoParaDownloadSchema`). |
-| `src/utils/money.ts` | Formatação BRL (`formatBRL`, `formatBRLCompact`, `formatCentavos`), parsing (`parseBRL`, que devolve `null` para entrada inválida), `roundParcela`, `distribuirParcelas` (última parcela absorve o arredondamento) e `applyDescontoAvista`. É a implementação canônica de moeda do app. |
+| `src/utils/money.ts` | Formatação BRL (`formatBRL`, `formatBRLCompact`, `formatCentavos`) e parsing (`parseBRL`, que devolve `null` para entrada inválida). É a implementação canônica de moeda do app. |
 
-`calcularTotais` é a **única** fonte dos totais que alimentam o PDF e o Histórico (o `salvarOrcamento` grava os `totais` calculados por ele). Ainda assim, há números recalculados dentro do PDF fora desse caminho (ver débito 7). A ordem das operações é: subtotal → + deslocamento → − desconto manual → total; o total à vista aplica o desconto percentual configurado sobre esse total; a parcela é o total dividido pelo número de parcelas.
+`calcularTotais` é a **única** fonte dos totais que alimentam o PDF e o Histórico (o `salvarOrcamento` grava os `totais` calculados por ele). Ainda assim, há números recalculados dentro do PDF fora desse caminho (ver débito 7). A ordem das operações é: subtotal → + deslocamento → − desconto manual → total; o valor à vista é o próprio total (`totalAvista = total`) — o app não calcula desconto em cima nem parcela (PAMP-330).
 
 **O domínio não depende da camada de estado.** O tipo `State` vive em `src/types/orcamento.ts`, e `utils/` importa apenas tipos de `src/types/` e constantes de `src/services/`. O ciclo `utils ↔ hooks` foi eliminado no estágio 2 do epic PAMP-221.
 
@@ -135,9 +135,9 @@ As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e
 
 | Módulo | Responsabilidade |
 |---|---|
-| `src/services/precos.ts` | **Origem única dos números comerciais** (preços, adicionais, desconto à vista, parcelas, limite de km e fator de pizzas): `PRECOS_PLANOS` (4 planos × `parcelado`), `PRECOS_ILHA` (itens, deslocamento e pacotes do segundo tipo), `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA`, `DESCONTO_AVISTA`, `PARCELAS`, `LIMITE_KM_DESLOCAMENTO`, `BATE_LIMITE_HORAS` e `PIZZAS_POR_CONVIDADO`. |
+| `src/services/precos.ts` | **Origem única dos números comerciais** (preços, adicionais, parcelas, limite de km e fator de pizzas): `PRECOS_PLANOS` (4 planos × `parcelado` — nome legado; o valor é o preço à vista), `PRECOS_ILHA` (itens, deslocamento e pacotes do segundo tipo), `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA`, `PARCELAS`, `LIMITE_KM_DESLOCAMENTO`, `BATE_LIMITE_HORAS` e `PIZZAS_POR_CONVIDADO`. |
 | `src/services/ilha.ts` | Catálogo do tipo Ilha: `ITENS_ILHA` (rótulos, descrições, unidade e grupo), `PACOTES_ILHA` (composição e imagem temporária), `REGIOES_ILHA`, `ILHA_VAZIA`, `precoItemIlha` e `normalizarIlha` (leitura tolerante de documentos antigos/parciais). |
-| `src/services/planos.ts` | Os quatro planos: id, nome, tagline, descrição, ícone, cor, preços parcelados (derivados de `precos.ts`), inclusos e (no Premium) destaques. Também exporta `PLANO_POR_ID`, `descricaoDeslocamento` (texto do toggle derivado de `config.pdf.adicionais.limiteKmDeslocamento`) e `OPCIONAIS` (rótulos e descrições exibidos no Editor; o valor do deslocamento vem da config). O bônus de deslocamento é **global**, não é campo do plano. |
+| `src/services/planos.ts` | Os quatro planos: id, nome, tagline, descrição, ícone, cor, preços de tabela **à vista** (derivados de `precos.ts`; os campos mantêm o nome legado `precoPessoaParcelado`/`precoPizzaParcelado`), inclusos e (no Premium) destaques. Também exporta `PLANO_POR_ID`, `descricaoDeslocamento` (texto do toggle derivado de `config.pdf.adicionais.limiteKmDeslocamento`) e `OPCIONAIS` (rótulos e descrições exibidos no Editor; o valor do deslocamento vem da config). O bônus de deslocamento é **global**, não é campo do plano. |
 | `src/services/cardapio.ts` | **Origem única dos sabores**: `SABORES` (21 salgados, 6 doces e 8 premium) e as listas derivadas `SABORES_SALGADOS`, `SABORES_DOCES` e `SABORES_PREMIUM`. Consumido pelo PDF e por `planos.ts`. |
 
 Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` são fallback quando `calcularTotais` é chamada sem `precos`. Como `CONFIG_DEFAULT.pdf.precos` e `CONFIG_DEFAULT.pdf.adicionais` derivam das constantes de `precos.ts`, cada número comercial tem uma origem única. O rótulo do toggle de deslocamento deriva de `config.editor.deslocamentoPadrao.valor`.
@@ -160,7 +160,7 @@ Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` s
 |---|---|
 | `src/pdf/fonts.ts` | Registra Fraunces e Inter para o react-pdf e o callback de hifenização; aplica a correção do fontkit (`src/pdf/assets/fontkit.ts`). As fontes são empacotadas do bundle (`src/pdf/assets/fonts/index.ts`, `.ttf?inline`), não de `public/`. |
 | `src/pdf/styles.ts` | Tokens de cor (`PDF_COLORS`, `PRINT_COLORS`) e `StyleSheet` por tema (`PDF_THEME` colorido, `PRINT_THEME` P&B). |
-| `src/pdf/utils.ts` | Helpers do PDF: `PLANO_TOTAL_KEY` (`:11-16`), `contarSabores`, `pessoasPorPizzaTexto`, `linhaDesconto`, `textoBonusDeslocamento`, `resumoUnidade` (`:70-86`), `textoCondicaoReserva`, `textoCalculoUnidade`, `pdfFormatBRL` (`:52-55`, monta `cifrao`/`inteiro`/`centavos` a partir de `formatBRLCompact`) e `pdfData` (`:9`, reexporta `formatarData` de `src/utils/datas.ts`). |
+| `src/pdf/utils.ts` | Helpers do PDF: `PLANO_TOTAL_KEY` (`:10-15`), `contarSabores`, `pessoasPorPizzaTexto`, `linhaDesconto`, `textoBonusDeslocamento`, `resumoUnidade` (`:68-79`), `textoCondicaoReserva`, `textoCalculoUnidade`, `pdfFormatBRL` (`:51-54`, monta `cifrao`/`inteiro`/`centavos` a partir de `formatBRLCompact`) e `pdfData` (`:8`, reexporta `formatarData` de `src/utils/datas.ts`). |
 | `src/pdf/OrcamentoPDF.tsx` | Documento colorido: Capa → Cardápio → Comparativo → Unidade → Condições. |
 | `src/pdf/OrcamentoPDFPrint.tsx` | Documento P&B: as **mesmas** páginas, recebendo `theme={PRINT_THEME}`. |
 | `src/pdf/OrcamentoIlhaPDF.tsx` / `OrcamentoIlhaPDFPrint.tsx` | Documento próprio do tipo Ilha: Capa → Tabela de itens contratados (itens + pacotes) → Catálogo de itens → Catálogo de pacotes (todos, com contratados destacados) → Condições (página compartilhada). Variante P&B recebe `PRINT_THEME`. |
@@ -176,8 +176,8 @@ As fontes do PDF são os `.ttf` de `src/pdf/assets/fonts/`, importados com `?inl
 
 | Módulo | Conteúdo |
 |---|---|
-| `types/orcamento.ts` | `PlanoId`, `Cliente`, `Evento`, `Convidado`, `Deslocamento`, `Pagamento`, `Desconto`, `Orcamento` (`:32`), `State`/`LoadableState` (`:43-52`), `Totais` (`:54`), `TotaisPorPlano` (`:67`), `MensagemWhatsApp`. |
-| `types/config.ts` | `Config` (`:79-85`) e suas seções (`empresa`, `validade` `:23-25`, `editor` `:27-38`, `whatsapp` `:40-42`, `pdf.precos` `:44-50`, `pdf.adicionais` `:51-57`, `pdf.capa`, `pdf.cardapio`) e o valor `CONFIG_DEFAULT` (`:87`, derivado das constantes de `src/services/precos.ts`). |
+| `types/orcamento.ts` | `PlanoId`, `Cliente`, `Evento`, `Convidado`, `Deslocamento`, `Pagamento`, `Desconto`, `Orcamento` (`:96`), `State`/`LoadableState` (`:102-112`), `Totais` (`:114-123`), `TotaisPorPlano` (`:125-130`), `TotaisIlha` (`:140-151`), `MensagemWhatsApp`. |
+| `types/config.ts` | `Config` (`:119-125`) e suas seções (`empresa`, `validade` `:23-25`, `editor` `:27-38`, `whatsapp` `:40-42`, `pdf.precos` `:44-49`, `pdf.adicionais` `:51-56`, `pdf.capa`, `pdf.cardapio`) e o valor `CONFIG_DEFAULT` (`:127`, derivado das constantes de `src/services/precos.ts`). |
 
 Os tipos são a única fonte de verdade dos contratos. A validação em runtime da config e dos formulários fica em `src/schemas/` (Zod).
 
@@ -220,7 +220,7 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | Caminho | Conteúdo |
 |---|---|
 | `tests/setup.ts` | Importa `@testing-library/jest-dom/vitest`. |
-| `tests/unit/` | **64 arquivos / 616 casos** com Vitest: domínio (`money`, `calculo`, `calculoIlha`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `orcamentosTipo`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`, incluindo `Ilha` e `HistoryIlha`), providers (`contexts/`), registros (`config/navigation`, `config/redirects`), além do smoke de `App` e do teste de estrutura. |
+| `tests/unit/` | **65 arquivos / 609 casos** com Vitest: domínio (`money`, `calculo`, `calculoIlha`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `orcamentosTipo`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`, incluindo `Ilha` e `HistoryIlha`), providers (`contexts/`), registros (`config/navigation`, `config/redirects`), além do smoke de `App` e do teste de estrutura. |
 | `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, sidebar desktop, drawer em 900px, breakpoint 1024/1180 e URLs antigas), `ilha.spec.ts` (fluxo completo do segundo tipo + redirecionamentos legados), `pacotesImagens.spec.ts` (upload/remoção das imagens dos pacotes no Storage stub) e `helpers.ts`. |
 | `vitest.config.ts` | Configuração do Vitest: `jsdom`, setup, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | Configuração do E2E: `testDir: e2e/`, porta 5180 (ou `PLAYWRIGHT_PORT`), Chromium, trace/screenshot em falha e `webServer` próprio. |
@@ -261,7 +261,7 @@ type State = {
 // Resultado por plano (src/utils/calculo.ts)
 type Totais = {
   adultosEquivalentes, pizzas, subtotal, deslocamento, descontoAplicado,
-  total, totalParcelado, totalAvista, parcela10x, ultimaParcela, precoPessoaUsado
+  total, totalAvista, precoPessoaUsado
 }
 
 // Segundo tipo (src/types/orcamento.ts)
@@ -277,7 +277,7 @@ type TotaisIlha = {
   itens: { rotulo, quantidade, valorUnitario, total }[],   // só itens
   pacotes: { rotulo, quantidade, valorUnitario, total }[], // pacotes extras
   subtotal, deslocamento, descontoAplicado, total,
-  totalAvista, totalParcelado, parcela10x, ultimaParcela
+  totalAvista
 }
 ```
 
@@ -288,11 +288,11 @@ type TotaisIlha = {
 | Convidados equivalentes | `calcularConvidados` (`utils/convidados.ts`) | 0–4 = 0; 5–9 = 0,5. |
 | Pizzas sugeridas | `calcularPizzasSugeridas` (`utils/convidados.ts`) | `ceil(equivalentes × 0,6)`; fator `PIZZAS_POR_CONVIDADO` em `services/precos.ts`. |
 | Total por plano | `calcularTotais` | Preço unitário de `config.pdf.precos` (fallback: `services/planos.ts`); deslocamento antes do desconto. |
-| Total da Ilha | `calcularTotaisIlha` | Σ `qtd × valor unitário` de itens + pacotes (`config.pdf.ilha`), + deslocamento por região, − desconto manual; à vista e parcelas iguais às do rodízio. Os itens e os pacotes ficam em listas separadas (`itens`/`pacotes`), mas o `subtotal` soma os dois. |
-| Parcela | `distribuirParcelas(total, config.pdf.adicionais.parcelas)` | As primeiras parcelas usam o valor arredondado e `ultimaParcela` absorve a diferença, fechando o total. |
-| Total à vista | `applyDescontoAvista(total, config.pdf.adicionais.descontoAvista)` | Percentual de desconto, não o preço "à vista" da config. |
+| Total da Ilha | `calcularTotaisIlha` | Σ `qtd × valor unitário` de itens + pacotes (`config.pdf.ilha`), + deslocamento por região, − desconto manual; `totalAvista = total`. Os itens e os pacotes ficam em listas separadas (`itens`/`pacotes`), mas o `subtotal` soma os dois. |
+| Valor parcelado | Informado pelo atendente | O app **não** calcula nem exibe parcela (PAMP-330); `config.pdf.adicionais.parcelas` só alimenta a frase da condição de pagamento. |
+| Total à vista | `totalAvista = total` | O preço de tabela já é o valor à vista; não há desconto em cima (PAMP-330). |
 | Validade | Preview: agora + `config.validade.horas`; Histórico: `criadoEm` + `config.validade.horas` | Duas origens diferentes. |
-| Mensagem de WhatsApp | Template de `config.whatsapp.template` + `condicaoPagamento` | Renderizada por `utils/whatsapp.ts` em Preview, Histórico e na prévia de Configurações; percentual e parcelas vêm da config. |
+| Mensagem de WhatsApp | Template de `config.whatsapp.template` + `condicaoPagamento` | Renderizada por `utils/whatsapp.ts` em Preview, Histórico e na prévia de Configurações; o número de parcelas do texto vem da config. |
 
 ## Débitos técnicos conhecidos
 
@@ -308,15 +308,15 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 6. ✅ **Resolvido no estágio 5.** A correção do fontkit agora existe como código (`src/pdf/assets/fontkit.ts`) e é aplicada em `src/pdf/fonts.ts`.
 7. **PDF do plano "Por unidade".** ✅ Resolvido na PAMP-267: `PageUnidade` usa `resumoUnidade` (`src/pdf/utils.ts`), com pizzas de `totais.unidade.pizzas`, adultos equivalentes e preço de `config.pdf.precos.unidade`.
 8. ✅ **Resolvido no estágio 10 (PAMP-232).** `PLANO_TOTAL_KEY` vive em `src/pdf/utils.ts` e mapeia `unidade → 'unidade'`.
-9. **Copy do PDF divergente dos números do app.** ✅ Contagem de sabores e "1 pizza a cada X" derivam das listas/config (`contarSabores`, `pessoasPorPizzaTexto` em `src/pdf/utils.ts`). ✅ "30% no Pix" resolvido: `textoCondicaoReserva` separa sinal de 30% do desconto à vista.
+9. **Copy do PDF divergente dos números do app.** ✅ Contagem de sabores e "1 pizza a cada X" derivam das listas/config (`contarSabores`, `pessoasPorPizzaTexto` em `src/pdf/utils.ts`). ✅ "30% no Pix" resolvido: `textoCondicaoReserva` separa o sinal de 30% da condição à vista; o desconto à vista saiu do app na PAMP-330.
 
 ### Cálculo e dinheiro
 
-10. ✅ **Resolvido na PAMP-267.** Os quatro campos "à vista" foram removidos da configuração; o preço de tabela (`precos[plano].parcelado`) e o percentual global de desconto são a fonte única do valor Pix (`src/utils/calculo.ts:43,77`). Configs antigas com `avista` são ignoradas na leitura.
+10. ✅ **Resolvido na PAMP-330.** O preço de tabela (`config.pdf.precos[plano].parcelado`, nome legado) é o valor à vista; não há desconto em cima, preço de cartão nem parcela calculada (`src/utils/calculo.ts:65`). O campo `descontoAvista` saiu da config, e configs antigas com `avista` continuam sendo ignoradas na leitura.
 11. **Deslocamento e desconto manual entram nos quatro planos ao mesmo tempo.** ✅ A copy do Editor foi alinhada (desconto em cada plano) e o PDF imprime a linha de desconto negociado. O **escopo** comercial foi confirmado pelo cliente em 2026-12-01 (PAMP-275): o desconto vale para todos os planos.
 12. ✅ **Resolvido no estágio 10 (PAMP-262).** `formatCentavos` trabalha em centavos inteiros com sinal próprio: `-1,5` formata como `"-1,50"`.
 13. ✅ **Resolvido no estágio 10 (PAMP-262/PAMP-232).** `parseBRL` trata ponto único com 1–2 casas como decimal (`"12.5"` → `12.5`), mantém `"1.000"` como milhar e devolve `null` para entrada inválida.
-14. ✅ **Aritmética resolvida no estágio 10 (PAMP-232).** `distribuirParcelas` faz a última parcela absorver a diferença e `Totais` expõe `ultimaParcela`; a exibição da linha de ajuste é decisão de produto (PAMP-267).
+14. ✅ **Obsoleto na PAMP-330.** O app não calcula mais parcelas: `distribuirParcelas`, `roundParcela`, `ultimaParcela` e os demais campos de parcelamento saíram de `money.ts` e de `Totais`/`TotaisIlha`.
 15. ✅ **Resolvido no estágio 10 (PAMP-262).** `dataValidade` soma em tempo absoluto (`getTime() + horas * 3_600_000`); 48h continuam 48h em transições de DST.
 16. ✅ **Resolvido no estágio 10 (PAMP-232).** `validarDeslocamento` (código morto) foi removido; o bônus de deslocamento é renderizado a partir de `limiteKmDeslocamento`, que deixou de ser write-only. `BATE_LIMITE_HORAS` (`src/services/precos.ts`) também não tem consumidor — mantido assim por decisão do cliente (PAMP-278: a hora extra é apenas informativa).
 
@@ -328,7 +328,7 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 20. ✅ **Resolvido no estágio 10 (PAMP-262).** `removerOrcamento` só grava quando o filtro removeu algum item; id inexistente não toca no `localStorage`.
 21. ✅ **Resolvido no estágio 10 (PAMP-232).** `exportarFn` usa `useCallback(..., [])`; o export lê do `localStorage` já persistido.
 22. **"Rascunho".** ✅ Removido na PAMP-267; o Histórico mostra só Válido/Expirado.
-23. ✅ **Resolvido no estágio 10 (PAMP-232).** Preview, Histórico e a prévia das Configurações usam `condicaoPagamento`, derivando percentual e parcelas da config; o Histórico mantém o "total a partir de" como parâmetro explícito.
+23. ✅ **Resolvido no estágio 10 (PAMP-232).** Preview, Histórico e a prévia das Configurações usam `condicaoPagamento`, derivando o número de parcelas do texto da config; o Histórico mantém o "total a partir de" como parâmetro explícito. O percentual saiu da frase na PAMP-305 e o desconto à vista saiu do app na PAMP-330.
 
 ### UI e produto
 

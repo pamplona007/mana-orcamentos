@@ -27,7 +27,7 @@ mudam regra comercial**:
 - **Desconto manual (#3):** o PDF agora imprime o desconto negociado em cada plano. O
   **escopo** comercial (todos os planos vs só Premium) ainda estava em aberto antes da decisão de 2026-12-01.
 - **Mensagem de WhatsApp (#13):** as três telas usam a mesma função
-  (`condicaoPagamento`) e derivam percentual e parcelas da config.
+  (`condicaoPagamento`) e derivam o número de parcelas do texto da config.
 - **Rótulo do deslocamento no Editor (#26 da ARQUITETURA):** deriva de
   `config.editor.deslocamentoPadrao.valor`.
 - **Rascunho (#5):** removido na PAMP-267 — o Histórico só mostra Válido/Expirado.
@@ -39,13 +39,13 @@ PR:
 
 | Tema | Decisão | Implementação |
 |---|---|---|
-| Preço "à vista" (#2) | Remover os 4 campos; um único percentual global define o Pix | `SettingsPrecos`, `types/config.ts`, `precos.ts`, `planos.ts`, `calculo.ts` |
+| Preço "à vista" (#2) | Remover os 4 campos; o preço de tabela passa a ser a fonte única do valor | `SettingsPrecos`, `types/config.ts`, `precos.ts`, `planos.ts`, `calculo.ts` — consolidado na PAMP-330: o preço de tabela **é** o valor à vista e o percentual global saiu |
 | Pizzas do plano 4 (#6) | Usar o total final de convidados (equivalentes) e o preço da config | `pdf/utils.ts` (`resumoUnidade`), `PageUnidade` |
 | Total ao vivo no Editor (#14) | Não haverá painel; promessa removida do `PRODUCT.md` | `PRODUCT.md` |
 | "Rascunho" (#5) | Remover o status; só Válido/Expirado | `utils/orcamento.ts`, `HistoryItem` |
 | Origem da validade (#5) | Fonte única: data do orçamento + horas, editável para renovar | `utils/validade.ts`, `Preview`, `History`, `EditorEvento` |
-| Copy "30% no Pix" (#7) | 30% é sinal de reserva; 15% é desconto à vista — separados | `pdf/utils.ts` (`textoCondicaoReserva`), `PageCondicoes` |
-| Última parcela | Imprimir só "Nx de R$ Y" | `PageComparativo`, `PageUnidade` |
+| Copy "30% no Pix" (#7) | 30% é sinal de reserva; o desconto à vista era outro número — separados | `pdf/utils.ts` (`textoCondicaoReserva`), `PageCondicoes` — o desconto à vista saiu do app na PAMP-330 |
+| Última parcela | ~~Imprimir só "Nx de R$ Y"~~ — obsoleto: o app não exibe mais parcelamento (PAMP-330) | `PageComparativo`, `PageUnidade` |
 
 Maturação da massa confirmada em **12h** em todos os materiais (capa, cardápio e descrição
 do Premium).
@@ -83,7 +83,7 @@ aparece só na página do plano 4. Estão registradas no §24 de
 | # | Pendência | Área | Classificação | Dono / decisão |
 |---|---|---|---|---|
 | 1 | Multiplicadores infantis (0–4 grátis, 5–9 meia) | Cálculo | resolvido (PAMP-274: manter) | — |
-| 2 | Preço "à vista" configurável é ignorado | Cálculo | resolvido (PAMP-267) | — |
+| 2 | Preço "à vista" configurável é ignorado | Cálculo | resolvido (PAMP-267; consolidado na PAMP-330) | — |
 | 3 | Desconto manual: escopo e exibição no PDF | Cálculo / PDF | resolvido (PAMP-275: manter) | — |
 | 4 | Deslocamento somado a todos os planos | Cálculo | resolvido (PAMP-276: manter) | — |
 | 5 | Validade calculada de duas origens | PDF / Histórico | resolvido (PAMP-267) | — |
@@ -98,9 +98,11 @@ aparece só na página do plano 4. Estão registradas no §24 de
 | 14 | Nenhuma tela mostra o total ao vivo | Editor | resolvido (PAMP-267: não faremos) | — |
 | 15 | Campos obrigatórios do orçamento | Editor / PDF | resolvido (PAMP-282: exigir nome, data e local) | — |
 | 16 | Grafia do badge do Premium: "evendos" (literal do cliente) × "eventos" | PDF / Planos | **aberta** — `bloqueante` (texto impresso no PDF) | Lucas Pamplona |
+| 17 | Chave persistida `config.pdf.precos[plano].parcelado` tem nome legado (o valor é à vista) | Config / Persistência | **aberta** — `melhoria` (exige migração) | Frontend |
 
-> **Há um item aberto: o #16.** Os itens 1–15 foram decididos em 2026-12-01; a coluna aponta
-> a issue que fechou a decisão e, quando houve mudança de código, a issue que a implementa.
+> **Há dois itens abertos: o #16 (produto) e o #17 (técnico).** Os itens 1–15 foram
+> decididos em 2026-12-01; a coluna aponta a issue que fechou a decisão e, quando houve
+> mudança de código, a issue que a implementa.
 
 ### Como cada área foi fechada (2026-12-01)
 
@@ -139,11 +141,12 @@ confirmação do cliente registrada. · **Dono:** Lucas Pamplona (decidido em 20
 
 ## 2. Preço "à vista" configurável é ignorado — `resolvido` (PAMP-267)
 
-**Contexto.** A tela de Configurações tem 8 campos de preço (4 planos × parcelado/à vista,
-`src/components/SettingsPrecos/index.tsx:14-57`). Só `parcelado` entra no cálculo
-(`src/utils/calculo.ts:46,83`); `avista` é ignorado, e o app deriva o à vista aplicando o
-percentual de desconto ao total (`§9`). Os valores "à vista" de `src/services/planos.ts`
-(R$ 99,90 / 55,92 / 49,92 / 66,67) também não são usados e nem correspondem a 15% exatos.
+**Contexto (estado à época da PAMP-267).** A tela de Configurações tinha 8 campos de preço
+(4 planos × parcelado/à vista, `src/components/SettingsPrecos/index.tsx:14-57`). Só
+`parcelado` entrava no cálculo (`src/utils/calculo.ts:46,83`); `avista` era ignorado, e o
+app derivava o à vista aplicando o percentual de desconto ao total (`§9`). Os valores
+"à vista" de `src/services/planos.ts` (R$ 99,90 / 55,92 / 49,92 / 66,67) também não eram
+usados e nem correspondiam a 15% exatos.
 
 **Opções.**
 1. Remover os 4 campos "à vista" da tela e deixar só o percentual global de desconto
@@ -154,8 +157,14 @@ percentual de desconto ao total (`§9`). Os valores "à vista" de `src/services/
    vence o percentual global).
 
 **Decisão (PAMP-267):** opção 1. Os 4 campos "à vista" foram removidos; o preço de tabela
-(parcelado) e o percentual global de desconto são a fonte única do valor Pix. Configs antigas
+(parcelado) e o percentual global de desconto eram a fonte única do valor Pix. Configs antigas
 com `avista` são ignoradas na leitura.
+
+**Atualização (2026-12-04 — PAMP-328/PAMP-330):** o cliente definiu que **o preço de tabela
+é o preço à vista**. O desconto global de 15% deixou de existir, junto com o campo
+`config.pdf.adicionais.descontoAvista` e o `applyDescontoAvista`: hoje `totalAvista = total`,
+sem nenhum desconto em cima. A chave persistida `config.pdf.precos[plano].parcelado` mantém
+o nome por segurança — ver a pendência 17.
 
 ---
 
@@ -251,16 +260,16 @@ pizzas; o PDF imprime 30 pessoas / 18 pizzas, mas cobra 15 pizzas.
 **Decisão (PAMP-267):** opção 1 combinada com a 3. O PDF do plano 4 agora mostra as pizzas
 de `totais.unidade.pizzas`, os adultos equivalentes e os convidados brutos ("15 pizzas para
 25 adultos equivalentes (30 convidados)"), e o preço por pizza vem de
-`config.pdf.precos.unidade` com o desconto global.
+`config.pdf.precos.unidade` — que, desde a PAMP-330, já é o valor à vista.
 
 ---
 
 ## 7. "30% do valor no Pix" no PDF — `resolvido` (PAMP-267)
 
-**Contexto.** A página de condições imprime "Pagamento parcelado ou **30% do valor no
-Pix**" (`src/pdf/pages/PageCondicoes.tsx:20,50`), enquanto todo o resto do app fala em **15%
-de desconto à vista**. São coisas diferentes: 30% de entrada no Pix não é o mesmo que 15% de
-desconto.
+**Contexto (estado à época da PAMP-267).** A página de condições imprimia "Pagamento
+parcelado ou **30% do valor no Pix**" (`src/pdf/pages/PageCondicoes.tsx:20,50`), enquanto
+todo o resto do app falava em **15% de desconto à vista**. Eram coisas diferentes: 30% de
+entrada no Pix não é o mesmo que 15% de desconto.
 
 **Opções.**
 1. Corrigir o texto para o desconto real (15% à vista), derivado de
@@ -272,6 +281,10 @@ desconto.
 **Decisão (PAMP-267):** opção 2. O PDF separa as duas condições: **sinal de 30% no Pix para
 reservar a data** e **desconto à vista** (percentual derivado da config). Maturação da massa
 confirmada em **12h** em todo lugar.
+
+**Atualização (PAMP-330):** o desconto à vista saiu do app. O texto do PDF continua separando
+o **sinal de 30%** da condição **"à vista no Pix"**, mas o valor à vista agora é o próprio
+total, sem percentual aplicado.
 
 ---
 
@@ -401,14 +414,14 @@ vendedor digita. **Sem mudança de fórmula**; a limpeza dos literais "25 km" du
 **Contexto.** Preview (`src/hooks/useRodizioAcoes.ts`, `src/hooks/useIlhaAcoes.ts`), Histórico
 (`src/pages/History/index.tsx:66-79`) e o preview das Configurações
 (`src/components/SettingsMensagem/index.tsx:29-40`) usam a mesma dupla canônica
-`condicaoPagamento` + `mensagemWhatsApp`; percentual e parcelas vêm de
+`condicaoPagamento` + `mensagemWhatsApp`; o número de parcelas do texto vem de
 `config.pdf.adicionais`. A única diferença entre Preview e Histórico é explícita: o
 Histórico concatena "· total a partir de R$ X" ao texto, como parâmetro de exibição — não
 como uma segunda implementação.
 
 **Opções.**
 1. Uma única função `montarMensagemWhatsApp(...)` usada pelas três telas, derivando
-   percentual, parcelas e total da config.
+   o número de parcelas do texto e o total da config.
 2. Manter três mensagens de propósito (ex.: Preview mais curta, Histórico com total).
 3. Remover a mensagem do Histórico e deixar só o Preview.
 
@@ -429,7 +442,7 @@ PDF. O `PRODUCT.md` define como posicionamento central "o cálculo aparece ao vi
 atendente digita" (`PRODUCT.md:27,73-78`).
 
 **Opções.**
-1. Mostrar no Editor um resumo fixo com os 4 totais (à vista e parcela).
+1. Mostrar no Editor um resumo fixo com os 4 totais (valor à vista).
 2. Mostrar apenas o plano mais barato/mais relevante como referência e o comparativo
    completo só no Preview.
 3. Não mostrar (comportamento atual) e remover a promessa do `PRODUCT.md`.
@@ -500,6 +513,31 @@ Pamplona.
 
 ---
 
+## 17. Renomear a chave persistida `config.pdf.precos[plano].parcelado` para `avista` — `melhoria`
+
+**Contexto.** Desde a PAMP-330 o valor guardado em `config.pdf.precos[plano].parcelado` é o
+**preço à vista** — não existe mais preço parcelado no app. O nome da chave ficou legado por
+duas razões: (1) o tipo `ConfigPdfPrecos` (`src/types/config.ts:44-49`), o schema
+(`src/schemas/configSchema.ts:47`) e a tela de Preços (`src/components/SettingsPrecos/index.tsx`)
+usam a chave em todo lugar; (2) **renomear sem migração apagaria a lista de preços salva** de
+quem já customizou — o sanitizador não encontra o campo novo e cai no default de fábrica.
+
+**Opções.**
+1. Manter o nome legado indefinidamente (comportamento atual), documentando a semântica.
+2. Renomear para `avista` **com migração** da config já salva no `localStorage`
+   (`mana-config:v1`): ler `parcelado` quando `avista` não existir, gravar no formato novo e
+   manter a leitura tolerante a configs antigas.
+3. Renomear sem migração e aceitar que quem customizou volta ao preço de fábrica.
+
+**Recomendação.** Opção 2, em issue própria de refatoração (não muda nenhum valor cobrado).
+A migração precisa cobrir config exportada/importada em JSON e a sanitização de leitura; a
+opção 3 é inaceitável por perder configuração do cliente.
+
+**Status:** pendência aberta — o nome está mantido de propósito desde a PAMP-330 · **Dono:**
+time de frontend, em issue própria.
+
+---
+
 ## Verificação de e-mail no cadastro
 
 **Contexto.** O login/cadastro por e-mail e senha foi implementado no estágio 2 do epic
@@ -560,9 +598,10 @@ código real — registrados para quem for implementar as correções:
    o estágio 2; as antigas pastas de dados estáticos e de storage não existem mais.
 2. **Números de linha:** as referências do corpo da issue apontam para um estado anterior
    dos arquivos. Este documento usa as linhas reais do código atual (pós-estágio 5).
-3. **`PRODUCT.md` diz "Preços implícitos no PDF original (117,60 / 66,00 / 58,80 /
-   78,50)"** e "À vista = 15% desconto (na prática 15,05–15,27% por arredondamento da
-   parcela)". O cálculo real usa 15% exatos sobre o total; a diferença está nos valores
-   `avista` de `src/services/planos.ts`, que não são usados.
+3. **`PRODUCT.md` dizia** "Preços implícitos no PDF original (117,60 / 66,00 / 58,80 /
+   78,50)" e "À vista = preço parcelado com 15% de desconto global". O `PRODUCT.md` foi
+   atualizado na PAMP-331: o preço de tabela é o valor à vista e o app não modela
+   parcelamento. Os antigos valores `avista` de `src/services/planos.ts` foram removidos
+   na PAMP-267 e nunca entraram no cálculo.
 4. **"Rascunho"** não estava descrito como janela de 5 minutos em nenhum documento —
    só no código.

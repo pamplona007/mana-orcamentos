@@ -48,16 +48,16 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Pizzas por unidade** | Plano 4 (`unidade`). Cobrança **por pizza** (não por pessoa), em mesa fixa de self service. A quantidade é **sugerida** pelo app (0,6 pizza por adulto equivalente), mas o cliente paga pelo que sair do forno. |
 | **Por pessoa** | Unidade de cobrança dos planos 1–3: preço × adultos equivalentes. |
 | **Por pizza** | Unidade de cobrança do plano 4: preço × pizzas sugeridas. |
-| **Preço parcelado** | Preço cheio, usado como base do cálculo dos 4 planos. É o único preço configurável que realmente entra na conta. |
-| **Preço à vista** | Preço de tabela com o desconto Pix global. É sempre derivado do preço parcelado; não há preço à vista digitado por plano. |
-| **Preço por pessoa / Preço por pizza** | Campo do plano que representa o preço unitário (parcelado). No plano 4, o preço por pessoa existe na tabela mas o app cobra por pizza. |
+| **Preço de tabela (chave `parcelado`)** | Preço configurado por plano em `config.pdf.precos[plano].parcelado` e o único que entra na conta. O nome da chave é **legado**: desde a PAMP-330 o valor é o preço **à vista**. |
+| **Preço à vista** | É o próprio preço de tabela — não há desconto em cima nem preço "de cartão" calculado pelo app (PAMP-328/PAMP-330). |
+| **Preço por pessoa / Preço por pizza** | Campo do plano que representa o preço unitário **à vista**. No plano 4, o preço por pessoa existe na tabela mas o app cobra por pizza. |
 | **Inclusos** | Lista do que cada plano oferece (garçom, bebidas, horas de serviço, descartáveis etc.). Aparece no comparativo do PDF. |
 | **Bônus** | Vantagem comercial de deslocamento. É **global** (não é campo do plano; o antigo `Plano.bonus` foi removido na PAMP-298) e **é impresso** no comparativo a partir de `config.pdf.adicionais.limiteKmDeslocamento` (padrão 25 km). |
 | **Destaques Premium** | Quatro blocos de texto ("O que muda no Premium") exibidos somente no card do Premium no comparativo. |
 | **Tagline** | Frase curta de venda de cada plano (ex.: "A verdadeira pizzaria italiana no seu evento"). |
 | **Badge** | Selo do card: `RECOMENDADO` (Premium), sobre a foto no PDF colorido e no corpo do card no P&B (que não tem foto), ou `MAIS VANTAJOSO` (previsto no tipo, não usado hoje). |
 | **Uso ideal** | Destaque de ocasião de cada plano, exibido como badge no PDF: Premium ("ideal para evendos corporativos" — literal pedido pelo cliente, ainda aguardando a confirmação do Lucas: pendência #16 em [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md)), Rodízio Livre ("ideal para aniversários") e Pizzas por unidade ("ideal para eventos com outras opções de alimentos, como buffets ou aniversários de 15 anos"). Campo `Plano.usoIdeal`, consumido pelo comparativo e pela página do plano 4. |
-| **Comparativo** | Página do PDF que coloca os planos 1, 2 e 3 lado a lado com total à vista, parcela e inclusos. |
+| **Comparativo** | Página do PDF que coloca os planos 1, 2 e 3 lado a lado com total à vista e inclusos. |
 | **Self service** | Formato do plano 4: mesa fixa, o convidado se serve; a equipe repõe as pizzas. |
 | **Rodízio** | Formato dos planos 2 e 3: serviço livre e ilimitado por 3 horas, com garçom. |
 
@@ -71,17 +71,17 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Desconto percentual** | Desconto em %, clampado a 0–100 e arredondado ao centavo. |
 | **Desconto absoluto** | Desconto em R$, limitado ao valor da base (não deixa o total negativo). |
 | **Base** | `subtotal + deslocamento`; é sobre ela que o desconto manual incide. |
-| **Total** | `max(0, base − desconto aplicado)`. É o valor cheio; o parcelado é igual a ele. |
-| **Total à vista** | Total com o desconto Pix (padrão 15%). Arredondado ao centavo. |
-| **Parcela** | Valor de cada uma das `parcelas` prestações no cartão: `round(total / parcelas)`. Não há juros. |
-| **Parcelas** | Número de prestações (padrão 10, configurável). |
-| **Desconto à vista** | Percentual do desconto Pix, guardado como fração (0,15 = 15%) e configurável em Configurações. O percentual **não** é exibido no texto do orçamento, do PDF nem do WhatsApp (desde a PAMP-305), mas o desconto continua sendo aplicado aos totais. |
-| **Pix** | Forma de pagamento à vista com desconto. No app é um dos valores de `pagamento` (`'pix' \| 'parcelado'`). |
+| **Total** | `max(0, base − desconto aplicado)`. É o valor cheio; desde a PAMP-330 é também o valor à vista, pois o preço de tabela já é à vista. |
+| **Total à vista** | Igual ao total (`totalAvista = total`): o preço de tabela já é à vista e nenhum desconto é aplicado em cima (PAMP-330). |
+| **Parcela** | Valor informado pelo atendente ao negociar o cartão. O app **não** calcula parcela nem valor parcelado desde a PAMP-330. |
+| **Parcelas** | Número que aparece apenas na frase da condição de pagamento ("parcelado em 10x no cartão"), configurável em `config.pdf.adicionais.parcelas` (padrão 10). Não entra em nenhum cálculo. |
+| **Desconto à vista** | **Não existe mais** (PAMP-328/PAMP-330). O campo `config.pdf.adicionais.descontoAvista` saiu das Configurações e o valor à vista passou a ser o próprio total. |
+| **Pix** | Forma de pagamento à vista. É um dos valores de `pagamento` (`'pix' \| 'parcelado'`); escolher Pix muda a frase da condição, não o valor — o total já é à vista. |
 | **Adicional de entrada** | Opcional de cardápio: 2 centos de salgados + 2 kg de batata (padrão R$ 350). Só aparece no cardápio do PDF; nunca é somado a um total. |
 | **Cento extra** | Opcional: cada cento de salgados adicional (padrão R$ 75). Também só textual. |
 | **Quitação** | Regra do PDF: pagamento integral deve ser quitado 1 dia antes do evento. Não é validado pelo app. |
 | **Hora extra** | Regra do PDF: evento que passa das 22h pode ter acréscimo. Não é calculado pelo app (não há horário do evento). |
-| **Condição de pagamento** | Frase que resume a forma escolhida ("à vista no Pix" ou "parcelado em 10x no cartão"). O percentual do desconto Pix **não** aparece na frase (PAMP-305), embora o valor "à vista" já venha com o desconto aplicado. Usada como `{condicao}` na mensagem. |
+| **Condição de pagamento** | Frase que resume a forma escolhida ("à vista no Pix" ou "parcelado em 10x no cartão"). A frase **não exibe valor**: "à vista" descreve o total (que já é o valor à vista) e o valor parcelado é informado pelo atendente. Usada como `{condicao}` na mensagem. |
 
 ## 5. Cardápio e produto
 
@@ -120,7 +120,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Snapshot / congelado** | Cópia imutável dos dados no momento do salvamento. No histórico, os `totais` são congelados. |
 | **Tema** | `dark` (padrão) ou `light`; persistido em `mana:theme` e aplicado via `data-theme` no `<html>`. |
 | **Fallback** | Texto substituto quando um campo está vazio (`'Cliente'`, `'A agendar'`, `'Local a combinar'`, `'A definir'`). |
-| **Código morto** | Função/constante presente no repositório sem nenhum consumidor em produção (ex.: `BATE_LIMITE_HORAS`, `precoPizzaParcelado`). |
+| **Código morto** | Função/constante presente no repositório sem nenhum consumidor em produção (ex.: `BATE_LIMITE_HORAS`, `precoPizzaParcelado` — este continua declarado e nunca lido; a dívida é anterior à PAMP-330). |
 | **Write-only** | Configuração que pode ser editada e salva, mas que nenhum fluxo de saída (tela, PDF, mensagem) lê. |
 
 
@@ -139,5 +139,5 @@ de config ou um trecho de código correspondente, ele é citado.
 | **`config.pdf.ilha.imagens`** | Mapa `IlhaPacoteId → URL` da imagem escolhida por pacote, salvo no `localStorage` junto da config. Vazio/ausente = usar a arte padrão. |
 | **Catálogo (PDF)** | Páginas do PDF da Ilha que mostram **tudo o que está disponível** para contratar: o catálogo de itens (preços, faixas e deslocamento) e o catálogo dos três pacotes. No catálogo de pacotes, os contratados têm selo e total; os demais são oferta sem cobrança. |
 | **Região de deslocamento** | `'nenhuma' | 'fortaleza' | 'eusebio'`, cobrada **uma vez por evento** e cobrindo todo o serviço. Fortaleza/Messejana R$ 60; Eusébio/Caucaia R$ 100. |
-| **Totais da Ilha** | `TotaisIlha`: linhas de `itens` e de `pacotes` (listas separadas; o `subtotal` soma as duas), `deslocamento`, `descontoAplicado`, `total`, `totalAvista`, `totalParcelado`, `parcela10x`, `ultimaParcela`. |
+| **Totais da Ilha** | `TotaisIlha`: linhas de `itens` e de `pacotes` (listas separadas; o `subtotal` soma as duas), `deslocamento`, `descontoAplicado`, `total`, `totalAvista` (igual ao `total`). |
 | **Histórico por tipo** | Cada seção da navegação tem seu histórico (`/rodizio/historico`, `/ilha/historico`); a área `/orcamentos` mostra a lista global com filtro por tipo. |
