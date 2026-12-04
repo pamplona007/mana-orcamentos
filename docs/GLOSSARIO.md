@@ -67,7 +67,7 @@ de config ou um trecho de código correspondente, ele é citado.
 |---|---|
 | **Subtotal** | Valor do plano **antes** de deslocamento e desconto: adultos equivalentes × preço (ou pizzas × preço no plano 4). |
 | **Deslocamento** | Adicional de transporte cobrado quando o evento é longe. É ligado por toggle e tem valor livre; entra em **todos** os planos, antes do desconto. |
-| **Desconto manual** | Abatimento negociado no WhatsApp, informado no Editor como percentual (0–100%) ou valor absoluto (limitado à base). Aplica-se aos 4 planos e **não é impresso no PDF**. |
+| **Desconto manual** | Abatimento negociado no WhatsApp, informado no Editor como percentual (0–100%) ou valor absoluto (limitado à base). Aplica-se aos 4 planos e **é impresso no PDF**: linha de desconto no comparativo, no callout do plano 4 e na tabela de totais da Ilha. |
 | **Desconto percentual** | Desconto em %, clampado a 0–100 e arredondado ao centavo. |
 | **Desconto absoluto** | Desconto em R$, limitado ao valor da base (não deixa o total negativo). |
 | **Base** | `subtotal + deslocamento`; é sobre ela que o desconto manual incide. |
