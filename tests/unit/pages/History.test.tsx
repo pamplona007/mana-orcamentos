@@ -11,6 +11,7 @@ vi.mock('@/services/firestoreOrcamentos', async () => {
 
 import { History } from '@/pages/History'
 import { calcularTotais } from '@/utils/calculo'
+import { formatBRL } from '@/utils/money'
 import { makeOrcamento, makeState, renderWithProviders } from '../../helpers'
 import {
   definirFalhaFake,
@@ -224,6 +225,26 @@ describe('History — ações', () => {
     expect(url.origin + url.pathname).toBe('https://wa.me/')
     expect(url.searchParams.get('phone')).toBe('5585999998888')
     expect(url.searchParams.get('text')).toContain('Maria Silva')
+  })
+
+  // PAMP-334: o total do reenvio é o à vista; o rótulo precisa dizer isso.
+  it('rotula o total do reenvio como à vista, sem "a partir de" solto', async () => {
+    const user = userEvent.setup()
+    const abrir = vi.spyOn(window, 'open').mockReturnValue(null)
+    const orcamento = semear({
+      cliente: { nome: 'Maria Silva', whatsapp: '(85) 99999-8888' },
+    })
+    montar()
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Reenviar para Maria Silva no WhatsApp' }),
+    )
+
+    const url = new URL(String(abrir.mock.calls[0]?.[0]))
+    const texto = url.searchParams.get('text') ?? ''
+    const avista = totaisDe(orcamento).livreSemBebida.totalAvista
+    expect(texto).toContain(`total à vista a partir de ${formatBRL(avista)}`)
+    expect(texto).not.toMatch(/total a partir de/)
   })
 
   // PAMP-305: a condição do WhatsApp deixou de exibir o percentual do desconto.
