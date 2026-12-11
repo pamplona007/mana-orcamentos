@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { fireEvent, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { Ilha } from '@/pages/Ilha'
+import { formatBRL } from '@/utils/money'
 import { renderWithProviders } from '../../helpers'
 
 function montar() {
@@ -107,5 +108,19 @@ describe('Ilha de pizzas — campos básicos e desconto', () => {
     await user.selectOptions(screen.getByLabelText('Tipo'), 'nenhum')
     expect(screen.queryByText(/Desconto aplicado/)).not.toBeInTheDocument()
     expect(screen.getByTestId('ilha-total')).toHaveTextContent(/35,00/)
+  })
+})
+
+describe('Ilha de pizzas — WhatsApp com valor à vista', () => {
+  it('rotula o total da mensagem como à vista', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    await user.click(screen.getByRole('button', { name: 'Aumentar Pizza' }))
+    const link = screen.getByRole('link', { name: /Enviar no WhatsApp/ })
+    const texto = new URL(link.getAttribute('href') ?? '').searchParams.get('text') ?? ''
+
+    expect(texto).toContain(`total à vista a partir de ${formatBRL(35)}`)
+    expect(texto).not.toMatch(/total a partir de/)
   })
 })

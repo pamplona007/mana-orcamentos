@@ -121,7 +121,7 @@ As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e
 | `src/utils/convidados.ts` | `calcularConvidados` (`:7-12`), `calcularPizzasSugeridas` (`:14-16`) e os multiplicadores `MULTIPLICADOR_CRIANCA_5A9`/`MULTIPLICADOR_CRIANCA_0A4` (`:4-5`). |
 | `src/utils/validade.ts` | `dataValidade` (`:1-5`), data + horas de validade. |
 | `src/utils/datas.ts` | `MESES` (`:1-4`), `formatarMes` (`:6-9`) e `formatarData` (`:11-21`, data por extenso em pt-BR). |
-| `src/utils/whatsapp.ts` | `condicaoPagamento` (fonte única da frase Pix/cartão, derivando o número de parcelas da config), `mensagemWhatsApp` (interpolação do template) e `linkWhatsApp` (link `wa.me`). |
+| `src/utils/whatsapp.ts` | `condicaoPagamento` (fonte única da frase Pix/cartão, derivando o número de parcelas da config), `condicaoComTotalAvista` (condição + "total à vista a partir de", usada pela Ilha e pelo Histórico), `mensagemWhatsApp` (interpolação do template) e `linkWhatsApp` (link `wa.me`). |
 | `src/utils/orcamento.ts` | `statusDoOrcamento` (Válido / Expirado), `assinaturaOrcamento` (detecta se o snapshot salvo ainda representa o estado do editor) e `verificarDownload` (campos obrigatórios para baixar o PDF, consumindo `orcamentoParaDownloadSchema`). |
 | `src/utils/money.ts` | Formatação BRL (`formatBRL`, `formatBRLCompact`, `formatCentavos`) e parsing (`parseBRL`, que devolve `null` para entrada inválida). É a implementação canônica de moeda do app. |
 
@@ -328,7 +328,7 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 20. ✅ **Resolvido no estágio 10 (PAMP-262).** `removerOrcamento` só grava quando o filtro removeu algum item; id inexistente não toca no `localStorage`.
 21. ✅ **Resolvido no estágio 10 (PAMP-232).** `exportarFn` usa `useCallback(..., [])`; o export lê do `localStorage` já persistido.
 22. **"Rascunho".** ✅ Removido na PAMP-267; o Histórico mostra só Válido/Expirado.
-23. ✅ **Resolvido no estágio 10 (PAMP-232).** Preview, Histórico e a prévia das Configurações usam `condicaoPagamento`, derivando o número de parcelas do texto da config; o Histórico mantém o "total a partir de" como parâmetro explícito. O percentual saiu da frase na PAMP-305 e o desconto à vista saiu do app na PAMP-330.
+23. ✅ **Resolvido no estágio 10 (PAMP-232).** Preview, Histórico e a prévia das Configurações usam `condicaoPagamento`, derivando o número de parcelas do texto da config; o Histórico e o Preview da Ilha acrescentam "total à vista a partir de" como parâmetro explícito (PAMP-334). O percentual saiu da frase na PAMP-305 e o desconto à vista saiu do app na PAMP-330.
 
 ### UI e produto
 
