@@ -314,7 +314,7 @@ de sabores cadastrados": o número exibido passa a vir **sempre** do cardápio c
 
 **Contexto.** Só existe como frase no PDF (`src/pdf/pages/PageCondicoes.tsx:68`). O app não
 tem campo de horário do evento, não calcula adicional e `BATE_LIMITE_HORAS = 22`
-(`src/services/precos.ts:24`) não é usado em nenhum cálculo.
+(`src/services/precos.ts:22`) não é usado em nenhum cálculo.
 
 **Opções.**
 1. Manter apenas informativo (texto no PDF), sem cálculo.
@@ -358,7 +358,8 @@ informativo.": a frase no PDF continua como está, sem validação de data nem b
 (`src/pdf/pages/PageCardapio.tsx:82-90`), configuráveis
 (`src/components/SettingsAdicionais/index.tsx:34-57`), mas **não há toggle no
 Editor** e **nunca entram em nenhum total** (`calcularTotais` não os conhece). O PDF
-chega a dizer que adicionais não estão incluídos (`src/pdf/pages/PageUnidade.tsx:124`).
+chega a dizer que adicionais não estão incluídos (`src/pdf/utils.ts:103`, renderizado em
+`src/pdf/pages/PageUnidade.tsx:117`).
 
 **Opções.**
 1. Manter como catálogo informativo (cliente escolhe à parte, fora do total).
@@ -412,12 +413,13 @@ vendedor digita. **Sem mudança de fórmula**; a limpeza dos literais "25 km" du
 ## 13. Três mensagens de WhatsApp divergentes — `resolvido` (PAMP-232)
 
 **Contexto.** Preview (`src/hooks/useRodizioAcoes.ts`, `src/hooks/useIlhaAcoes.ts`), Histórico
-(`src/pages/History/index.tsx:66-79`) e o preview das Configurações
+(`src/pages/History/index.tsx:116-129`) e o preview das Configurações
 (`src/components/SettingsMensagem/index.tsx:29-40`) usam a mesma dupla canônica
 `condicaoPagamento` + `mensagemWhatsApp`; o número de parcelas do texto vem de
 `config.pdf.adicionais`. A única diferença entre Preview e Histórico é explícita: o
-Histórico concatena "· total a partir de R$ X" ao texto, como parâmetro de exibição — não
-como uma segunda implementação.
+Histórico concatena "· total à vista a partir de R$ X" ao texto, como parâmetro de exibição
+— não como uma segunda implementação. Desde a PAMP-334 o Preview da Ilha usa o mesmo
+rótulo (`condicaoComTotalAvista`), para o total não ser lido como o parcelado.
 
 **Opções.**
 1. Uma única função `montarMensagemWhatsApp(...)` usada pelas três telas, derivando

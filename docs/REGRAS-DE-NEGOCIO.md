@@ -321,8 +321,9 @@ O app **não calcula** parcela nem valor parcelado, e nenhum PDF, tela ou mensag
 
 - `config.pdf.adicionais.parcelas` (padrão **10**, `src/types/config.ts:54`; constante
   `PARCELAS` em `src/services/precos.ts:20`) continua existindo **apenas** para o texto da
-  condição de pagamento: `condicaoPagamento` (`src/utils/whatsapp.ts:8-13`) monta
-  "parcelado em 10x no cartão". Essa frase não exibe valor.
+  condição de pagamento: `condicaoPagamento` (`src/utils/whatsapp.ts:9-14`) monta
+  "parcelado em 10x no cartão". Essa frase não exibe valor por si só: na Ilha e no
+  reenvio pelo Histórico, ela sai seguida do total à vista (ver §19).
 - `distribuirParcelas`, `roundParcela`, `totalParcelado`, `parcela10x` e `ultimaParcela`
   saíram do código (PAMP-329/PAMP-330).
 
@@ -416,7 +417,7 @@ poderá sofrer alteração."*
 
 - `src/pdf/pages/PageCondicoes.tsx:68`.
 
-- `BATE_LIMITE_HORAS = 22` existe em `src/services/precos.ts:18` e **não é lido por ninguém**.
+- `BATE_LIMITE_HORAS = 22` existe em `src/services/precos.ts:22` e **não é lido por ninguém**.
 - O app **não tem campo de horário do evento** — só a data (`src/components/EditorEvento/index.tsx`).
 - Não existe cálculo de hora extra nem adicional por horário.
 
@@ -550,17 +551,23 @@ sem citar percentual (PAMP-305).
 A mensagem é montada por `mensagemWhatsApp` a partir de `config.whatsapp.template`, com as
 variáveis `{nome}`, `{empresa}`, `{deData}`, `{emCidade}`, `{condicao}`, `{validadeHoras}`.
 Preview, Histórico e a prévia das Configurações usam `condicaoPagamento(pagamento,
-config.pdf.adicionais.parcelas)` (`src/utils/whatsapp.ts:8-13`), então o número de parcelas
+config.pdf.adicionais.parcelas)` (`src/utils/whatsapp.ts:9-14`), então o número de parcelas
 do texto vem da config em todas as telas. A condição **não** exibe valor parcelado.
+
+Quando a mensagem leva o total, o rótulo diz que é à vista. `condicaoComTotalAvista`
+(`src/utils/whatsapp.ts:21-23`) monta `{condicao} · total à vista a partir de R$ X`. É o
+único ponto que junta valor à condição, e é usado pelo Preview da Ilha e pelo reenvio do
+Histórico. O valor parcelado é informado pelo atendente, então o total nunca pode ser lido
+como o parcelado.
 
 | Tela | Condição `{condicao}` | Inclui total? |
 |---|---|---|
-| Preview | derivada da config | Não |
-| Histórico | derivada da config **+ "· total a partir de R$ X"** | Sim (parâmetro explícito) |
+| Preview do rodízio | derivada da config | Não |
+| Preview da Ilha | derivada da config **+ "· total à vista a partir de R$ X"** | Sim (total à vista) |
+| Histórico (rodízio e Ilha) | derivada da config **+ "· total à vista a partir de R$ X"** | Sim (total à vista) |
 | Configurações (preview do template) | derivada da config | Não |
 
-O Histórico continua mostrando o total como parâmetro explícito; não há mais frase fixa de
-desconto/10x. Ver pendência 13 (opção 1 aplicada).
+Ver pendência 13 (opção 1 aplicada).
 
 ---
 
@@ -614,7 +621,7 @@ type OrcamentoSalvo = OrcamentoSalvoRodizio | OrcamentoSalvoIlha
 - Os `totais` ficam **congelados**: mudar preços nas Configurações depois não altera os
   totais já salvos. É isso que o Histórico exibe (`HistoryItem`) e o que a mensagem
   do Histórico usa (`src/pages/History/index.tsx`).
-- **Porém**, ao clicar em "Abrir" (`handleAbrir`, `src/pages/History/index.tsx:65`), o app
+- **Porém**, ao clicar em "Abrir" (`handleAbrir`, `src/pages/History/index.tsx:69`), o app
   recarrega os **dados** no provider correspondente (`OrcamentoProvider`/`IlhaProvider`) e
   abre o editor com o preview inline (`?preview=1`), que **recalcula** os totais com a config
   atual. Ou seja: o orçamento salvo mostra um valor no Histórico e pode mostrar outro no
