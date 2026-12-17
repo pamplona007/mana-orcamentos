@@ -8,6 +8,7 @@ import type {
 } from '@/types/orcamento'
 import type { ConfigPdfPrecos } from '@/types/config'
 import { calcularConvidados, calcularPizzasSugeridas } from './convidados'
+import { arredondarCentavos } from './money'
 
 export { calcularConvidados, calcularPizzasSugeridas } from './convidados'
 export { dataValidade } from './validade'
@@ -60,8 +61,8 @@ export function calcularTotais(
   const valorDeslocamento = deslocamento.ativo ? Math.max(0, deslocamento.valor) : 0
   const baseComDeslocamento = subtotal + valorDeslocamento
 
-  const descontoAplicado = calcularDesconto(baseComDeslocamento, desconto)
-  const total = Math.max(0, baseComDeslocamento - descontoAplicado)
+  const descontoAplicado = arredondarCentavos(calcularDesconto(baseComDeslocamento, desconto))
+  const total = Math.max(0, arredondarCentavos(baseComDeslocamento - descontoAplicado))
   const totalAvista = total
   const { parcelado } = precoPlano(planoId, precos)
 

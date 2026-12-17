@@ -123,7 +123,7 @@ pizzasSugeridas = ceil(adultosEquivalentes × 0,6)
 **Exemplo:** 25 equivalentes → `ceil(25 × 0,6) = ceil(15) = 15` pizzas.
 
 A função só é usada em dois lugares que importam para dinheiro:
-`calcularSubtotal` do plano por unidade (`src/utils/calculo.ts:34-41`) e o PDF
+`calcularSubtotal` do plano por unidade (`src/utils/calculo.ts:35-42`) e o PDF
 (`src/pdf/pages/PageUnidade.tsx:31`).
 
 ✅ **Fonte única desde o estágio 10 (PAMP-232):** o `GuestBreakdown` passou a chamar
@@ -152,7 +152,7 @@ precoPlano(planoId) = config.pdf.precos[planoId]  se config existir
                     = planos.ts[planoId]          caso contrário
 ```
 
-- `src/utils/calculo.ts:17-26` (`precoPlano`), usado em `:28` (subtotal) e `:66`
+- `src/utils/calculo.ts:18-27` (`precoPlano`), usado em `:29` (subtotal) e `:67`
   (`precoPessoaUsado`, só informativo).
 
 ✅ **Decisão do cliente (2026-12-04, PAMP-328) — implementada na PAMP-330:** o preço de
@@ -186,11 +186,11 @@ Plano 4 (por unidade/pizza):
     subtotal = pizzasSugeridas × precoAvista(plano 4)
 ```
 
-- `src/utils/calculo.ts:28-50` (`calcularSubtotal`); o desvio do plano 4 está em
-  `:34-41`, os demais em `:44-49`.
+- `src/utils/calculo.ts:29-51` (`calcularSubtotal`); o desvio do plano 4 está em
+  `:35-42`, os demais em `:45-50`.
 - O valor de tabela é o **preço à vista** (§4); `precoPessoaParcelado` é o nome legado do
   campo. No plano 4, o preço unitário usado é `precoPessoaParcelado` do plano (via
-  `precoPlano`, `src/utils/calculo.ts:33`) — não `precoPizzaParcelado` (ver §4).
+  `precoPlano`, `src/utils/calculo.ts:34`) — não `precoPizzaParcelado` (ver §4).
 - O campo `tipoUnidade` retornado (`'pessoas'` ou `'pizzas'`) é o que decide, em
   `calcularTotais`, qual número vai para `adultosEquivalentes` e qual vai para `pizzas`
   (`src/utils/calculo.ts:70-71`).
@@ -220,9 +220,13 @@ A ordem é fixa e igual para todos os planos:
 5. totalAvista       = total                               (§9)
 ```
 
-- `src/utils/calculo.ts:52-78` (`calcularTotais`). Ordem visível em `:60-65`.
-- O deslocamento entra **antes** do desconto (`:60-61`), então um desconto percentual
+- `src/utils/calculo.ts:53-79` (`calcularTotais`). Ordem visível em `:61-66`.
+- O deslocamento entra **antes** do desconto (`:61-62`), então um desconto percentual
   também incide sobre o deslocamento.
+- `descontoAplicado` e `total` saem arredondados a centavos por `arredondarCentavos`
+  (`src/utils/money.ts:24-26`), pela representação decimal: meio centavo sobe, como o
+  `formatBRL` exibe. O `subtotal` **não** é arredondado de propósito, e o desconto
+  percentual ainda tem um resíduo de ponto flutuante — ver pendência 18.
 - Os totais dos **4 planos** são calculados a cada mudança de estado:
   `src/contexts/OrcamentoProvider.tsx:44-49`.
 
@@ -237,7 +241,7 @@ valorDeslocamento = ativo ? max(0, valor) : 0
 base              = subtotal + valorDeslocamento
 ```
 
-- `src/utils/calculo.ts:60-61`.
+- `src/utils/calculo.ts:61-62`.
 - Entra no total dos **4 planos**, e entra **antes** do desconto.
 - O valor é digitado livremente no Editor (`src/components/EditorDeslocamento/index.tsx`, campo
   `min={0}`); o rótulo do toggle deriva de `config.editor.deslocamentoPadrao.valor` desde o
@@ -265,8 +269,8 @@ se tipo == 'absoluto':
     descontoAplicado  = min(base, max(0, valor))           // limitado à base
 ```
 
-- `src/utils/calculo.ts:80-87` (`calcularDesconto`), chamado em `:62`.
-- A base é `subtotal + deslocamento` (§6). O total nunca fica negativo (`:63`).
+- `src/utils/calculo.ts:81-88` (`calcularDesconto`), chamado em `:64`.
+- A base é `subtotal + deslocamento` (§6). O total nunca fica negativo (`:65`).
 
 **Exemplos (Premium, 25 adultos):**
 
@@ -294,7 +298,7 @@ está resolvida.
 totalAvista = total
 ```
 
-- `src/utils/calculo.ts:65` (rodízio) e `src/utils/calculoIlha.ts:97` (Ilha).
+- `src/utils/calculo.ts:66` (rodízio) e `src/utils/calculoIlha.ts:97` (Ilha).
 - **Decisão do cliente (2026-12-04, PAMP-328):** o valor calculado **já é** o valor à
   vista — não se aplica nenhum desconto em cima dele. O desconto à vista deixou de existir:
   o campo `config.pdf.adicionais.descontoAvista`, o `applyDescontoAvista` e a constante
@@ -321,8 +325,9 @@ O app **não calcula** parcela nem valor parcelado, e nenhum PDF, tela ou mensag
 
 - `config.pdf.adicionais.parcelas` (padrão **10**, `src/types/config.ts:54`; constante
   `PARCELAS` em `src/services/precos.ts:20`) continua existindo **apenas** para o texto da
-  condição de pagamento: `condicaoPagamento` (`src/utils/whatsapp.ts:8-13`) monta
-  "parcelado em 10x no cartão". Essa frase não exibe valor.
+  condição de pagamento: `condicaoPagamento` (`src/utils/whatsapp.ts:9-14`) monta
+  "parcelado em 10x no cartão". Essa frase não exibe valor por si só: na Ilha e no
+  reenvio pelo Histórico, ela sai seguida do total à vista (ver §19).
 - `distribuirParcelas`, `roundParcela`, `totalParcelado`, `parcela10x` e `ultimaParcela`
   saíram do código (PAMP-329/PAMP-330).
 
@@ -416,7 +421,7 @@ poderá sofrer alteração."*
 
 - `src/pdf/pages/PageCondicoes.tsx:68`.
 
-- `BATE_LIMITE_HORAS = 22` existe em `src/services/precos.ts:18` e **não é lido por ninguém**.
+- `BATE_LIMITE_HORAS = 22` existe em `src/services/precos.ts:22` e **não é lido por ninguém**.
 - O app **não tem campo de horário do evento** — só a data (`src/components/EditorEvento/index.tsx`).
 - Não existe cálculo de hora extra nem adicional por horário.
 
@@ -461,7 +466,7 @@ Dois adicionais opcionais existem no cardápio:
   `src/services/precos.ts:16-17`.
 - Impressos no cardápio: `src/pdf/pages/PageCardapio.tsx:82-90`.
 - **Não existe toggle** no Editor para incluí-los (o Editor só tem deslocamento e desconto).
-- **Nunca são somados a nenhum total**: `calcularTotais` (`src/utils/calculo.ts:52-78`)
+- **Nunca são somados a nenhum total**: `calcularTotais` (`src/utils/calculo.ts:53-79`)
   não os menciona. O PDF ainda diz "Adicionais opcionais não estão incluídos neste total"
   (`textoCalculoUnidade`, `src/pdf/utils.ts:92-104`). O texto fecha com o total do
   callout: informa o deslocamento e o desconto negociado quando existem.
@@ -550,17 +555,23 @@ sem citar percentual (PAMP-305).
 A mensagem é montada por `mensagemWhatsApp` a partir de `config.whatsapp.template`, com as
 variáveis `{nome}`, `{empresa}`, `{deData}`, `{emCidade}`, `{condicao}`, `{validadeHoras}`.
 Preview, Histórico e a prévia das Configurações usam `condicaoPagamento(pagamento,
-config.pdf.adicionais.parcelas)` (`src/utils/whatsapp.ts:8-13`), então o número de parcelas
+config.pdf.adicionais.parcelas)` (`src/utils/whatsapp.ts:9-14`), então o número de parcelas
 do texto vem da config em todas as telas. A condição **não** exibe valor parcelado.
+
+Quando a mensagem leva o total, o rótulo diz que é à vista. `condicaoComTotalAvista`
+(`src/utils/whatsapp.ts:21-23`) monta `{condicao} · total à vista a partir de R$ X`. É o
+único ponto que junta valor à condição, e é usado pelo Preview da Ilha e pelo reenvio do
+Histórico. O valor parcelado é informado pelo atendente, então o total nunca pode ser lido
+como o parcelado.
 
 | Tela | Condição `{condicao}` | Inclui total? |
 |---|---|---|
-| Preview | derivada da config | Não |
-| Histórico | derivada da config **+ "· total a partir de R$ X"** | Sim (parâmetro explícito) |
+| Preview do rodízio | derivada da config | Não |
+| Preview da Ilha | derivada da config **+ "· total à vista a partir de R$ X"** | Sim (total à vista) |
+| Histórico (rodízio e Ilha) | derivada da config **+ "· total à vista a partir de R$ X"** | Sim (total à vista) |
 | Configurações (preview do template) | derivada da config | Não |
 
-O Histórico continua mostrando o total como parâmetro explícito; não há mais frase fixa de
-desconto/10x. Ver pendência 13 (opção 1 aplicada).
+Ver pendência 13 (opção 1 aplicada).
 
 ---
 
@@ -614,7 +625,7 @@ type OrcamentoSalvo = OrcamentoSalvoRodizio | OrcamentoSalvoIlha
 - Os `totais` ficam **congelados**: mudar preços nas Configurações depois não altera os
   totais já salvos. É isso que o Histórico exibe (`HistoryItem`) e o que a mensagem
   do Histórico usa (`src/pages/History/index.tsx`).
-- **Porém**, ao clicar em "Abrir" (`handleAbrir`, `src/pages/History/index.tsx:65`), o app
+- **Porém**, ao clicar em "Abrir" (`handleAbrir`, `src/pages/History/index.tsx:69`), o app
   recarrega os **dados** no provider correspondente (`OrcamentoProvider`/`IlhaProvider`) e
   abre o editor com o preview inline (`?preview=1`), que **recalcula** os totais com a config
   atual. Ou seja: o orçamento salvo mostra um valor no Histórico e pode mostrar outro no
@@ -706,11 +717,12 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 | `pdfFormatBRL` | monta `cifrao`/`inteiro`/`centavos` a partir de `formatBRLCompact` para tipografia do PDF | Sim (todas as páginas do PDF) |
 | `formatarData` (`pdfData`) | `YYYY-MM-DD` ou ISO → `"segunda-feira, 03 de novembro de 2026"`; vazio/inválido → `"A definir"` | Sim |
 | `formatBRLCompact` | número sem "R$" | Sim (via `pdfFormatBRL`) |
+| `arredondarCentavos` | arredonda a centavos pela representação decimal, meio centavo para cima | Sim (`calcularTotais`: desconto e total do rodízio) |
 | `formatCentavos` | string `"inteiro,centavos"` | **Não** (só teste) |
 | `parseBRL` | texto → número | **Não** (só teste) |
 | `dataValidade` (`src/utils/validade.ts`) | `criadoEm + horas` em tempo absoluto | **Não** (só teste) |
 
-- Dinheiro: `src/utils/money.ts:1-45`.
+- Dinheiro: `src/utils/money.ts:1-52`.
 - Datas/PDF: `src/pdf/utils.ts:9` (`pdfData`, que reexporta a mesma formatação por extenso de
   `src/utils/datas.ts:11-21`) e `src/pdf/utils.ts:52-55` (`pdfFormatBRL`).
 - Observação: `formatarData` fixa meio-dia quando recebe data sem hora
@@ -730,8 +742,8 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 | `BATE_LIMITE_HORAS` | `src/services/precos.ts:22` | Nunca lido — mantido como **informativo** (PAMP-278) |
 | `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA` | `src/services/precos.ts:16-17` | Só reexportados em `OPCIONAIS` como texto |
 | `Plano.saboresPremium` | `src/services/planos.ts:43,71` | Nenhum código lê; o cardápio usa `SABORES_PREMIUM` de `src/services/cardapio.ts` |
-| `parseBRL`, `formatCentavos` | `src/utils/money.ts:19-45` | Só testes |
-| `precoPizzaParcelado` | `src/services/planos.ts:40,149` | Nunca lido: o plano 4 calcula com `precoPessoaParcelado` (`src/utils/calculo.ts:33`) |
+| `parseBRL`, `formatCentavos` | `src/utils/money.ts:28-52` | Só testes |
+| `precoPizzaParcelado` | `src/services/planos.ts:40,149` | Nunca lido: o plano 4 calcula com `precoPessoaParcelado` (`src/utils/calculo.ts:34`) |
 | `config.pdf.adicionais.limiteKmDeslocamento` | `src/types/config.ts` | Usado no bônus impresso no comparativo (`textoBonusDeslocamento`) |
 | Bônus `'Deslocamento até 25 km'` | `src/services/planos.ts` | Campo `Plano.bonus` **removido** na PAMP-298 (não tinha consumidor); o bônus impresso no PDF vem de `config.pdf.adicionais.limiteKmDeslocamento` |
 | `Plano.descricao` | `src/services/planos.ts:30` | Nenhum fluxo lê; o literal de sabores do texto do plano 4 foi removido na PAMP-297 |

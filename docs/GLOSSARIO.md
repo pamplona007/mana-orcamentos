@@ -81,7 +81,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Cento extra** | Opcional: cada cento de salgados adicional (padrão R$ 75). Também só textual. |
 | **Quitação** | Regra do PDF: pagamento integral deve ser quitado 1 dia antes do evento. Não é validado pelo app. |
 | **Hora extra** | Regra do PDF: evento que passa das 22h pode ter acréscimo. Não é calculado pelo app (não há horário do evento). |
-| **Condição de pagamento** | Frase que resume a forma escolhida ("à vista no Pix" ou "parcelado em 10x no cartão"). A frase **não exibe valor**: "à vista" descreve o total (que já é o valor à vista) e o valor parcelado é informado pelo atendente. Usada como `{condicao}` na mensagem. |
+| **Condição de pagamento** | Frase que resume a forma escolhida ("à vista no Pix" ou "parcelado em 10x no cartão"). A frase **não exibe valor** por si só: "à vista" descreve o total (que já é o valor à vista) e o valor parcelado é informado pelo atendente. No WhatsApp da Ilha e no reenvio pelo Histórico, a frase sai seguida do total à vista ("· total à vista a partir de R$ X"). Usada como `{condicao}` na mensagem. |
 
 ## 5. Cardápio e produto
 

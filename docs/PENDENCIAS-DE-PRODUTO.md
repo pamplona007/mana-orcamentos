@@ -143,7 +143,7 @@ confirmação do cliente registrada. · **Dono:** Lucas Pamplona (decidido em 20
 
 **Contexto (estado à época da PAMP-267).** A tela de Configurações tinha 8 campos de preço
 (4 planos × parcelado/à vista, `src/components/SettingsPrecos/index.tsx:14-57`). Só
-`parcelado` entrava no cálculo (`src/utils/calculo.ts:46,83`); `avista` era ignorado, e o
+`parcelado` entrava no cálculo (`src/utils/calculo.ts:47,84`); `avista` era ignorado, e o
 app derivava o à vista aplicando o percentual de desconto ao total (`§9`). Os valores
 "à vista" de `src/services/planos.ts` (R$ 99,90 / 55,92 / 49,92 / 66,67) também não eram
 usados e nem correspondiam a 15% exatos.
@@ -198,7 +198,7 @@ comportamento vigente já é esse. · **Dono:** Lucas Pamplona (decidido em 2026
 ## 4. Deslocamento somado a todos os planos — `bloqueante`
 
 **Contexto.** `valorDeslocamento` entra na base de todos os planos
-(`src/utils/calculo.ts:71-75`) e antes do desconto. O PDF declara que o deslocamento está
+(`src/utils/calculo.ts:61-62`) e antes do desconto. O PDF declara que o deslocamento está
 "já incluído nos valores abaixo" (`src/pdf/pages/PageComparativo.tsx:50-54`). Não há
 cobrança por km nem limite aplicado.
 
@@ -314,7 +314,7 @@ de sabores cadastrados": o número exibido passa a vir **sempre** do cardápio c
 
 **Contexto.** Só existe como frase no PDF (`src/pdf/pages/PageCondicoes.tsx:68`). O app não
 tem campo de horário do evento, não calcula adicional e `BATE_LIMITE_HORAS = 22`
-(`src/services/precos.ts:24`) não é usado em nenhum cálculo.
+(`src/services/precos.ts:22`) não é usado em nenhum cálculo.
 
 **Opções.**
 1. Manter apenas informativo (texto no PDF), sem cálculo.
@@ -358,7 +358,8 @@ informativo.": a frase no PDF continua como está, sem validação de data nem b
 (`src/pdf/pages/PageCardapio.tsx:82-90`), configuráveis
 (`src/components/SettingsAdicionais/index.tsx:34-57`), mas **não há toggle no
 Editor** e **nunca entram em nenhum total** (`calcularTotais` não os conhece). O PDF
-chega a dizer que adicionais não estão incluídos (`src/pdf/pages/PageUnidade.tsx:124`).
+chega a dizer que adicionais não estão incluídos (`src/pdf/utils.ts:103`, renderizado em
+`src/pdf/pages/PageUnidade.tsx:117`).
 
 **Opções.**
 1. Manter como catálogo informativo (cliente escolhe à parte, fora do total).
@@ -412,12 +413,13 @@ vendedor digita. **Sem mudança de fórmula**; a limpeza dos literais "25 km" du
 ## 13. Três mensagens de WhatsApp divergentes — `resolvido` (PAMP-232)
 
 **Contexto.** Preview (`src/hooks/useRodizioAcoes.ts`, `src/hooks/useIlhaAcoes.ts`), Histórico
-(`src/pages/History/index.tsx:66-79`) e o preview das Configurações
+(`src/pages/History/index.tsx:116-129`) e o preview das Configurações
 (`src/components/SettingsMensagem/index.tsx:29-40`) usam a mesma dupla canônica
 `condicaoPagamento` + `mensagemWhatsApp`; o número de parcelas do texto vem de
 `config.pdf.adicionais`. A única diferença entre Preview e Histórico é explícita: o
-Histórico concatena "· total a partir de R$ X" ao texto, como parâmetro de exibição — não
-como uma segunda implementação.
+Histórico concatena "· total à vista a partir de R$ X" ao texto, como parâmetro de exibição
+— não como uma segunda implementação. Desde a PAMP-334 o Preview da Ilha usa o mesmo
+rótulo (`condicaoComTotalAvista`), para o total não ser lido como o parcelado.
 
 **Opções.**
 1. Uma única função `montarMensagemWhatsApp(...)` usada pelas três telas, derivando
@@ -535,6 +537,38 @@ opção 3 é inaceitável por perder configuração do cliente.
 
 **Status:** pendência aberta — o nome está mantido de propósito desde a PAMP-330 · **Dono:**
 time de frontend, em issue própria.
+
+---
+
+## 18. Arredondamento do rodízio: subtotal cru e desconto percentual em ponto flutuante — `decisão pendente` (PAMP-334)
+
+**Contexto.** Desde a PAMP-334, `calcularTotais` arredonda `descontoAplicado` e `total` a
+centavos com `arredondarCentavos` (`src/utils/money.ts:24-26`), pela representação decimal:
+meio centavo sobe, como o `formatBRL` exibe. Ficaram de fora duas coisas, de propósito:
+
+- **`subtotal` continua cru** (`calcularSubtotal`, `src/utils/calculo.ts:29-51`). Ele não
+  aparece em nenhuma tela, mas arredondá-lo antes do desconto muda valores visíveis com os
+  preços de fábrica: 62 de 7.680 combinações (4 planos × 40 adultos × 4 faixas de criança
+  5–9 × 6 descontos percentuais × 2 deslocamentos). Exemplo: Livre s/ bebida, 1 adulto +
+  1 criança 5–9, 12,5%. Sem arredondar o subtotal, o desconto sai R$ 11,02 e o total
+  R$ 77,18; arredondando, o desconto sai R$ 11,03 e o total R$ 77,17 (o exato é 11,025).
+- **Desconto percentual ainda arredonda em ponto flutuante** (`calcularDesconto`,
+  `src/utils/calculo.ts:81-88`, ramo percentual em `:85`), como antes da PAMP-334. Num meio
+  centavo, o desconto pode sair 1 centavo abaixo do meio para cima: 15% de R$ 3.529,50 dá
+  R$ 529,42, e o exato (529,425) arredondado é R$ 529,43. Na grade de teste (10 preços × 40
+  adultos × 3 faixas de criança × 2 deslocamentos × 12 descontos = 28.800 combinações),
+  174 ficam 1 centavo abaixo, todas com desconto percentual.
+
+**Opções.**
+1. Manter como está: o total exibido bate com o `main` nos preços de fábrica, e o resíduo
+   fica documentado.
+2. Arredondar o `subtotal` e o desconto percentual com `arredondarCentavos`: corrige o
+   resíduo, mas muda o desconto e o total exibidos nas 62 combinações acima.
+
+**Recomendação.** Decidir antes de mudar. Sem decisão, fica a opção 1, que é o que está no
+código.
+
+**Status:** pendência aberta, sem mudança de código. **Dono:** Lucas Pamplona.
 
 ---
 
