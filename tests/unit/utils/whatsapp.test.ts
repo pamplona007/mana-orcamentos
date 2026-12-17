@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { condicaoPagamento, linkWhatsApp, mensagemWhatsApp } from '@/utils/whatsapp'
+import {
+  condicaoComTotalAvista,
+  condicaoPagamento,
+  linkWhatsApp,
+  mensagemWhatsApp,
+} from '@/utils/whatsapp'
+import { formatBRL } from '@/utils/money'
 
 const template =
   'Oi{nome},\n\nSegue o orçamento da {empresa} para o evento{deData}{emCidade}.\nCondição: {condicao}.\nVálido por {validadeHoras}h.'
@@ -57,6 +63,22 @@ describe('condicaoPagamento', () => {
 
   it('deriva o número de parcelas do cartão da config', () => {
     expect(condicaoPagamento('parcelado', 6)).toBe('parcelado em 6x no cartão')
+  })
+})
+
+describe('condicaoComTotalAvista', () => {
+  // PAMP-334: o total que segue a condição é o à vista. Sem o rótulo, o cliente
+  // lê o valor como o total parcelado, que o atendente informa à parte.
+  it('rotula o total como à vista, junto da condição', () => {
+    const texto = condicaoComTotalAvista('parcelado em 10x no cartão', 760)
+    expect(texto).toBe(
+      `parcelado em 10x no cartão · total à vista a partir de ${formatBRL(760)}`,
+    )
+  })
+
+  it('no Pix sai como "à vista no Pix · total à vista a partir de R$ X"', () => {
+    const texto = condicaoComTotalAvista(condicaoPagamento('pix', 10), 760)
+    expect(texto).toBe(`à vista no Pix · total à vista a partir de ${formatBRL(760)}`)
   })
 })
 

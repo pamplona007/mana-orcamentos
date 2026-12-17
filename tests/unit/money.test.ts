@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import {
+  arredondarCentavos,
   formatBRL,
   formatBRLCompact,
   formatCentavos,
@@ -54,5 +55,21 @@ describe('parseBRL', () => {
   // Regressão (PAMP-232 #3): texto inválido não pode virar "R$ 0,00".
   it('devolve null para string inválida', () => {
     expect(parseBRL('abc')).toBeNull()
+  })
+})
+
+describe('arredondarCentavos', () => {
+  // PAMP-334: meio centavo sobe, como o formatBRL exibe. Math.round(x * 100)
+  // derruba 264,715 para 264,71 por causa do ponto flutuante.
+  it('arredonda meio centavo para cima, como o valor exibido', () => {
+    expect(arredondarCentavos(264.715)).toBe(264.72)
+    expect(arredondarCentavos(1.005)).toBe(1.01)
+    expect(arredondarCentavos(0.285)).toBe(0.29)
+  })
+
+  it('mantém valores já em centavos e sem ruído de ponto flutuante', () => {
+    expect(arredondarCentavos(176.39999999999998)).toBe(176.4)
+    expect(arredondarCentavos(259.57000000000005)).toBe(259.57)
+    expect(arredondarCentavos(0)).toBe(0)
   })
 })
