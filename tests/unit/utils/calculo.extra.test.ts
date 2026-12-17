@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { calcularSubtotal, calcularTotais } from '@/utils/calculo'
 import type { ConfigPdfPrecos } from '@/types/config'
+import type { Desconto } from '@/types/orcamento'
 import { PRECOS_PLANOS } from '@/services/precos'
 import { makeConfig, makeState } from '../../helpers'
 
@@ -205,6 +206,70 @@ describe('calcularTotais: valor à vista direto', () => {
       expect(t.descontoAplicado).toBeCloseTo((t.subtotal + 150) * 0.05, 2)
       expect(t.total).toBeCloseTo(t.subtotal + 150 - t.descontoAplicado, 2)
       expect(t.totalAvista).toBe(t.total)
+    }
+  })
+})
+
+describe('calcularTotais: arredondamento a centavos', () => {
+  // PAMP-334: sem o desconto à vista, o total do rodízio deixou de passar por
+  // arredondamento. Um adulto + uma criança 5-9 no Premium dá 1,5 × 117,60 e
+  // grava 176,39999999999998 no snapshot.
+  it('entrega o total à vista já em centavos', () => {
+    const t = calcularTotais(
+      'premium',
+      makeState({ convidados: { adultos: 1, criancas0a4: 0, criancas5a9: 1 } }),
+    )
+    expect(t.totalAvista).toBe(176.4)
+  })
+
+  // Preço de centavo ímpar: 2,5 pessoas × 117,65 = 294,125; desconto de 10% =
+  // 29,41; total exato 264,715. O total precisa sair 264,72, como o main exibia.
+  it('arredonda meio centavo do total como o valor exibido', () => {
+    const cfg = makeConfig()
+    const precos = {
+      ...cfg.pdf.precos,
+      premium: { parcelado: 117.65 },
+    }
+    const t = calcularTotais(
+      'premium',
+      makeState({
+        convidados: { adultos: 2, criancas0a4: 0, criancas5a9: 1 },
+        desconto: { tipo: 'percentual', valor: 10 },
+      }),
+      { precos },
+    )
+    expect(t.descontoAplicado).toBe(29.41)
+    expect(t.totalAvista).toBe(264.72)
+  })
+
+  it('mantém desconto e total à vista em centavos para combinações representativas', () => {
+    const centavos = (n: number) => Math.round(n * 100) / 100
+    const descontos: Desconto[] = [
+      { tipo: 'nenhum', valor: 0 },
+      { tipo: 'percentual', valor: 10 },
+      { tipo: 'percentual', valor: 12.5 },
+      { tipo: 'percentual', valor: 33.3 },
+      { tipo: 'absoluto', valor: 10.01 },
+    ]
+    for (const plano of ['premium', 'livre-bebida', 'livre-sem-bebida', 'unidade'] as const) {
+      for (let adultos = 1; adultos <= 40; adultos++) {
+        for (const criancas5a9 of [0, 1, 3]) {
+          for (const desconto of descontos) {
+            for (const valorDeslocamento of [0, 150]) {
+              const t = calcularTotais(
+                plano,
+                makeState({
+                  convidados: { adultos, criancas0a4: 0, criancas5a9 },
+                  desconto,
+                  deslocamento: { ativo: valorDeslocamento > 0, valor: valorDeslocamento },
+                }),
+              )
+              expect(t.totalAvista).toBe(centavos(t.totalAvista))
+              expect(t.descontoAplicado).toBe(centavos(t.descontoAplicado))
+            }
+          }
+        }
+      }
     }
   })
 })

@@ -10,6 +10,7 @@ vi.mock('@/services/firestoreOrcamentos', async () => {
 import { History } from '@/pages/History'
 import { calcularTotais } from '@/utils/calculo'
 import { calcularTotaisIlha } from '@/utils/calculoIlha'
+import { formatBRL } from '@/utils/money'
 import type { OrcamentoSalvoIlha, OrcamentoSalvoRodizio } from '@/services/orcamentos'
 import { makeConfig, makeIlhaState, makeOrcamento, makeState, renderWithProviders } from '../../helpers'
 import { resetFakeOrcamentos, semearFake } from '../../helpers/fakeOrcamentos'
@@ -139,5 +140,23 @@ describe('History — filtro por tipo', () => {
     )
 
     await waitFor(() => expect(screen.getByTestId('rota')).toHaveTextContent('/rodizio/preview'))
+  })
+})
+
+describe('History — reenvio pelo WhatsApp da Ilha', () => {
+  it('rotula o total do reenvio da Ilha como à vista', async () => {
+    const user = userEvent.setup()
+    const abrir = vi.spyOn(window, 'open').mockReturnValue(null)
+    const orcamento = semearIlha('Ana Ilha', 'i1')
+    montar('ilha')
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Reenviar para Ana Ilha no WhatsApp' }),
+    )
+
+    const url = new URL(String(abrir.mock.calls[0]?.[0]))
+    const texto = url.searchParams.get('text') ?? ''
+    expect(texto).toContain(`total à vista a partir de ${formatBRL(orcamento.totais.totalAvista)}`)
+    expect(texto).not.toMatch(/total a partir de/)
   })
 })

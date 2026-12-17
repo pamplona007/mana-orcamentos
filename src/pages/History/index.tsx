@@ -6,9 +6,13 @@ import { useDuplicarOrcamento, useOrcamentos, useRemoverOrcamento } from '@/hook
 import { useOrcamento } from '@/hooks/useOrcamento'
 import { useIlha } from '@/hooks/useIlha'
 import { useConfig } from '@/hooks/useConfig'
-import { formatBRL } from '@/utils/money'
 import { formatarData, formatarMes } from '@/utils/datas'
-import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
+import {
+  condicaoComTotalAvista,
+  condicaoPagamento,
+  mensagemWhatsApp,
+  linkWhatsApp,
+} from '@/utils/whatsapp'
 import { totalAvistaDoOrcamento } from '@/utils/historico'
 import { HistoryHeader } from '@/components/HistoryHeader'
 import { HistoryItem } from '@/components/HistoryItem'
@@ -118,7 +122,7 @@ export function History({ tipo }: HistoryProps = {}) {
       empresa: config.empresa.nomeFantasia,
       data: o.evento.data ? formatarData(o.evento.data) : '',
       cidade: o.evento.cidadeBairro,
-      condicao: `${condicao} · total a partir de ${formatBRL(total)}`,
+      condicao: condicaoComTotalAvista(condicao, total),
       validadeHoras: config.validade.horas,
     })
     window.open(linkWhatsApp(texto, o.cliente.whatsapp), '_blank', 'noopener,noreferrer')

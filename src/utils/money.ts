@@ -16,6 +16,15 @@ export function formatBRLCompact(value: number): string {
   }).format(value)
 }
 
+/**
+ * Arredonda a centavos pela representação decimal, não pelo ponto flutuante:
+ * 264,715 vira 264,72, como o formatBRL exibe. Math.round(x * 100) derruba o
+ * meio centavo quando o produto cai em 26471,4999….
+ */
+export function arredondarCentavos(value: number): number {
+  return Math.round(Number((value * 100).toPrecision(15))) / 100
+}
+
 export function formatCentavos(value: number): string {
   const totalCentavos = Math.round(value * 100)
   const sinal = totalCentavos < 0 ? '-' : ''

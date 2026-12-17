@@ -6,9 +6,13 @@ import { useConfigParaPdfIlha } from '@/hooks/useConfigParaPdfIlha'
 import { useSalvarOrcamento } from '@/hooks/useOrcamentos'
 import { dataValidade } from '@/utils/validade'
 import { assinaturaIlha, verificarDownload } from '@/utils/orcamento'
-import { condicaoPagamento, mensagemWhatsApp, linkWhatsApp } from '@/utils/whatsapp'
+import {
+  condicaoComTotalAvista,
+  condicaoPagamento,
+  mensagemWhatsApp,
+  linkWhatsApp,
+} from '@/utils/whatsapp'
 import { formatarData } from '@/utils/datas'
-import { formatBRL } from '@/utils/money'
 import type { OrcamentoSalvoIlha } from '@/services/orcamentos'
 import type { AppShellCtx } from '@/components/AppShell'
 import type { Config } from '@/types/config'
@@ -56,7 +60,7 @@ export function useIlhaAcoes(): AcoesIlha {
         nome: state.cliente.nome,
         data: formatarData(state.evento.data),
         cidade: state.evento.cidadeBairro,
-        condicao: `${condicao} · total a partir de ${formatBRL(totais.totalAvista)}`,
+        condicao: condicaoComTotalAvista(condicao, totais.totalAvista),
         empresa: config.empresa.nomeFantasia,
         validadeHoras: config.validade.horas,
       }),

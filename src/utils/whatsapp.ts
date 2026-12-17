@@ -1,4 +1,5 @@
 import type { Pagamento } from '@/types/orcamento'
+import { formatBRL } from './money'
 
 /**
  * Fonte única da frase de condição de pagamento usada no WhatsApp. Deriva o
@@ -10,6 +11,15 @@ export function condicaoPagamento(pagamento: Pagamento, parcelas: number): strin
     return 'à vista no Pix'
   }
   return `parcelado em ${parcelas}x no cartão`
+}
+
+/**
+ * Condição de pagamento seguida do total à vista, usada no WhatsApp da Ilha e
+ * no reenvio pelo Histórico. O rótulo diz que o valor é à vista, para o
+ * cliente não ler o total como o parcelado, que o atendente informa à parte.
+ */
+export function condicaoComTotalAvista(condicao: string, totalAvista: number): string {
+  return `${condicao} · total à vista a partir de ${formatBRL(totalAvista)}`
 }
 
 export type DadosMensagemWhatsApp = {
