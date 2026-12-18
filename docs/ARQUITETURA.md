@@ -137,6 +137,7 @@ As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e
 |---|---|
 | `src/services/precos.ts` | **Origem única dos números comerciais** (preços, adicionais, parcelas, limite de km e fator de pizzas): `PRECOS_PLANOS` (4 planos × `parcelado` — nome legado; o valor é o preço à vista), `PRECOS_ILHA` (itens, deslocamento e pacotes do segundo tipo), `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA`, `PARCELAS`, `LIMITE_KM_DESLOCAMENTO`, `BATE_LIMITE_HORAS` e `PIZZAS_POR_CONVIDADO`. |
 | `src/services/ilha.ts` | Catálogo do tipo Ilha: `ITENS_ILHA` (rótulos, descrições, unidade e grupo), `PACOTES_ILHA` (composição e imagem temporária), `REGIOES_ILHA`, `ILHA_VAZIA`, `precoItemIlha` e `normalizarIlha` (leitura tolerante de documentos antigos/parciais). |
+| `src/services/ilhaCatalogo.ts` | Apresentação compartilhada do catálogo da Ilha: `GRUPOS_ILHA` (títulos dos grupos), `precoTextoItemIlha` (preço com unidade), `regraBebidaLivreTexto` (até o mínimo de convidados e o adicional por convidado da bebida livre), `linhasDeslocamentoIlha` (valor por região) e `NOTA_DESLOCAMENTO_ILHA`. Usado pelo catálogo da Ilha e pela página do plano 4. |
 | `src/services/planos.ts` | Os quatro planos: id, nome, tagline, descrição, ícone, cor, preços de tabela **à vista** (derivados de `precos.ts`; os campos mantêm o nome legado `precoPessoaParcelado`/`precoPizzaParcelado`), inclusos e (no Premium) destaques. Também exporta `PLANO_POR_ID`, `descricaoDeslocamento` (texto do toggle derivado de `config.pdf.adicionais.limiteKmDeslocamento`) e `OPCIONAIS` (rótulos e descrições exibidos no Editor; o valor do deslocamento vem da config). O bônus de deslocamento é **global**, não é campo do plano. |
 | `src/services/cardapio.ts` | **Origem única dos sabores**: `SABORES` (21 salgados, 6 doces e 8 premium) e as listas derivadas `SABORES_SALGADOS`, `SABORES_DOCES` e `SABORES_PREMIUM`. Consumido pelo PDF e por `planos.ts`. |
 
@@ -160,7 +161,7 @@ Os preços **efetivos** vêm de `Config.pdf.precos`; os valores de `planos.ts` s
 |---|---|
 | `src/pdf/fonts.ts` | Registra Fraunces e Inter para o react-pdf e o callback de hifenização; aplica a correção do fontkit (`src/pdf/assets/fontkit.ts`). As fontes são empacotadas do bundle (`src/pdf/assets/fonts/index.ts`, `.ttf?inline`), não de `public/`. |
 | `src/pdf/styles.ts` | Tokens de cor (`PDF_COLORS`, `PRINT_COLORS`) e `StyleSheet` por tema (`PDF_THEME` colorido, `PRINT_THEME` P&B). |
-| `src/pdf/utils.ts` | Helpers do PDF: `PLANO_TOTAL_KEY` (`:10-15`), `contarSabores`, `pessoasPorPizzaTexto`, `linhaDesconto`, `textoBonusDeslocamento`, `resumoUnidade` (`:68-79`), `textoCondicaoReserva`, `textoCalculoUnidade`, `pdfFormatBRL` (`:51-54`, monta `cifrao`/`inteiro`/`centavos` a partir de `formatBRLCompact`) e `pdfData` (`:8`, reexporta `formatarData` de `src/utils/datas.ts`). |
+| `src/pdf/utils.ts` | Helpers do PDF: `PLANO_TOTAL_KEY` (`:10-15`), `contarSabores`, `linhaDesconto`, `textoBonusDeslocamento`, `textoCondicaoReserva`, `pdfFormatBRL` (`:51-54`, monta `cifrao`/`inteiro`/`centavos` a partir de `formatBRLCompact`) e `pdfData` (`:8`, reexporta `formatarData` de `src/utils/datas.ts`). |
 | `src/pdf/OrcamentoPDF.tsx` | Documento colorido: Capa → Cardápio → Comparativo → Unidade → Condições. |
 | `src/pdf/OrcamentoPDFPrint.tsx` | Documento P&B: as **mesmas** páginas, recebendo `theme={PRINT_THEME}`. |
 | `src/pdf/OrcamentoIlhaPDF.tsx` / `OrcamentoIlhaPDFPrint.tsx` | Documento próprio do tipo Ilha: Capa → Tabela de itens contratados (itens + pacotes) → Catálogo de itens → Catálogo de pacotes (todos, com contratados destacados) → Condições (página compartilhada). Variante P&B recebe `PRINT_THEME`. |
@@ -220,7 +221,7 @@ Os tipos são a única fonte de verdade dos contratos. A validação em runtime 
 | Caminho | Conteúdo |
 |---|---|
 | `tests/setup.ts` | Importa `@testing-library/jest-dom/vitest`. |
-| `tests/unit/` | **65 arquivos / 622 casos** com Vitest: domínio (`money`, `calculo`, `calculoIlha`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `orcamentosTipo`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`, incluindo `Ilha` e `HistoryIlha`), providers (`contexts/`), registros (`config/navigation`, `config/redirects`), além do smoke de `App` e do teste de estrutura. |
+| `tests/unit/` | **67 arquivos / 625 casos** com Vitest: domínio (`money`, `calculo`, `calculoIlha`, `convidados`, `validade`, `datas`, `orcamento`, `whatsapp`), serviços (`config`, `orcamentos`, `orcamentosTipo`, `planos`, `firestoreOrcamentos`), schemas, PDF (`consistencia`, `pdfFonts`), componentes (`components/`, incluindo `AreaShell`, `AppShell` e o menu responsivo), páginas (`pages/`, incluindo `Ilha` e `HistoryIlha`), providers (`contexts/`), registros (`config/navigation`, `config/redirects`), além do smoke de `App` e do teste de estrutura. |
 | `e2e/` | Specs Playwright do fluxo do atendente: `auth.spec.ts`, `editor.spec.ts`, `preview.spec.ts`, `history.spec.ts`, `required-fields.spec.ts`, `theme.spec.ts`, `mobile.spec.ts`, `navigation.spec.ts` (área aninhada, sidebar desktop, drawer em 900px, breakpoint 1024/1180 e URLs antigas), `ilha.spec.ts` (fluxo completo do segundo tipo + redirecionamentos legados), `pacotesImagens.spec.ts` (upload/remoção das imagens dos pacotes no Storage stub) e `helpers.ts`. |
 | `vitest.config.ts` | Configuração do Vitest: `jsdom`, setup, `include: tests/**`, `exclude: e2e/` e cobertura v8 com limiares por área. |
 | `playwright.config.ts` | Configuração do E2E: `testDir: e2e/`, porta 5180 (ou `PLAYWRIGHT_PORT`), Chromium, trace/screenshot em falha e `webServer` próprio. |
@@ -306,9 +307,9 @@ Lista de problemas **já verificados** no código atual. Não é backlog deste d
 4. ✅ **Resolvido no estágio 5 (PAMP-242).** Os `.ttf` saíram de `public/fonts/` e são empacotados de `src/pdf/assets/fonts/`; `public/fonts/` só tem `.woff2` para a web.
 5. ✅ **Resolvido no estágio 5.** A matriz de pesos foi alinhada (Fraunces 400 normal/itálico e 700 normal/itálico no PDF).
 6. ✅ **Resolvido no estágio 5.** A correção do fontkit agora existe como código (`src/pdf/assets/fontkit.ts`) e é aplicada em `src/pdf/fonts.ts`.
-7. **PDF do plano "Por unidade".** ✅ Resolvido na PAMP-267: `PageUnidade` usa `resumoUnidade` (`src/pdf/utils.ts`), com pizzas de `totais.unidade.pizzas`, adultos equivalentes e preço de `config.pdf.precos.unidade`.
+7. **PDF do plano "Por unidade".** ✅ Na PAMP-339 a página virou amostra da tabela de preços por item (`PageUnidade` usa os helpers de `src/services/ilhaCatalogo.ts`, o mesmo catálogo da Ilha), sem total nem pizzas estimadas.
 8. ✅ **Resolvido no estágio 10 (PAMP-232).** `PLANO_TOTAL_KEY` vive em `src/pdf/utils.ts` e mapeia `unidade → 'unidade'`.
-9. **Copy do PDF divergente dos números do app.** ✅ Contagem de sabores e "1 pizza a cada X" derivam das listas/config (`contarSabores`, `pessoasPorPizzaTexto` em `src/pdf/utils.ts`). ✅ "30% no Pix" resolvido: `textoCondicaoReserva` separa o sinal de 30% da condição à vista; o desconto à vista saiu do app na PAMP-330.
+9. **Copy do PDF divergente dos números do app.** ✅ Contagem de sabores derivada das listas/config (`contarSabores` em `src/pdf/utils.ts`); a frase "1 pizza a cada X" saiu com `pessoasPorPizzaTexto` na PAMP-339. ✅ "30% no Pix" resolvido: `textoCondicaoReserva` separa o sinal de 30% da condição à vista; o desconto à vista saiu do app na PAMP-330.
 
 ### Cálculo e dinheiro
 

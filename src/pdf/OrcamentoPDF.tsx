@@ -21,7 +21,7 @@ export function OrcamentoPDF({ orcamento, totais, validadeISO, config }: Orcamen
       <PageCapa orcamento={orcamento} totais={totais} validadeISO={validadeISO} config={config} />
       <PageCardapio orcamento={orcamento} totais={totais} validadeISO={validadeISO} config={config} />
       <PageComparativo orcamento={orcamento} totais={totais} validadeISO={validadeISO} config={config} />
-      <PageUnidade orcamento={orcamento} totais={totais} validadeISO={validadeISO} config={config} />
+      <PageUnidade config={config} />
       <PageCondicoes orcamento={orcamento} totais={totais} validadeISO={validadeISO} config={config} />
     </Document>
   )

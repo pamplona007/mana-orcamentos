@@ -4,31 +4,23 @@ import { useIlha } from '@/hooks/useIlha'
 import { useConfig } from '@/hooks/useConfig'
 import { EditorSection } from '@/components/EditorSection'
 import { NumberStepper } from '@/components/NumberStepper'
-import {
-  PACOTES_ILHA,
-  REGIOES_ILHA,
-  itensPorGrupo,
-  precoItemIlha,
-  type IlhaItemDef,
-} from '@/services/ilha'
+import { PACOTES_ILHA, REGIOES_ILHA, itensPorGrupo, type IlhaItemDef } from '@/services/ilha'
+import { precoTextoItemIlha, regraBebidaLivreTexto } from '@/services/ilhaCatalogo'
 import { resolverImagemPacote } from '@/services/ilhaImagens'
 import { formatBRL } from '@/utils/money'
 import type { IlhaPacoteId } from '@/types/orcamento'
 import styles from './catalogo.module.scss'
 
-function ItemRow({ item, preco }: { item: IlhaItemDef; preco: number }) {
+function ItemRow({ item, precoTexto }: { item: IlhaItemDef; precoTexto: string }) {
   const { state, setItemQtd } = useIlha()
   const quantidade = state.ilha.itens[item.id]
-  const unidade = item.id === 'bebidaLivre' ? 'convidado' : item.unidade
 
   return (
     <div className={styles.row}>
       <div className={styles.rowInfo}>
         <span className={styles.rowTitulo}>{item.rotulo}</span>
         <span className={styles.rowDescricao}>{item.descricao}</span>
-        <span className={styles.rowPreco}>
-          {formatBRL(preco)} / {unidade}
-        </span>
+        <span className={styles.rowPreco}>{precoTexto}</span>
       </div>
       <NumberStepper
         value={quantidade}
@@ -46,7 +38,11 @@ function ItensGrupo({ grupo }: { grupo: 'principais' | 'bebidas' | 'equipe' }) {
   return (
     <>
       {itens.map((item) => (
-        <ItemRow key={item.id} item={item} preco={precoItemIlha(item.id, config.pdf.ilha.itens)} />
+        <ItemRow
+          key={item.id}
+          item={item}
+          precoTexto={precoTextoItemIlha(item, config.pdf.ilha.itens)}
+        />
       ))}
     </>
   )
@@ -128,12 +124,13 @@ function RegiaoDeslocamento() {
 }
 
 export function IlhaCatalogo() {
+  const { config } = useConfig()
   return (
     <>
       <EditorSection title="Itens do orçamento" ariaLabel="Itens do orçamento">
         <p className={styles.ajuda}>
           Monte o evento item a item. A quantidade de &quot;bebida livre&quot; é o número de
-          convidados (mínimo de 20, com piso de {formatBRL(300)}).
+          convidados. {regraBebidaLivreTexto(config.pdf.ilha.itens)}
         </p>
         <div className={styles.lista}>
           <ItensGrupo grupo="principais" />

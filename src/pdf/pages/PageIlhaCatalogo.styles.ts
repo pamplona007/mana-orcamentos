@@ -91,7 +91,7 @@ function makeStyles(theme: PdfTheme) {
       fontWeight: 600,
       color: theme.text,
       textAlign: 'right',
-      minWidth: 110,
+      width: 110,
     },
     priceUnit: {
       fontFamily: 'Inter',

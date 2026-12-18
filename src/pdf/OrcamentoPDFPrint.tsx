@@ -22,7 +22,7 @@ export function OrcamentoPDFPrint({ orcamento, totais, validadeISO, config }: Or
       <PageCapa orcamento={orcamento} totais={totais} validadeISO={validadeISO} config={config} theme={PRINT_THEME} />
       <PageCardapio orcamento={orcamento} totais={totais} validadeISO={validadeISO} config={config} theme={PRINT_THEME} />
       <PageComparativo orcamento={orcamento} totais={totais} validadeISO={validadeISO} config={config} theme={PRINT_THEME} />
-      <PageUnidade orcamento={orcamento} totais={totais} validadeISO={validadeISO} config={config} theme={PRINT_THEME} />
+      <PageUnidade config={config} theme={PRINT_THEME} />
       <PageCondicoes orcamento={orcamento} totais={totais} validadeISO={validadeISO} config={config} theme={PRINT_THEME} />
     </Document>
   )
