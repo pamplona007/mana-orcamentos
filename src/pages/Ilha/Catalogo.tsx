@@ -11,6 +11,7 @@ import {
   precoItemIlha,
   type IlhaItemDef,
 } from '@/services/ilha'
+import { regraBebidaLivreTexto } from '@/services/ilhaCatalogo'
 import { resolverImagemPacote } from '@/services/ilhaImagens'
 import { formatBRL } from '@/utils/money'
 import type { IlhaPacoteId } from '@/types/orcamento'
@@ -128,12 +129,13 @@ function RegiaoDeslocamento() {
 }
 
 export function IlhaCatalogo() {
+  const { config } = useConfig()
   return (
     <>
       <EditorSection title="Itens do orçamento" ariaLabel="Itens do orçamento">
         <p className={styles.ajuda}>
           Monte o evento item a item. A quantidade de &quot;bebida livre&quot; é o número de
-          convidados (mínimo de 20, com piso de {formatBRL(300)}).
+          convidados. {regraBebidaLivreTexto(config.pdf.ilha.itens)}
         </p>
         <div className={styles.lista}>
           <ItensGrupo grupo="principais" />

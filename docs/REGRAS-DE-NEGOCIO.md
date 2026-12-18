@@ -122,9 +122,8 @@ pizzasSugeridas = ceil(adultosEquivalentes × 0,6)
 
 **Exemplo:** 25 equivalentes → `ceil(25 × 0,6) = ceil(15) = 15` pizzas.
 
-A função só é usada em dois lugares que importam para dinheiro:
-`calcularSubtotal` do plano por unidade (`src/utils/calculo.ts:35-42`) e o PDF
-(`src/pdf/pages/PageUnidade.tsx:31`).
+A função é usada em `calcularSubtotal` do plano por unidade (`src/utils/calculo.ts`).
+Desde a PAMP-339 a página do plano 4 do PDF não mostra mais pizzas sugeridas nem total.
 
 ✅ **Fonte única desde o estágio 10 (PAMP-232):** o `GuestBreakdown` passou a chamar
 `calcularPizzasSugeridas`, sem repetir `Math.ceil(total * 0.6)`.
@@ -254,6 +253,8 @@ um **valor único digitado pelo vendedor**, somado a **todos os planos** e só q
 está ativo. Não há cálculo por km, e o bônus "até 25 km" (§15) é só promessa comercial. A
 pendência 4 está resolvida.
 
+⚠️ **Atualização PAMP-339:** a página do plano 4 do PDF não imprime mais o deslocamento do Editor. No lugar, mostra o valor por região da Ilha (Fortaleza/Messejana e Eusébio/Caucaia), cobrado uma vez por evento. Por isso o mesmo PDF do rodízio passa a trazer dois valores de deslocamento: o do Editor (página 3) e o da Ilha (página do plano 4). Decisão pendente com o Lucas (ver também o bloco de desconto em §8).
+
 ---
 
 ## 8. Desconto manual
@@ -284,6 +285,11 @@ se tipo == 'absoluto':
 o desconto vale para cada plano, e o PDF imprime a linha "Desconto negociado" no comparativo
 e na página do plano 4.
 
+⚠️ **Atualização PAMP-339:** a página do plano 4 virou amostra da tabela de preços por item
+(sem total) e deixou de imprimir o desconto negociado e o deslocamento do Editor (ver §7). O
+desconto continua impresso no comparativo e no cálculo do app. Decisão pendente com o Lucas:
+confirmar se a página do plano 4 pode omitir o desconto e o deslocamento.
+
 ✅ **Escopo confirmado pelo cliente em 2026-12-01** (PAMP-275 — "Mantemos como está"): o
 desconto manual vale para **todos os 4 planos** e é impresso em cada um deles. A pendência 3
 está resolvida.
@@ -304,8 +310,8 @@ totalAvista = total
   o campo `config.pdf.adicionais.descontoAvista`, o `applyDescontoAvista` e a constante
   `DESCONTO_AVISTA` saíram do código na PAMP-330.
 - A fonte do preço por pessoa/pizza é `config.pdf.precos[plano].parcelado` (nome legado;
-  o valor é à vista, §4). No plano 4, `resumoUnidade` (`src/pdf/utils.ts:68-79`) usa esse
-  preço como `precoPizzaAvista`.
+  o valor é à vista, §4). A página do plano 4 não imprime mais preço por pizza (PAMP-339);
+  a tabela usa os preços unitários da Ilha (`config.pdf.ilha.itens`).
 
 **Exemplos (25 adultos, preços padrão):** 2.940,00 → **2.940,00**; 1.650,00 →
 **1.650,00**; 1.177,50 → **1.177,50**.
@@ -466,16 +472,14 @@ Dois adicionais opcionais existem no cardápio:
   `src/services/precos.ts:16-17`.
 - Impressos no cardápio: `src/pdf/pages/PageCardapio.tsx:82-90`.
 - **Não existe toggle** no Editor para incluí-los (o Editor só tem deslocamento e desconto).
-- **Nunca são somados a nenhum total**: `calcularTotais` (`src/utils/calculo.ts:53-79`)
-  não os menciona. O PDF ainda diz "Adicionais opcionais não estão incluídos neste total"
-  (`textoCalculoUnidade`, `src/pdf/utils.ts:92-104`). O texto fecha com o total do
-  callout: informa o deslocamento e o desconto negociado quando existem.
+- **Nunca são somados a nenhum total**: `calcularTotais` (`src/utils/calculo.ts`)
+  não os menciona. Até a PAMP-339, a página do plano 4 do PDF dizia "Adicionais opcionais não estão incluídos neste
+  total"; a PAMP-339 removeu esse rodapé junto com o total da página.
 
 ✅ **Decisão do cliente em 2026-12-01** (PAMP-280 — "Vamos manter como catálogo informativo"):
 os adicionais continuam **fora de qualquer total** — o cliente escolhe à parte e o app não os
-soma. A pendência 11 está resolvida. Resíduo: o aviso "não estão incluídos neste total"
-aparece **só na página do plano 4**, não na página do cardápio — alinhamento de copy que fica
-para uma epic futura, junto com a decisão de somá-los.
+soma. A pendência 11 está resolvida. Resíduo: desde a PAMP-339 o aviso "não estão incluídos neste total" não aparece em nenhuma
+página do PDF. Se a copy voltar, ela entra junto com a decisão de somá-los, numa epic futura.
 
 ---
 
@@ -493,7 +497,7 @@ A lista canônica é `src/services/cardapio.ts:8-37` (`SABORES`), com as listas 
 |---|---|---|---|---|
 | Lista canônica | 21 | 6 | **27** | `src/services/cardapio.ts` |
 | Título do cardápio | — | — | derivado (`contarSabores`) | `src/pdf/pages/PageCardapio.tsx` |
-| Página do plano 4 | — | — | derivado (`contarSabores`) | `src/pdf/pages/PageUnidade.tsx` |
+| Página do plano 4 | — | — | não exibida (PAMP-339) | `src/pdf/pages/PageUnidade.tsx` |
 | `planos.ts` (inclusos) | — | — | placeholder substituído pela contagem real no PDF (`renderizarSabores`) | `src/services/planos.ts` |
 | Tela de Configurações (placeholders) | derivado | derivado | derivado | `src/components/SettingsCardapio` (`SABORES_SALGADOS.length` / `SABORES_DOCES.length`) |
 
@@ -524,16 +528,14 @@ dizem 12h/12 horas. Nenhum material remanescente fala em 48h.
 
 ### 17.3 Estimativa de pizza no plano 4
 
-✅ A relação "1 pizza a cada X pessoas" passou a ser derivada de `PIZZAS_POR_CONVIDADO`
-(`pessoasPorPizzaTexto` em `src/pdf/utils.ts`): **1,67**.
+⚠️ **Substituído na PAMP-339:** a página do plano 4 não estima mais pizzas nem total. Ela é
+uma amostra da tabela de preços por item (mesma da Ilha) e pede orçamento próprio para o plano 4.
+Os helpers `resumoUnidade`, `textoCalculoUnidade` e `pessoasPorPizzaTexto` foram removidos de
+`src/pdf/utils.ts`. A estimativa de pizzas do app (`calcularSubtotal`) continua valendo no
+Editor e no cálculo.
 
-✅ **Resolvido na PAMP-267:** `PageUnidade` usa `resumoUnidade` (`src/pdf/utils.ts`), que
-deriva as pizzas de `totais.unidade.pizzas` (equivalentes infantis) e o preço de
-`config.pdf.precos.unidade`. O texto mostra convidados brutos, adultos equivalentes e
-pizzas do mesmo cálculo que gera o total.
-
-**Exemplo:** 20 adultos + 10 crianças de 5–9 → 30 convidados, 25 equivalentes, **15
-pizzas** — texto e total concordam.
+**Exemplo** (cálculo do Editor, não impresso no PDF do plano 4): 20 adultos + 10 crianças de
+5–9 → 30 convidados, 25 equivalentes, **15 pizzas**.
 
 ---
 
