@@ -1,30 +1,19 @@
 import { Page, View, Text } from '@react-pdf/renderer'
 import { PDF_THEME, type PdfTheme } from '../styles'
-import { formatBRL } from '@/utils/money'
+import { itensPorGrupo } from '@/services/ilha'
 import {
-  itensPorGrupo,
-  precoItemIlha,
-  type GrupoIlha,
-  type IlhaItemDef,
-} from '@/services/ilha'
+  GRUPOS_ILHA,
+  NOTA_DESLOCAMENTO_ILHA,
+  linhasDeslocamentoIlha,
+  precoTextoItemIlha,
+  regraBebidaLivreTexto,
+} from '@/services/ilhaCatalogo'
 import { PAGE_ILHA_CATALOGO_STYLES } from './PageIlhaCatalogo.styles'
 import type { Config } from '@/types/config'
 
 export type PageIlhaCatalogoProps = {
   config: Config
   theme?: PdfTheme
-}
-
-const GRUPOS: { id: GrupoIlha; titulo: string }[] = [
-  { id: 'principais', titulo: 'Itens principais' },
-  { id: 'bebidas', titulo: 'Bebidas avulsas' },
-  { id: 'equipe', titulo: 'Equipe' },
-]
-
-function precoTexto(item: IlhaItemDef, config: Config): string {
-  const precos = config.pdf.ilha.itens
-  const valor = precoItemIlha(item.id, precos)
-  return `${formatBRL(valor)} / ${item.unidade}`
 }
 
 /**
@@ -49,7 +38,7 @@ export function PageIlhaCatalogo({ config, theme = PDF_THEME }: PageIlhaCatalogo
         </Text>
       </View>
 
-      {GRUPOS.map((grupo) => (
+      {GRUPOS_ILHA.map((grupo) => (
         <View key={grupo.id} style={styles.group}>
           <Text style={styles.groupTitle}>{grupo.titulo}</Text>
           {itensPorGrupo(grupo.id).map((item) => (
@@ -58,13 +47,10 @@ export function PageIlhaCatalogo({ config, theme = PDF_THEME }: PageIlhaCatalogo
                 <Text style={styles.itemTitle}>{item.rotulo}</Text>
                 <Text style={styles.itemDesc}>{item.descricao}</Text>
                 {item.id === 'bebidaLivre' ? (
-                  <Text style={styles.itemRule}>
-                    Mínimo de {precos.bebidaLivreMinimoConvidados} convidados · mínimo de{' '}
-                    {formatBRL(precos.bebidaLivreMinimo)}
-                  </Text>
+                  <Text style={styles.itemRule}>{regraBebidaLivreTexto(precos)}</Text>
                 ) : null}
               </View>
-              <Text style={styles.price}>{precoTexto(item, config)}</Text>
+              <Text style={styles.price}>{precoTextoItemIlha(item, precos)}</Text>
             </View>
           ))}
         </View>
@@ -72,19 +58,13 @@ export function PageIlhaCatalogo({ config, theme = PDF_THEME }: PageIlhaCatalogo
 
       <View style={styles.deslocamento}>
         <Text style={styles.groupTitle}>Deslocamento</Text>
-        <View style={styles.deslocRow}>
-          <Text style={styles.deslocLabel}>Fortaleza / Messejana</Text>
-          <Text style={styles.deslocValue}>
-            {formatBRL(config.pdf.ilha.deslocamento.fortaleza)}
-          </Text>
-        </View>
-        <View style={styles.deslocRow}>
-          <Text style={styles.deslocLabel}>Eusébio / Caucaia</Text>
-          <Text style={styles.deslocValue}>
-            {formatBRL(config.pdf.ilha.deslocamento.eusebio)}
-          </Text>
-        </View>
-        <Text style={styles.nota}>Cobrado uma vez por evento, cobrindo todo o serviço.</Text>
+        {linhasDeslocamentoIlha(config.pdf.ilha.deslocamento).map((linha) => (
+          <View key={linha.rotulo} style={styles.deslocRow}>
+            <Text style={styles.deslocLabel}>{linha.rotulo}</Text>
+            <Text style={styles.deslocValue}>{linha.texto}</Text>
+          </View>
+        ))}
+        <Text style={styles.nota}>{NOTA_DESLOCAMENTO_ILHA}</Text>
       </View>
 
       <Text style={styles.nota}>

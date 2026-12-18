@@ -31,8 +31,7 @@ export const ITENS_ILHA: readonly IlhaItemDef[] = [
   {
     id: 'bebidaLivre',
     rotulo: 'Bebida livre',
-    descricao:
-      'Refrigerante, suco e água. Mínimo de 20 convidados; a partir daí, cobrança por convidado com piso em reais.',
+    descricao: 'Refrigerante, suco e água à vontade.',
     unidade: 'convidado',
     grupo: 'principais',
   },
