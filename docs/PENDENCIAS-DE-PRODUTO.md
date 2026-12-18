@@ -99,8 +99,9 @@ aparece só na página do plano 4. Estão registradas no §24 de
 | 15 | Campos obrigatórios do orçamento | Editor / PDF | resolvido (PAMP-282: exigir nome, data e local) | — |
 | 16 | Grafia do badge do Premium: "evendos" (literal do cliente) × "eventos" | PDF / Planos | **aberta** — `bloqueante` (texto impresso no PDF) | Lucas Pamplona |
 | 17 | Chave persistida `config.pdf.precos[plano].parcelado` tem nome legado (o valor é à vista) | Config / Persistência | **aberta** — `melhoria` (exige migração) | Frontend |
+| 18 | Arredondamento do rodízio e da Ilha (subtotal cru e desconto percentual em ponto flutuante) | Cálculo | **aberta** — `decisão pendente` | Lucas Pamplona |
 
-> **Há dois itens abertos: o #16 (produto) e o #17 (técnico).** Os itens 1–15 foram
+> **Há três itens abertos: o #16 (produto), o #17 (técnico) e o #18 (decisão de arredondamento).** Os itens 1–15 foram
 > decididos em 2026-12-01; a coluna aponta a issue que fechou a decisão e, quando houve
 > mudança de código, a issue que a implementa.
 
@@ -143,7 +144,7 @@ confirmação do cliente registrada. · **Dono:** Lucas Pamplona (decidido em 20
 
 **Contexto (estado à época da PAMP-267).** A tela de Configurações tinha 8 campos de preço
 (4 planos × parcelado/à vista, `src/components/SettingsPrecos/index.tsx:14-57`). Só
-`parcelado` entrava no cálculo (`src/utils/calculo.ts:47,84`); `avista` era ignorado, e o
+`parcelado` entrava no cálculo (`src/utils/calculo.ts:47,67`); `avista` era ignorado, e o
 app derivava o à vista aplicando o percentual de desconto ao total (`§9`). Os valores
 "à vista" de `src/services/planos.ts` (R$ 99,90 / 55,92 / 49,92 / 66,67) também não eram
 usados e nem correspondiam a 15% exatos.
@@ -172,7 +173,7 @@ o nome por segurança — ver a pendência 17.
 
 **Contexto.** O Editor afirma que o desconto é "aplicado sobre o total de cada plano e aparece
 no PDF" (`src/components/EditorDesconto/index.tsx:28-29`). O código aplica o desconto a
-**todos os 4 planos** (`src/utils/calculo.ts:74-75`). Desde o estágio 10 (PAMP-232) o valor é
+**todos os 4 planos** (`src/utils/calculo.ts:64-65`). Desde o estágio 10 (PAMP-232) o valor é
 impresso no comparativo e na página do plano 4; o que ainda estava em aberto antes da decisão
 de 2026-12-01 era o **escopo comercial** (todos vs só Premium).
 
@@ -199,7 +200,7 @@ comportamento vigente já é esse. · **Dono:** Lucas Pamplona (decidido em 2026
 
 **Contexto.** `valorDeslocamento` entra na base de todos os planos
 (`src/utils/calculo.ts:61-62`) e antes do desconto. O PDF declara que o deslocamento está
-"já incluído nos valores abaixo" (`src/pdf/pages/PageComparativo.tsx:50-54`). Não há
+"já incluído nos valores abaixo" (`src/pdf/pages/PageComparativo.tsx:45-49`). Não há
 cobrança por km nem limite aplicado.
 
 **Opções.**
@@ -540,7 +541,7 @@ time de frontend, em issue própria.
 
 ---
 
-## 18. Arredondamento do rodízio: subtotal cru e desconto percentual em ponto flutuante — `decisão pendente` (PAMP-334)
+## 18. Arredondamento do rodízio e da Ilha: subtotal cru (rodízio) e desconto percentual em ponto flutuante — `decisão pendente` (PAMP-334)
 
 **Contexto.** Desde a PAMP-334, `calcularTotais` arredonda `descontoAplicado` e `total` a
 centavos com `arredondarCentavos` (`src/utils/money.ts:24-26`), pela representação decimal:
@@ -559,14 +560,29 @@ meio centavo sobe, como o `formatBRL` exibe. Ficaram de fora duas coisas, de pro
   adultos × 3 faixas de criança × 2 deslocamentos × 12 descontos = 28.800 combinações),
   174 ficam 1 centavo abaixo, todas com desconto percentual.
 
-**Opções.**
-1. Manter como está: o total exibido bate com o `main` nos preços de fábrica, e o resíduo
-   fica documentado.
-2. Arredondar o `subtotal` e o desconto percentual com `arredondarCentavos`: corrige o
-   resíduo, mas muda o desconto e o total exibidos nas 62 combinações acima.
+**A Ilha tem o mesmo resíduo no desconto percentual.** O motor da Ilha (`calcularTotaisIlha`,
+`src/utils/calculoIlha.ts`, independente do rodízio) calcula o desconto percentual com a mesma
+fórmula em ponto flutuante do rodízio (`src/utils/calculoIlha.ts:40`, igual a
+`src/utils/calculo.ts:85`). No rodízio, o `arredondarCentavos` de `src/utils/calculo.ts:64`
+envolve esse resultado e não corrige o resíduo. Com base de R$ 3.529,50 e 15%, a Ilha dá
+R$ 529,42 (o exato é 529,425). As linhas `src/utils/calculoIlha.ts:86` e `:88` usam
+`Math.round(x * 100) / 100` em vez de `arredondarCentavos`, mas, com valores já em centavos, dão
+o mesmo resultado: o resíduo vem só de `:40`. Não foi medido quantas combinações da Ilha
+mudariam com a correção.
 
-**Recomendação.** Decidir antes de mudar. Sem decisão, fica a opção 1, que é o que está no
-código.
+**Opções.**
+1. Manter como está nos dois motores: o total exibido bate com o `main` nos preços de fábrica,
+   e o resíduo fica documentado.
+2. Trocar o `Math.round` do ramo percentual do desconto (`src/utils/calculo.ts:85` e
+   `src/utils/calculoIlha.ts:40`) por `arredondarCentavos`, e arredondar o `subtotal` do rodízio
+   (`src/utils/calculo.ts:29-51`). Isso corrige o resíduo nos dois motores, mas muda o desconto e
+   o total exibidos: nas 62 combinações do subtotal (grade de 7.680) e nas 174 do desconto
+   percentual (grade de 28.800), medidas no rodízio. Na Ilha, o número de combinações afetadas
+   ainda não foi medido. Trocar `calculoIlha.ts:86` e `:88` por `arredondarCentavos` só
+   uniformiza o código, sem mudar valor com entradas em centavos.
+
+**Recomendação.** Decidir antes de mudar. Sem decisão, fica a opção 1 nos dois motores, que é o
+que está no código.
 
 **Status:** pendência aberta, sem mudança de código. **Dono:** Lucas Pamplona.
 

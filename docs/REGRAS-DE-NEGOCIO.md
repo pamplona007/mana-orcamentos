@@ -723,8 +723,8 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 | `dataValidade` (`src/utils/validade.ts`) | `criadoEm + horas` em tempo absoluto | **Não** (só teste) |
 
 - Dinheiro: `src/utils/money.ts:1-52`.
-- Datas/PDF: `src/pdf/utils.ts:9` (`pdfData`, que reexporta a mesma formatação por extenso de
-  `src/utils/datas.ts:11-21`) e `src/pdf/utils.ts:52-55` (`pdfFormatBRL`).
+- Datas/PDF: `src/pdf/utils.ts:8` (`pdfData`, que reexporta a mesma formatação por extenso de
+  `src/utils/datas.ts:11-21`) e `src/pdf/utils.ts:51-54` (`pdfFormatBRL`).
 - Observação: `formatarData` fixa meio-dia quando recebe data sem hora
   (`src/utils/datas.ts:13`), para evitar deslocamento de fuso.
 - Formatação de moeda: a Capa passou a usar `formatBRL` de `src/utils/money.ts` (antes refazia `toLocaleString` inline).
@@ -750,7 +750,7 @@ código defensivo, mas ficaram inalcançáveis pelo fluxo normal:
 
 > **Não é código morto:** `Plano.destaquesPremium` (`src/services/planos.ts:44,72-88`) é
 > **renderizado** no card do Premium no comparativo
-> (`src/pdf/pages/PageComparativo.tsx:65`). Só `saboresPremium` está morto.
+> (`src/pdf/pages/PageComparativo.tsx:63`). Só `saboresPremium` está morto.
 
 ### Divergências entre telas, cálculo e PDF
 
@@ -851,7 +851,7 @@ o cliente escolher tudo a partir de um único PDF.
 3. `deslocamento` por região, **uma vez por evento**: nenhuma R$ 0; Fortaleza/Messejana
    R$ 60; Eusébio/Caucaia R$ 100. Cobre itens e pacotes juntos (sem cobrança dupla).
 4. `base = subtotal + deslocamento` (deslocamento **antes** do desconto, como no rodízio).
-5. Desconto manual do editor (percentual 0–100 ou absoluto limitado à base): `total = max(0, base − desconto)`.
+5. Desconto manual do editor (percentual 0–100 ou absoluto limitado à base): `total = max(0, base − desconto)`. O desconto percentual tem o mesmo resíduo de ponto flutuante do rodízio (`src/utils/calculoIlha.ts:40`); ver pendência 18 em [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md).
 6. **À vista no Pix:** `totalAvista = total` — o preço de tabela já é o valor à vista;
    não há desconto em cima nem parcelamento calculado pelo app (PAMP-330). O valor
    parcelado é informado pelo atendente.
