@@ -135,6 +135,8 @@ export type TotaisIlhaItem = {
   quantidade: number;
   valorUnitario: number;
   total: number;
+  /** Conta que fecha o total, impressa sob o rótulo (hoje só a bebida livre). */
+  detalhe?: string;
 };
 
 export type TotaisIlha = {

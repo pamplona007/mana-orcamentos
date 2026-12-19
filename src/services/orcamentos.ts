@@ -29,12 +29,14 @@ function numeroSeguro(valor: unknown): number {
 
 function normalizarLinha(valor: unknown): TotaisIlhaItem | null {
   if (!ehObjeto(valor)) return null
-  return {
+  const linha: TotaisIlhaItem = {
     rotulo: typeof valor.rotulo === 'string' ? valor.rotulo : '',
     quantidade: Math.max(0, numeroSeguro(valor.quantidade)),
     valorUnitario: Math.max(0, numeroSeguro(valor.valorUnitario)),
     total: Math.max(0, numeroSeguro(valor.total)),
   }
+  if (typeof valor.detalhe === 'string') linha.detalhe = valor.detalhe
+  return linha
 }
 
 function normalizarLinhas(valor: unknown): TotaisIlhaItem[] {

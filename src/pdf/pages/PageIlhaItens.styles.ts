@@ -78,6 +78,13 @@ function makeStyles(theme: PdfTheme) {
       fontSize: 9,
       color: theme.textMid,
     },
+    tdDetail: {
+      fontFamily: 'Inter',
+      fontSize: 7.5,
+      color: theme.textMuted,
+      lineHeight: 1.4,
+      marginTop: 2,
+    },
     totals: {
       marginTop: 18,
       alignItems: 'flex-end',

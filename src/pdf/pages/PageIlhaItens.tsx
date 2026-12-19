@@ -42,9 +42,14 @@ export function PageIlhaItens({
         </View>
         {linhas.map((item) => (
           <View key={item.rotulo} style={styles.row}>
-            <Text style={[styles.td, styles.colItem]}>{item.rotulo}</Text>
+            <View style={styles.colItem}>
+              <Text style={styles.td}>{item.rotulo}</Text>
+              {item.detalhe ? <Text style={styles.tdDetail}>{item.detalhe}</Text> : null}
+            </View>
             <Text style={[styles.tdMuted, styles.colQtd]}>{item.quantidade}</Text>
-            <Text style={[styles.tdMuted, styles.colUnit]}>{formatBRL(item.valorUnitario)}</Text>
+            <Text style={[styles.tdMuted, styles.colUnit]}>
+              {item.detalhe ? '—' : formatBRL(item.valorUnitario)}
+            </Text>
             <Text style={[styles.td, styles.colTotal]}>{formatBRL(item.total)}</Text>
           </View>
         ))}

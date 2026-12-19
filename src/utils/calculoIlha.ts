@@ -1,6 +1,7 @@
 import type { Desconto, IlhaPayload, TotaisIlha, TotaisIlhaItem } from '@/types/orcamento'
 import type { ConfigPdfIlha } from '@/types/config'
 import { ITENS_ILHA, PACOTES_ILHA, precoItemIlha } from '@/services/ilha'
+import { formatBRL } from '@/utils/money'
 
 export type OpcoesCalculoIlha = {
   precos: ConfigPdfIlha
@@ -23,14 +24,26 @@ function valorDeslocamento(ilha: IlhaPayload, precos: ConfigPdfIlha): number {
   return 0
 }
 
-function totalBebidaLivre(
-  quantidade: number,
-  precos: ConfigPdfIlha['itens'],
-): number {
+function convidadosAlemDoLimite(quantidade: number, precos: ConfigPdfIlha['itens']): number {
+  return Math.max(0, quantidade - precos.bebidaLivreMinimoConvidados)
+}
+
+function totalBebidaLivre(quantidade: number, precos: ConfigPdfIlha['itens']): number {
   if (quantidade <= 0) return 0
-  const convidados = Math.max(quantidade, precos.bebidaLivreMinimoConvidados)
-  const bruto = convidados * precos.bebidaLivrePorConvidado
-  return Math.max(precos.bebidaLivreMinimo, bruto)
+  const bruto =
+    precos.bebidaLivreMinimo +
+    convidadosAlemDoLimite(quantidade, precos) * precos.bebidaLivrePorConvidado
+  return Math.round(bruto * 100) / 100
+}
+
+function descreverBebidaLivre(quantidade: number, precos: ConfigPdfIlha['itens']): string {
+  const limite = precos.bebidaLivreMinimoConvidados
+  const rotuloLimite = limite === 1 ? 'convidado' : 'convidados'
+  const base = `Até ${limite} ${rotuloLimite}: ${formatBRL(precos.bebidaLivreMinimo)}`
+  const excedentes = convidadosAlemDoLimite(quantidade, precos)
+  if (excedentes === 0) return base
+  const rotuloExcedentes = excedentes === 1 ? 'convidado a mais' : 'convidados a mais'
+  return `${base} + ${excedentes} ${rotuloExcedentes} × ${formatBRL(precos.bebidaLivrePorConvidado)}`
 }
 
 function calcularDesconto(base: number, desconto: Desconto): number {
@@ -64,10 +77,15 @@ export function calcularTotaisIlha(
     if (quantidade <= 0) continue
 
     const valorUnitario = precoItemIlha(item.id, precos.itens)
-    const total =
-      item.id === 'bebidaLivre'
-        ? totalBebidaLivre(quantidade, precos.itens)
-        : Math.round(quantidade * valorUnitario * 100) / 100
+    if (item.id === 'bebidaLivre') {
+      const totalBebida = totalBebidaLivre(quantidade, precos.itens)
+      linhasItens.push({
+        ...linha(item.rotulo, quantidade, valorUnitario, totalBebida),
+        detalhe: descreverBebidaLivre(quantidade, precos.itens),
+      })
+      continue
+    }
+    const total = Math.round(quantidade * valorUnitario * 100) / 100
     linhasItens.push(linha(item.rotulo, quantidade, valorUnitario, total))
   }
 
