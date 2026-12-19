@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Desconto, IlhaPayload, IlhaPacoteId } from '@/types/orcamento'
 import { calcularTotaisIlha } from '@/utils/calculoIlha'
+import { formatBRL } from '@/utils/money'
 import { ILHA_VAZIA } from '@/services/ilha'
 import { makeConfig } from '../../helpers'
 
@@ -40,10 +41,47 @@ describe('calcularTotaisIlha', () => {
     expect(totais.totalAvista).toBe(350)
   })
 
-  it('cobra a bebida livre com piso de R$ 300 e mínimo de 20 convidados', () => {
+  it('cobra a bebida livre com R$ 300 até 20 convidados e R$ 8 por convidado a mais', () => {
     expect(calcular(payload({ bebidaLivre: 10 })).subtotal).toBe(300)
     expect(calcular(payload({ bebidaLivre: 20 })).subtotal).toBe(300)
-    expect(calcular(payload({ bebidaLivre: 50 })).subtotal).toBe(400)
+    expect(calcular(payload({ bebidaLivre: 21 })).subtotal).toBe(308)
+    expect(calcular(payload({ bebidaLivre: 30 })).subtotal).toBe(380)
+    expect(calcular(payload({ bebidaLivre: 50 })).subtotal).toBe(540)
+  })
+
+  it('mostra na linha da bebida livre a conta que fecha o valor', () => {
+    const bebida = calcular(payload({ bebidaLivre: 21 })).itens[0]
+    expect(bebida?.total).toBe(308)
+    expect(bebida?.detalhe).toBe(
+      `Até 20 convidados: ${formatBRL(300)} + 1 convidado a mais × ${formatBRL(8)}`,
+    )
+  })
+
+  it('descreve só o valor fixo quando o evento fica no limite de convidados', () => {
+    const bebida = calcular(payload({ bebidaLivre: 12 })).itens[0]
+    expect(bebida?.detalhe).toBe(`Até 20 convidados: ${formatBRL(300)}`)
+  })
+
+  it('pluraliza os convidados a mais na descrição da bebida livre', () => {
+    const bebida = calcular(payload({ bebidaLivre: 50 })).itens[0]
+    expect(bebida?.detalhe).toBe(
+      `Até 20 convidados: ${formatBRL(300)} + 30 convidados a mais × ${formatBRL(8)}`,
+    )
+  })
+
+  it('pluraliza o limite de convidados na descrição quando ele é 1', () => {
+    const precos = makeConfig({ pdf: { ilha: { itens: { bebidaLivreMinimoConvidados: 1 } } } })
+      .pdf.ilha
+    const bebida = calcularTotaisIlha(payload({ bebidaLivre: 3 }), { tipo: 'nenhum', valor: 0 }, {
+      precos,
+    }).itens[0]
+    expect(bebida?.detalhe).toBe(
+      `Até 1 convidado: ${formatBRL(300)} + 2 convidados a mais × ${formatBRL(8)}`,
+    )
+  })
+
+  it('não cria descrição para os itens que não são bebida livre', () => {
+    expect(calcular(payload({ pizza: 2 })).itens[0]).not.toHaveProperty('detalhe')
   })
 
   it('separa os pacotes extras dos itens e soma os dois no subtotal', () => {
