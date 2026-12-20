@@ -256,6 +256,22 @@ describe('totais da Ilha — sem parcelamento (PAMP-329)', () => {
     expect(normalizado).not.toHaveProperty('ultimaParcela')
   })
 
+  it('preserva a descrição da bebida livre congelada no orçamento', () => {
+    const comDescricao: TotaisIlha = {
+      ...totaisIlha,
+      itens: [
+        {
+          rotulo: 'Bebida livre',
+          quantidade: 21,
+          valorUnitario: 8,
+          total: 308,
+          detalhe: 'Até 20 convidados: R$ 300,00 + 1 convidado a mais × R$ 8,00',
+        },
+      ],
+    }
+    expect(normalizarTotaisIlha(comDescricao).itens).toEqual(comDescricao.itens)
+  })
+
   it('abre um documento antigo com os campos de parcelamento sem erro e sem NaN', () => {
     const antigo = {
       ...totaisIlha,

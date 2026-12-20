@@ -116,7 +116,7 @@ As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e
 | Módulo | Responsabilidade |
 |---|---|
 | `src/utils/calculo.ts` | `precoPlano`, `calcularSubtotal` por plano e `calcularTotais` (subtotal → + deslocamento → − desconto → total, com `totalAvista = total`). Reexporta `calcularConvidados`, `calcularPizzasSugeridas` e `dataValidade` para manter a API pública. |
-| `src/utils/calculoIlha.ts` | Motor do tipo Ilha: soma `quantidade × valor unitário` dos itens e pacotes, aplica a bebida livre (por convidado com piso), soma o deslocamento por região **antes** do desconto e devolve `totalAvista = total`. Puro, independente do motor do rodízio. |
+| `src/utils/calculoIlha.ts` | Motor do tipo Ilha: soma `quantidade × valor unitário` dos itens e pacotes, aplica a bebida livre (valor fixo até o limite de convidados e valor por convidado a mais), soma o deslocamento por região **antes** do desconto e devolve `totalAvista = total`. Puro, independente do motor do rodízio. |
 | `src/utils/historico.ts` | `totalAvistaDoOrcamento` (lê o total certo conforme o `tipo`) e `ROTULO_TIPO`. |
 | `src/utils/convidados.ts` | `calcularConvidados` (`:7-12`), `calcularPizzasSugeridas` (`:14-16`) e os multiplicadores `MULTIPLICADOR_CRIANCA_5A9`/`MULTIPLICADOR_CRIANCA_0A4` (`:4-5`). |
 | `src/utils/validade.ts` | `dataValidade` (`:1-5`), data + horas de validade. |

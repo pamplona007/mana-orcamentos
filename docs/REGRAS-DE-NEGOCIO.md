@@ -802,7 +802,7 @@ Origem única: `PRECOS_ILHA` (`src/services/precos.ts`) → `CONFIG_DEFAULT.pdf.
 | Item (`IlhaItemId`) | Preço | Cobrança |
 |---|---|---|
 | `pizza` | R$ 35,00 | por unidade |
-| `bebidaLivre` | R$ 8,00/convidado · mínimo R$ 300,00 · mínimo 20 convidados | por convidado |
+| `bebidaLivre` | R$ 300,00 até 20 convidados · R$ 8,00 por convidado a mais | valor fixo + excedente por convidado |
 | `entrada` | R$ 350,00 | por kit (2 centos de salgados + 4 kg de batata) |
 | `barraca50` / `barraca80` / `barraca120` | R$ 650,00 / R$ 900,00 / R$ 1.200,00 | por barraca (até 50/80/120 pessoas) |
 | `refrigerante` / `suco` | R$ 17,00 / R$ 20,00 | por garrafa/jarra de 2 L |
@@ -846,8 +846,13 @@ o cliente escolher tudo a partir de um único PDF.
    linhas ficam separadas em `totais.itens` e `totais.pacotes`; o `subtotal` soma as duas
    listas. A **tabela de itens do PDF** imprime itens e pacotes contratados como linhas
    normais (`Item | Qtd. | Valor indiv. | Total`) e o subtotal fecha com as duas listas.
-2. **Bebida livre:** `total = max(R$ 300, max(quantidade, 20) × R$ 8)` — a quantidade é o
-   número de convidados; o piso em reais e o mínimo de convidados são configuráveis.
+2. **Bebida livre:** `total = R$ 300 + max(0, quantidade − 20) × R$ 8` — a quantidade é o
+   número de convidados. Até 20 convidados o valor é fixo em R$ 300; cada convidado acima de
+   20 soma R$ 8. Exemplos: 20 → R$ 300; 21 → R$ 308; 30 → R$ 380; 50 → R$ 540. O valor fixo, o
+   limite de convidados e o valor por convidado a mais são configuráveis. A linha da bebida
+   livre na tabela de itens do PDF imprime a conta (`Até 20 convidados: R$ 300,00 + 1
+   convidado a mais × R$ 8,00`) e deixa a coluna "Valor indiv." em `—`, para que nenhuma
+   coluna sugira quantidade × R$ 8,00 (PAMP-342).
 3. `deslocamento` por região, **uma vez por evento**: nenhuma R$ 0; Fortaleza/Messejana
    R$ 60; Eusébio/Caucaia R$ 100. Cobre itens e pacotes juntos (sem cobrança dupla).
 4. `base = subtotal + deslocamento` (deslocamento **antes** do desconto, como no rodízio).

@@ -12,9 +12,9 @@ type PacoteKey = keyof ConfigPdfIlha['pacotes']
 
 const CAMPOS_ITENS: { key: ItemKey; label: string; step?: number }[] = [
   { key: 'pizza', label: 'Pizza (und)' },
-  { key: 'bebidaLivrePorConvidado', label: 'Bebida livre — por convidado (R$)' },
-  { key: 'bebidaLivreMinimo', label: 'Bebida livre — mínimo (R$)' },
-  { key: 'bebidaLivreMinimoConvidados', label: 'Bebida livre — mínimo de convidados', step: 1 },
+  { key: 'bebidaLivreMinimo', label: 'Bebida livre — valor até o limite de convidados (R$)' },
+  { key: 'bebidaLivreMinimoConvidados', label: 'Bebida livre — convidados incluídos no valor', step: 1 },
+  { key: 'bebidaLivrePorConvidado', label: 'Bebida livre — cada convidado a mais (R$)' },
   { key: 'entrada', label: 'Entrada de salgados e batata (R$)' },
   { key: 'barraca50', label: 'Barraca de açaí até 50 (R$)' },
   { key: 'barraca80', label: 'Barraca de açaí até 80 (R$)' },
@@ -62,7 +62,8 @@ export function SettingsIlha() {
           <>
             Preços do orçamento por item (tipo &quot;Ilha de pizzas&quot;). O total é sempre
             recalculado: quantidade × valor unitário + deslocamento − desconto manual negociado.
-            O rodízio em casa não usa estes valores.
+            A bebida livre é a exceção: o valor até o limite de convidados, mais o valor de cada
+            convidado a mais. O rodízio em casa não usa estes valores.
           </>
         }
       >

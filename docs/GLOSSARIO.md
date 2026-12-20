@@ -131,7 +131,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **Tipo de orçamento** | Modalidade comercial do documento: `'rodizio'` (rodízio em casa, 4 planos) ou `'ilha'` (Ilha de pizzas, por item). É o discriminante de `Orcamento`/`OrcamentoSalvo` e dos `totais`. |
 | **Ilha de pizzas** | Segundo tipo de orçamento: o evento é montado **item a item** (pizzas, entrada, bebida livre, barraca de açaí, bebidas e equipe) mais **pacotes extras** de preço fechado. Página dedicada em `/ilha`. |
 | **Item da Ilha** | Linha da tabela `Item / Quantidade / Valor individual / Valor total`. `IlhaItemId`: `pizza`, `bebidaLivre`, `entrada`, `barraca50/80/120`, `refrigerante`, `suco`, `pizzaiolo`, `ajudante`, `garcom`. |
-| **Bebida livre** | Item cobrado por convidado (`R$ 8,00`), com **mínimo de 20 convidados** e **piso de R$ 300,00**. A quantidade digitada é o número de convidados. |
+| **Bebida livre** | Item cobrado em duas partes: **R$ 300,00 até 20 convidados** e **R$ 8,00 por convidado a mais**. A quantidade digitada é o número de convidados. |
 | **Barraca de açaí** | Item de preço fechado por faixa de público: até 50 (R$ 650), até 80 (R$ 900) e até 120 (R$ 1.200). Não confundir com os **pacotes** de açaí. |
 | **Pacote extra** | Item de preço fechado com composição própria e imagem: **Lanchinhos Maná**, **Açaí Rodízio Essencial** e **Açaí Rodízio Premium**. `IlhaPacoteId`. |
 | **Imagem do pacote** | Ilustração do pacote extra. Por padrão é a arte temporária empacotada (`src/pdf/assets/pacotes/`); o cliente pode enviar a sua em Configurações. O **preço nunca** vem da imagem. |
