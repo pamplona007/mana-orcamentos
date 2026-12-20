@@ -40,7 +40,7 @@ PR:
 | Tema | Decisão | Implementação |
 |---|---|---|
 | Preço "à vista" (#2) | Remover os 4 campos; o preço de tabela passa a ser a fonte única do valor | `SettingsPrecos`, `types/config.ts`, `precos.ts`, `planos.ts`, `calculo.ts` — consolidado na PAMP-330: o preço de tabela **é** o valor à vista e o percentual global saiu |
-| Pizzas do plano 4 (#6) | Usar o total final de convidados (equivalentes) e o preço da config | `pdf/utils.ts` (`resumoUnidade`), `PageUnidade` |
+| Pizzas do plano 4 (#6) | Usar o total final de convidados (equivalentes) e o preço da config | `PageUnidade` (PAMP-339: a página virou tabela de preços; `resumoUnidade` foi removido) |
 | Total ao vivo no Editor (#14) | Não haverá painel; promessa removida do `PRODUCT.md` | `PRODUCT.md` |
 | "Rascunho" (#5) | Remover o status; só Válido/Expirado | `utils/orcamento.ts`, `HistoryItem` |
 | Origem da validade (#5) | Fonte única: data do orçamento + horas, editável para renovar | `utils/validade.ts`, `Preview`, `History`, `EditorEvento` |
@@ -74,8 +74,8 @@ implementação — só a documentação. Duas exigiam mudança de código (#8 e
 despachadas no estágio 2 (PAMP-287); a #15 já tinha sido despachada na PAMP-289.
 
 **Pendências residuais** — sobras técnicas, não decisões: `BATE_LIMITE_HORAS` sem consumidor,
-`Plano.descricao` sem consumidor e o aviso "adicionais não incluídos" que
-aparece só na página do plano 4. Estão registradas no §24 de
+`Plano.descricao` sem consumidor e o aviso "adicionais não incluídos",
+que existia só na página do plano 4 e saiu com a PAMP-339. Estão registradas no §24 de
 [`REGRAS-DE-NEGOCIO.md`](./REGRAS-DE-NEGOCIO.md).
 
 ## Resumo
@@ -174,7 +174,7 @@ o nome por segurança — ver a pendência 17.
 **Contexto.** O Editor afirma que o desconto é "aplicado sobre o total de cada plano e aparece
 no PDF" (`src/components/EditorDesconto/index.tsx:28-29`). O código aplica o desconto a
 **todos os 4 planos** (`src/utils/calculo.ts:64-65`). Desde o estágio 10 (PAMP-232) o valor é
-impresso no comparativo e na página do plano 4; o que ainda estava em aberto antes da decisão
+impresso no comparativo e na página do plano 4 (a PAMP-339 tirou essa linha da página do plano 4); o que ainda estava em aberto antes da decisão
 de 2026-12-01 era o **escopo comercial** (todos vs só Premium).
 
 **Opções.**
@@ -359,8 +359,7 @@ informativo.": a frase no PDF continua como está, sem validação de data nem b
 (`src/pdf/pages/PageCardapio.tsx:82-90`), configuráveis
 (`src/components/SettingsAdicionais/index.tsx:34-57`), mas **não há toggle no
 Editor** e **nunca entram em nenhum total** (`calcularTotais` não os conhece). O PDF
-chega a dizer que adicionais não estão incluídos (`src/pdf/utils.ts:103`, renderizado em
-`src/pdf/pages/PageUnidade.tsx:117`).
+chegou a dizer que adicionais não estão incluídos (`PageUnidade`, até a PAMP-339).
 
 **Opções.**
 1. Manter como catálogo informativo (cliente escolhe à parte, fora do total).
@@ -376,9 +375,9 @@ incluído.
 
 **Status:** ✅ **resolvido** (PAMP-280) — "Vamos manter como catálogo informativo": os
 adicionais continuam **fora de qualquer total** e o cliente os escolhe à parte. **Sem mudança
-de código**. O texto atual do PDF já diz que os adicionais não estão incluídos no total
-(`textoCalculoUnidade`) — mas só na página do plano 4; a página do cardápio não repete o
-aviso (residual registrado no §24 do `REGRAS-DE-NEGOCIO.md`). · **Dono:** Lucas Pamplona
+de código**. O aviso de que os adicionais não estão incluídos no total existia só na página do
+plano 4 e saiu com a PAMP-339, junto com o rodapé de cálculo; a página do cardápio nunca o
+repetiu (residual registrado no §24 do `REGRAS-DE-NEGOCIO.md`). · **Dono:** Lucas Pamplona
 (decidido em 2026-12-01).
 
 ---

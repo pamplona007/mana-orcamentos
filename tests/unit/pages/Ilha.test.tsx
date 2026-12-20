@@ -19,6 +19,13 @@ describe('Ilha de pizzas — editor', () => {
     expect(screen.getByRole('heading', { name: 'Deslocamento' })).toBeInTheDocument()
   })
 
+  it('mostra na bebida livre o valor de R$ 300,00, como no PDF, e não o preço por convidado', () => {
+    montar()
+
+    expect(screen.getByText('R$ 300,00')).toBeInTheDocument()
+    expect(screen.queryByText(/R\$ 8,00 \/ convidado/)).not.toBeInTheDocument()
+  })
+
   it('soma o total conforme a quantidade de pizzas', async () => {
     const user = userEvent.setup()
     montar()

@@ -26,10 +26,8 @@ describe('PDF da Ilha — tabela e catálogo', () => {
 
   it('o catálogo de itens cobre grupos, item por convidado e as regiões de deslocamento', () => {
     expect(pageCatalogo).toContain('itensPorGrupo')
-    expect(pageCatalogo).toContain('bebidaLivreMinimoConvidados')
-    expect(pageCatalogo).toContain('bebidaLivreMinimo')
-    expect(pageCatalogo).toContain('deslocamento.fortaleza')
-    expect(pageCatalogo).toContain('deslocamento.eusebio')
+    expect(pageCatalogo).toContain('regraBebidaLivreTexto(precos)')
+    expect(pageCatalogo).toContain('linhasDeslocamentoIlha(config.pdf.ilha.deslocamento)')
   })
 
   it('as duas variantes montam catálogo de itens e catálogo de pacotes', () => {

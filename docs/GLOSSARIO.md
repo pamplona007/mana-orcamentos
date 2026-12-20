@@ -67,7 +67,7 @@ de config ou um trecho de código correspondente, ele é citado.
 |---|---|
 | **Subtotal** | Valor do plano **antes** de deslocamento e desconto: adultos equivalentes × preço (ou pizzas × preço no plano 4). |
 | **Deslocamento** | Adicional de transporte cobrado quando o evento é longe. É ligado por toggle e tem valor livre; entra em **todos** os planos, antes do desconto. |
-| **Desconto manual** | Abatimento negociado no WhatsApp, informado no Editor como percentual (0–100%) ou valor absoluto (limitado à base). Aplica-se aos 4 planos do rodízio e ao total da Ilha, e **é impresso no PDF**: linha de desconto no comparativo, no callout do plano 4 e na tabela de totais da Ilha. |
+| **Desconto manual** | Abatimento negociado no WhatsApp, informado no Editor como percentual (0–100%) ou valor absoluto (limitado à base). Aplica-se aos 4 planos do rodízio e ao total da Ilha, e **é impresso no PDF**: linha de desconto no comparativo e na tabela de totais da Ilha (a página do plano 4 deixou de imprimi-lo na PAMP-339). |
 | **Desconto percentual** | Desconto em %, clampado a 0–100 e arredondado ao centavo. |
 | **Desconto absoluto** | Desconto em R$, limitado ao valor da base (não deixa o total negativo). |
 | **Base** | `subtotal + deslocamento`; é sobre ela que o desconto manual incide. |
@@ -108,7 +108,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **PDF P&B / preto e branco** | Versão para impressão econômica, fundo branco, cards contornados, sem imagens. Gerado por `OrcamentoPDFPrint` (`src/pdf/OrcamentoPDFPrint.tsx`), que reusa as mesmas páginas de `src/pdf/pages/` com o tema de impressão (`PRINT_THEME`). |
 | **Capa** | Primeira página do PDF: cliente, data, local, convidados, validade, texto "Sobre a Maná" e promessas. |
 | **Condições** | Última página do PDF: reserva, quitação, horário máximo, validade e contato. |
-| **Página do plano 4 / Unidade** | Página do PDF dedicada ao plano por unidade (preço por pizza, pizzas sugeridas, total estimado). |
+| **Página do plano 4 / Unidade** | Página do PDF dedicada ao plano por unidade. É uma amostra: mostra a tabela de preços por item (mesma da Ilha, sem estimar pizzas nem total) e pede orçamento próprio para contratar o plano 4. |
 | **Template de WhatsApp** | Texto com variáveis que vira a mensagem enviada junto com o PDF. |
 | **Variáveis do template** | `{nome}`, `{empresa}`, `{deData}`, `{emCidade}`, `{condicao}`, `{validadeHoras}`. |
 | **Config** | Conjunto completo de configurações da pizzaria, salvo em `localStorage` sob `mana-config:v1` (inclui as URLs das imagens dos pacotes em `config.pdf.ilha.imagens`). Exportável/importável como JSON. |
