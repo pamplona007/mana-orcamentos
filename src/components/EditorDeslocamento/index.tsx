@@ -13,7 +13,8 @@ import styles from './styles.module.scss'
 export function EditorDeslocamento() {
   const { state, setDeslocamento } = useOrcamento()
   const { config } = useConfig()
-  const valorPadraoLabel = `~${formatBRL(config.editor.deslocamentoPadrao.valor)}`
+  const valorPadrao = config.editor.deslocamentoPadrao.valor
+  const valorPadraoLabel = `~${formatBRL(valorPadrao)}`
   const { control } = useForm<Deslocamento>({
     resolver: zodResolver(deslocamentoSchema),
     values: state.deslocamento,
@@ -39,7 +40,8 @@ export function EditorDeslocamento() {
             checked={field.value}
             onChange={(next) => {
               field.onChange(next)
-              update({ ativo: next })
+              // Ao ligar, sugere o padrão atual: o rascunho pode ter vindo de uma config anterior.
+              update(next ? { ativo: true, valor: valorPadrao } : { ativo: false })
             }}
           />
         )}

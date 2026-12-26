@@ -245,6 +245,9 @@ base              = subtotal + valorDeslocamento
 - O valor é digitado livremente no Editor (`src/components/EditorDeslocamento/index.tsx`, campo
   `min={0}`); o rótulo do toggle deriva de `config.editor.deslocamentoPadrao.valor` desde o
   estágio 10 (PAMP-232).
+- Ao ligar o toggle, o campo recebe o padrão **atual** da config, não o valor de quando o app
+  abriu. Desligar só muda `ativo`; religar descarta um valor digitado antes de desligar
+  (PAMP-347).
 
 **Exemplo:** Premium (25 adultos) + deslocamento R$ 150,00 → base R$ 3.090,00.
 
