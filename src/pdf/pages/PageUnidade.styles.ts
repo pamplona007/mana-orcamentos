@@ -48,9 +48,53 @@ function makeStyles(theme: PdfTheme) {
       marginBottom: 8,
     },
     usoIdealText: usoIdeal.text,
-    tabela: {
+
+    metaRow: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: outlined ? 24 : 36,
+      borderTopWidth: 0.5,
+      borderTopColor: theme.border,
+      paddingTop: 16,
+    },
+    metaItem: {
+      flexDirection: 'column',
+    },
+    metaLabel: {
+      fontFamily: 'Inter',
+      fontSize: 7.5,
+      fontWeight: 600,
+      color: theme.textMuted,
+      textTransform: 'uppercase',
+      letterSpacing: 1.5,
+      marginBottom: 4,
+    },
+    metaValue: {
+      fontFamily: 'Fraunces',
+      fontSize: 14,
+      color: theme.text,
+    },
+    metaCardValue: {
+      fontFamily: 'Inter',
+      fontSize: 8,
+      color: theme.textMid,
+    },
+    storyBlock: {
+      marginTop: 16,
+      marginBottom: 16,
+    },
+    paragraph: {
+      fontFamily: 'Fraunces',
+      fontSize: 12,
+      color: theme.textMid,
+      lineHeight: 1.55,
       marginBottom: 12,
     },
+    paragraphBold: {
+      fontWeight: 700,
+      color: theme.text,
+    },
+
     sectionKicker: {
       fontFamily: 'Inter',
       fontSize: 9,
@@ -58,59 +102,7 @@ function makeStyles(theme: PdfTheme) {
       color: theme.accent,
       textTransform: 'uppercase',
       letterSpacing: 2,
-      marginBottom: 8,
-    },
-    grupo: {
-      marginBottom: 8,
-    },
-    grupoTitulo: {
-      fontFamily: 'Inter',
-      fontSize: 8,
-      fontWeight: 700,
-      color: theme.textMuted,
-      textTransform: 'uppercase',
-      letterSpacing: 1.5,
-      marginBottom: 3,
-    },
-    linha: {
-      flexDirection: 'row',
-      justifyContent: 'space-between',
-      alignItems: 'flex-start',
-      paddingVertical: 4,
-      borderTopWidth: 0.5,
-      borderTopColor: theme.border,
-    },
-    linhaInfo: {
-      flexDirection: 'column',
-      flex: 1,
-      paddingRight: 12,
-    },
-    itemTitulo: {
-      fontFamily: 'Inter',
-      fontSize: 9,
-      fontWeight: 600,
-      color: theme.text,
-    },
-    itemDescricao: {
-      fontFamily: 'Inter',
-      fontSize: 7.5,
-      color: theme.textMid,
-      lineHeight: 1.3,
-    },
-    preco: {
-      fontFamily: 'Fraunces',
-      fontSize: 9.5,
-      color: theme.text,
-      width: 120,
-      textAlign: 'right',
-      flexShrink: 0,
-      fontVariantNumeric: 'tabular-nums',
-    },
-    nota: {
-      fontFamily: 'Inter',
-      fontSize: 8,
-      color: theme.textMid,
-      marginTop: 6,
+      marginBottom: 12,
     },
     aviso: {
       ...(outlined
