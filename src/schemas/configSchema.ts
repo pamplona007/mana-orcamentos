@@ -100,6 +100,10 @@ export const ilhaDeslocamentoSchema = z.object({
   eusebio: numeroDecimal(0),
 })
 
+export const ilhaDeslocamentoPadraoSchema = z.object({
+  valor: numeroDecimal(0),
+})
+
 export const ilhaPacotesSchema = z.object({
   lanchinhos: numeroDecimal(0),
   acaiEssencial: numeroDecimal(0),
@@ -115,6 +119,7 @@ export const ilhaImagensSchema = z.object({
 export const ilhaConfigSchema = z.object({
   itens: ilhaItensSchema,
   deslocamento: ilhaDeslocamentoSchema,
+  deslocamentoPadrao: ilhaDeslocamentoPadraoSchema,
   pacotes: ilhaPacotesSchema,
   imagens: ilhaImagensSchema,
 })

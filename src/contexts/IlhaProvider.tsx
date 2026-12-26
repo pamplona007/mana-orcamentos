@@ -66,7 +66,7 @@ export function IlhaProvider({ children }: { children: ReactNode }) {
     setDesconto: (desconto) => dispatch({ type: 'setDesconto', desconto }),
     setItemQtd: (id, quantidade) => dispatch({ type: 'setItemQtd', id, quantidade }),
     setPacoteQtd: (id, quantidade) => dispatch({ type: 'setPacoteQtd', id, quantidade }),
-    setRegiao: (regiao) => dispatch({ type: 'setRegiao', regiao }),
+    setDeslocamento: (deslocamento) => dispatch({ type: 'setDeslocamento', deslocamento }),
     reset: () => dispatch({ type: 'reset', config }),
     load: (s: IlhaState) => dispatch({ type: 'load', state: s }),
     totais,

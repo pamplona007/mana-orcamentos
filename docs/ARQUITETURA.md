@@ -98,7 +98,7 @@ As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e
 | `src/contexts/ConfigProvider.tsx` | Provider da configuração da pizzaria. Estado espelhado no `localStorage`, setters por seção, `reset`, `exportar`, `importar`, e sincronização entre abas pelo evento `storage`. |
 | `src/contexts/configContext.ts` | `ConfigContext`, o tipo `ConfigCtx` e a chave `CONFIG_STORAGE_KEY`. |
 | `src/hooks/useOrcamento.ts` | Hook de consumo do `OrcamentoContext`. Reexporta os tipos `State`/`LoadableState` de `src/types/orcamento.ts` (`:4`). |
-| `src/contexts/IlhaProvider.tsx` / `ilhaReducer.ts` / `ilhaContext.ts` | Provider do editor da Ilha: `useReducer` com `setItemQtd`, `setPacoteQtd`, `setRegiao` além dos campos comuns; expõe `TotaisIlha` memoizado (de `calcularTotaisIlha`) e `toOrcamento(id?)` → `OrcamentoIlha`. Reseta o rascunho no logout externo. |
+| `src/contexts/IlhaProvider.tsx` / `ilhaReducer.ts` / `ilhaContext.ts` | Provider do editor da Ilha: `useReducer` com `setItemQtd`, `setPacoteQtd`, `setDeslocamento` além dos campos comuns; expõe `TotaisIlha` memoizado (de `calcularTotaisIlha`) e `toOrcamento(id?)` → `OrcamentoIlha`. Reseta o rascunho no logout externo. |
 | `src/hooks/useIlha.ts` | Hook de consumo do `IlhaContext`. |
 | `src/hooks/useConfig.ts` | Hook de consumo do `ConfigContext`. |
 | `src/hooks/useTheme.ts` | Tema claro/escuro persistido em `mana:theme`, aplicado como `data-theme` e `colorScheme` no `<html>`. |
@@ -116,7 +116,7 @@ As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e
 | Módulo | Responsabilidade |
 |---|---|
 | `src/utils/calculo.ts` | `precoPlano`, `calcularSubtotal` por plano e `calcularTotais` (subtotal → + deslocamento → − desconto → total, com `totalAvista = total`). Reexporta `calcularConvidados`, `calcularPizzasSugeridas` e `dataValidade` para manter a API pública. |
-| `src/utils/calculoIlha.ts` | Motor do tipo Ilha: soma `quantidade × valor unitário` dos itens e pacotes, aplica a bebida livre (valor fixo até o limite de convidados e valor por convidado a mais), soma o deslocamento por região **antes** do desconto e devolve `totalAvista = total`. Puro, independente do motor do rodízio. |
+| `src/utils/calculoIlha.ts` | Motor do tipo Ilha: soma `quantidade × valor unitário` dos itens e pacotes, aplica a bebida livre (valor fixo até o limite de convidados e valor por convidado a mais), soma o deslocamento do evento (`ativo`/`valor`) **antes** do desconto e devolve `totalAvista = total`. Puro, independente do motor do rodízio. |
 | `src/utils/historico.ts` | `totalAvistaDoOrcamento` (lê o total certo conforme o `tipo`) e `ROTULO_TIPO`. |
 | `src/utils/convidados.ts` | `calcularConvidados` (`:7-12`), `calcularPizzasSugeridas` (`:14-16`) e os multiplicadores `MULTIPLICADOR_CRIANCA_5A9`/`MULTIPLICADOR_CRIANCA_0A4` (`:4-5`). |
 | `src/utils/validade.ts` | `dataValidade` (`:1-5`), data + horas de validade. |
@@ -136,7 +136,7 @@ As páginas conversam com o domínio por `useOrcamento`/`useConfig` (rodízio) e
 | Módulo | Responsabilidade |
 |---|---|
 | `src/services/precos.ts` | **Origem única dos números comerciais** (preços, adicionais, parcelas, limite de km e fator de pizzas): `PRECOS_PLANOS` (4 planos × `parcelado` — nome legado; o valor é o preço à vista), `PRECOS_ILHA` (itens, deslocamento e pacotes do segundo tipo), `ADICIONAL_ENTRADA`, `ADICIONAL_SALGADO_EXTRA`, `PARCELAS`, `LIMITE_KM_DESLOCAMENTO`, `BATE_LIMITE_HORAS` e `PIZZAS_POR_CONVIDADO`. |
-| `src/services/ilha.ts` | Catálogo do tipo Ilha: `ITENS_ILHA` (rótulos, descrições, unidade e grupo), `PACOTES_ILHA` (composição e imagem temporária), `REGIOES_ILHA`, `ILHA_VAZIA`, `precoItemIlha` e `normalizarIlha` (leitura tolerante de documentos antigos/parciais). |
+| `src/services/ilha.ts` | Catálogo do tipo Ilha: `ITENS_ILHA` (rótulos, descrições, unidade e grupo), `PACOTES_ILHA` (composição e imagem temporária), `REGIOES_ILHA` (referência do PDF), `ILHA_VAZIA`, `precoItemIlha` e `normalizarIlha` (leitura tolerante de documentos antigos/parciais). |
 | `src/services/ilhaCatalogo.ts` | Apresentação compartilhada do catálogo da Ilha: `GRUPOS_ILHA` (títulos dos grupos), `precoTextoItemIlha` (preço com unidade), `regraBebidaLivreTexto` (até o mínimo de convidados e o adicional por convidado da bebida livre), `linhasDeslocamentoIlha` (valor por região) e `NOTA_DESLOCAMENTO_ILHA`. Usado pelo catálogo da Ilha e pela página do plano 4. |
 | `src/services/planos.ts` | Os quatro planos: id, nome, tagline, descrição, ícone, cor, preços de tabela **à vista** (derivados de `precos.ts`; os campos mantêm o nome legado `precoPessoaParcelado`/`precoPizzaParcelado`), inclusos e (no Premium) destaques. Também exporta `PLANO_POR_ID`, `descricaoDeslocamento` (texto do toggle derivado de `config.pdf.adicionais.limiteKmDeslocamento`) e `OPCIONAIS` (rótulos e descrições exibidos no Editor; o valor do deslocamento vem da config). O bônus de deslocamento é **global**, não é campo do plano. |
 | `src/services/cardapio.ts` | **Origem única dos sabores**: `SABORES` (21 salgados, 6 doces e 8 premium) e as listas derivadas `SABORES_SALGADOS`, `SABORES_DOCES` e `SABORES_PREMIUM`. Consumido pelo PDF e por `planos.ts`. |
@@ -271,7 +271,7 @@ type IlhaState = {
   ilha: {
     itens: Record<IlhaItemId, number>   // quantidade por item
     pacotes: Record<IlhaPacoteId, number>
-    regiaoDeslocamento: 'nenhuma' | 'fortaleza' | 'eusebio'
+    deslocamento: Deslocamento          // { ativo, valor }, como no rodízio
   }
 }
 type TotaisIlha = {
@@ -289,7 +289,7 @@ type TotaisIlha = {
 | Convidados equivalentes | `calcularConvidados` (`utils/convidados.ts`) | 0–4 = 0; 5–9 = 0,5. |
 | Pizzas sugeridas | `calcularPizzasSugeridas` (`utils/convidados.ts`) | `ceil(equivalentes × 0,6)`; fator `PIZZAS_POR_CONVIDADO` em `services/precos.ts`. |
 | Total por plano | `calcularTotais` | Preço unitário de `config.pdf.precos` (fallback: `services/planos.ts`); deslocamento antes do desconto. |
-| Total da Ilha | `calcularTotaisIlha` | Σ `qtd × valor unitário` de itens + pacotes (`config.pdf.ilha`), + deslocamento por região, − desconto manual; `totalAvista = total`. Os itens e os pacotes ficam em listas separadas (`itens`/`pacotes`), mas o `subtotal` soma os dois. |
+| Total da Ilha | `calcularTotaisIlha` | Σ `qtd × valor unitário` de itens + pacotes (`config.pdf.ilha`), + deslocamento do evento (`ativo`/`valor`), − desconto manual; `totalAvista = total`. Os itens e os pacotes ficam em listas separadas (`itens`/`pacotes`), mas o `subtotal` soma os dois. |
 | Valor parcelado | Informado pelo atendente | O app **não** calcula nem exibe parcela (PAMP-330); `config.pdf.adicionais.parcelas` só alimenta a frase da condição de pagamento. |
 | Total à vista | `totalAvista = total` | O preço de tabela já é o valor à vista; não há desconto em cima (PAMP-330). |
 | Validade | Preview: agora + `config.validade.horas`; Histórico: `criadoEm` + `config.validade.horas` | Duas origens diferentes. |

@@ -1,11 +1,11 @@
 import { createContext } from 'react'
 import type {
   Cliente,
+  Deslocamento,
   Desconto,
   Evento,
   IlhaItemId,
   IlhaPacoteId,
-  IlhaRegiaoDeslocamento,
   IlhaState,
   OrcamentoIlha,
   Pagamento,
@@ -21,7 +21,7 @@ export type IlhaCtx = {
   setDesconto: (desconto: Partial<Desconto>) => void
   setItemQtd: (id: IlhaItemId, quantidade: number) => void
   setPacoteQtd: (id: IlhaPacoteId, quantidade: number) => void
-  setRegiao: (regiao: IlhaRegiaoDeslocamento) => void
+  setDeslocamento: (deslocamento: Partial<Deslocamento>) => void
   reset: () => void
   load: (state: IlhaState) => void
   totais: TotaisIlha

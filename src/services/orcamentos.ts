@@ -90,11 +90,12 @@ export function normalizarOrcamentoSalvo(value: unknown): OrcamentoSalvo | null 
   if (!ehObjeto(value.totais)) return null
 
   if (value.tipo === 'ilha') {
+    const totais = normalizarTotaisIlha(value.totais)
     return {
       ...(value as unknown as OrcamentoSalvoIlha),
       tipo: 'ilha',
-      ilha: normalizarIlha(value.ilha),
-      totais: normalizarTotaisIlha(value.totais),
+      ilha: normalizarIlha(value.ilha, totais.deslocamento),
+      totais,
     }
   }
 

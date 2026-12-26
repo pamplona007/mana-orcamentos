@@ -1,14 +1,23 @@
 import { useState } from 'react'
+import { Controller, useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
 import { IconPizza } from '@tabler/icons-react'
 import { useIlha } from '@/hooks/useIlha'
 import { useConfig } from '@/hooks/useConfig'
+import { AddonToggle } from '@/components/AddonToggle'
+import { EditorField } from '@/components/EditorField'
 import { EditorSection } from '@/components/EditorSection'
 import { NumberStepper } from '@/components/NumberStepper'
-import { PACOTES_ILHA, REGIOES_ILHA, itensPorGrupo, type IlhaItemDef } from '@/services/ilha'
-import { precoTextoItemIlha, regraBebidaLivreTexto } from '@/services/ilhaCatalogo'
+import { deslocamentoSchema } from '@/schemas/editorSchema'
+import { PACOTES_ILHA, itensPorGrupo, type IlhaItemDef } from '@/services/ilha'
+import {
+  NOTA_DESLOCAMENTO_ILHA,
+  precoTextoItemIlha,
+  regraBebidaLivreTexto,
+} from '@/services/ilhaCatalogo'
 import { resolverImagemPacote } from '@/services/ilhaImagens'
 import { formatBRL } from '@/utils/money'
-import type { IlhaPacoteId } from '@/types/orcamento'
+import type { Deslocamento, IlhaPacoteId } from '@/types/orcamento'
 import styles from './catalogo.module.scss'
 
 function ItemRow({ item, precoTexto }: { item: IlhaItemDef; precoTexto: string }) {
@@ -90,35 +99,71 @@ function PacoteCard({ id }: { id: IlhaPacoteId }) {
   )
 }
 
-function RegiaoDeslocamento() {
-  const { state, setRegiao } = useIlha()
+function DeslocamentoIlha() {
+  const { state, setDeslocamento } = useIlha()
   const { config } = useConfig()
-  const valor = (id: typeof state.ilha.regiaoDeslocamento) => {
-    if (id === 'fortaleza') return config.pdf.ilha.deslocamento.fortaleza
-    if (id === 'eusebio') return config.pdf.ilha.deslocamento.eusebio
-    return 0
+  const deslocamento = state.ilha.deslocamento
+  const { control } = useForm<Deslocamento>({
+    resolver: zodResolver(deslocamentoSchema),
+    values: deslocamento,
+    mode: 'onChange',
+  })
+
+  const update = (patch: Partial<Deslocamento>) => {
+    const parsed = deslocamentoSchema.safeParse({ ...deslocamento, ...patch })
+    if (parsed.success) setDeslocamento(parsed.data)
   }
 
   return (
-    <div className={styles.regiao}>
-      <label className={styles.regiaoLabel} htmlFor="ilha-regiao">
-        Região de deslocamento
-      </label>
-      <select
-        id="ilha-regiao"
-        className={styles.regiaoSelect}
-        value={state.ilha.regiaoDeslocamento}
-        onChange={(e) => setRegiao(e.target.value as typeof state.ilha.regiaoDeslocamento)}
-      >
-        {REGIOES_ILHA.map((regiao) => (
-          <option key={regiao.id} value={regiao.id}>
-            {regiao.rotulo} — {regiao.id === 'nenhuma' ? 'sem custo' : formatBRL(valor(regiao.id))}
-          </option>
-        ))}
-      </select>
-      <p className={styles.regiaoAjuda}>
-        Cobrado uma vez por evento, cobrindo todo o serviço (itens e pacotes).
-      </p>
+    <div className={styles.deslocamento}>
+      <Controller
+        control={control}
+        name="ativo"
+        render={({ field }) => (
+          <AddonToggle
+            label="Deslocamento"
+            descricao={NOTA_DESLOCAMENTO_ILHA}
+            valor={`~${formatBRL(config.pdf.ilha.deslocamentoPadrao.valor)}`}
+            checked={field.value}
+            onChange={(next) => {
+              field.onChange(next)
+              update(
+                next
+                  ? { ativo: true, valor: config.pdf.ilha.deslocamentoPadrao.valor }
+                  : { ativo: false },
+              )
+            }}
+          />
+        )}
+      />
+      {deslocamento.ativo && (
+        <Controller
+          control={control}
+          name="valor"
+          render={({ field, fieldState }) => (
+            <EditorField
+              id="ilha-deslocamento-valor"
+              label="Valor do deslocamento (R$)"
+              error={fieldState.error?.message}
+            >
+              <input
+                id="ilha-deslocamento-valor"
+                name={field.name}
+                type="number"
+                min={0}
+                step={1}
+                value={field.value}
+                onBlur={field.onBlur}
+                onChange={(e) => {
+                  const valor = Number(e.target.value)
+                  field.onChange(valor)
+                  update({ valor })
+                }}
+              />
+            </EditorField>
+          )}
+        />
+      )}
     </div>
   )
 }
@@ -156,7 +201,7 @@ export function IlhaCatalogo() {
       </EditorSection>
 
       <EditorSection title="Deslocamento" ariaLabel="Deslocamento">
-        <RegiaoDeslocamento />
+        <DeslocamentoIlha />
       </EditorSection>
 
       <p className={styles.notaPacotes}>

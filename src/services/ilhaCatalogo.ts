@@ -27,13 +27,12 @@ export function regraBebidaLivreTexto(precos: ConfigPdfIlha['itens']): string {
 /** Nota de cobrança do deslocamento, a mesma no catálogo da Ilha e na página do plano 4. */
 export const NOTA_DESLOCAMENTO_ILHA = 'Cobrado uma vez por evento, cobrindo todo o serviço.'
 
-/** Regiões cobradas no deslocamento, com o rótulo do catálogo e o valor já formatado. */
+/** Regiões da tabela de referência do deslocamento, com o rótulo do catálogo e o valor já formatado. */
 export function linhasDeslocamentoIlha(
   deslocamento: ConfigPdfIlha['deslocamento'],
 ): readonly { rotulo: string; texto: string }[] {
-  return REGIOES_ILHA.flatMap((regiao) =>
-    regiao.id === 'nenhuma'
-      ? []
-      : [{ rotulo: regiao.rotulo, texto: formatBRL(deslocamento[regiao.id]) }],
-  )
+  return REGIOES_ILHA.map((regiao) => ({
+    rotulo: regiao.rotulo,
+    texto: formatBRL(deslocamento[regiao.id]),
+  }))
 }

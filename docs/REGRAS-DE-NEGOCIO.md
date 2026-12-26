@@ -253,7 +253,7 @@ um **valor único digitado pelo vendedor**, somado a **todos os planos** e só q
 está ativo. Não há cálculo por km, e o bônus "até 25 km" (§15) é só promessa comercial. A
 pendência 4 está resolvida.
 
-⚠️ **Atualização PAMP-339:** a página do plano 4 do PDF não imprime mais o deslocamento do Editor. No lugar, mostra o valor por região da Ilha (Fortaleza/Messejana e Eusébio/Caucaia), cobrado uma vez por evento. Por isso o mesmo PDF do rodízio passa a trazer dois valores de deslocamento: o do Editor (página 3) e o da Ilha (página do plano 4). Decisão pendente com o Lucas (ver também o bloco de desconto em §8).
+⚠️ **Atualização PAMP-339:** a página do plano 4 do PDF não imprime mais o deslocamento do Editor. No lugar, mostra a tabela de referência por região da Ilha (Fortaleza/Messejana e Eusébio/Caucaia), que não define a cobrança do deslocamento do orçamento da Ilha. Por isso o mesmo PDF do rodízio passa a trazer dois valores de deslocamento: o do Editor (página 3) e o da Ilha (página do plano 4). Decisão pendente com o Lucas (ver também o bloco de desconto em §8).
 
 ---
 
@@ -855,8 +855,10 @@ o cliente escolher tudo a partir de um único PDF.
    livre na tabela de itens do PDF imprime a conta (`Até 20 convidados: R$ 300,00 + 1
    convidado a mais × R$ 8,00`) e deixa a coluna "Valor indiv." em `—`, para que nenhuma
    coluna sugira quantidade × R$ 8,00 (PAMP-342).
-3. `deslocamento` por região, **uma vez por evento**: nenhuma R$ 0; Fortaleza/Messejana
-   R$ 60; Eusébio/Caucaia R$ 100. Cobre itens e pacotes juntos (sem cobrança dupla).
+3. `deslocamento` **uma vez por evento**: desligado R$ 0; ligado, o valor digitado no
+   orçamento (ao ativar, sugere `config.pdf.ilha.deslocamentoPadrao.valor`, R$ 60). Cobre
+   itens e pacotes juntos (sem cobrança dupla). A tabela por região do PDF (Fortaleza/Messejana
+   R$ 60; Eusébio/Caucaia R$ 100) é referência e não define a cobrança.
 4. `base = subtotal + deslocamento` (deslocamento **antes** do desconto, como no rodízio).
 5. Desconto manual do editor (percentual 0–100 ou absoluto limitado à base): `total = max(0, base − desconto)`. O desconto percentual tem o mesmo resíduo de ponto flutuante do rodízio (`src/utils/calculoIlha.ts:40`); ver pendência 18 em [`PENDENCIAS-DE-PRODUTO.md`](./PENDENCIAS-DE-PRODUTO.md).
 6. **À vista no Pix:** `totalAvista = total` — o preço de tabela já é o valor à vista;
