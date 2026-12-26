@@ -40,7 +40,7 @@ PR:
 | Tema | Decisão | Implementação |
 |---|---|---|
 | Preço "à vista" (#2) | Remover os 4 campos; o preço de tabela passa a ser a fonte única do valor | `SettingsPrecos`, `types/config.ts`, `precos.ts`, `planos.ts`, `calculo.ts` — consolidado na PAMP-330: o preço de tabela **é** o valor à vista e o percentual global saiu |
-| Pizzas do plano 4 (#6) | Usar o total final de convidados (equivalentes) e o preço da config | `PageUnidade` (PAMP-339: a página virou tabela de preços; `resumoUnidade` foi removido) |
+| Pizzas do plano 4 (#6) | Usar o total final de convidados (equivalentes) e o preço da config | `PageUnidade` (PAMP-344: a página mostra as pizzas de `resumoUnidade`, sem valores) |
 | Total ao vivo no Editor (#14) | Não haverá painel; promessa removida do `PRODUCT.md` | `PRODUCT.md` |
 | "Rascunho" (#5) | Remover o status; só Válido/Expirado | `utils/orcamento.ts`, `HistoryItem` |
 | Origem da validade (#5) | Fonte única: data do orçamento + horas, editável para renovar | `utils/validade.ts`, `Preview`, `History`, `EditorEvento` |

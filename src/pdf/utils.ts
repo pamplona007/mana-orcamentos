@@ -1,7 +1,8 @@
 import { SABORES_DOCES, SABORES_PLACEHOLDER, SABORES_SALGADOS } from '@/services/cardapio'
-import { SINAL_RESERVA } from '@/services/precos'
+import { PIZZAS_POR_CONVIDADO, SINAL_RESERVA } from '@/services/precos'
 import type { Config } from '@/types/config'
-import type { PlanoId, Totais, TotaisPorPlano } from '@/types/orcamento'
+import type { Convidado, PlanoId, Totais, TotaisPorPlano } from '@/types/orcamento'
+import { calcularConvidados } from '@/utils/convidados'
 import { formatBRL, formatBRLCompact } from '@/utils/money'
 
 export { formatarData as pdfData } from '@/utils/datas'
@@ -45,6 +46,37 @@ export type MoneyParts = {
 export function pdfFormatBRL(value: number): MoneyParts {
   const [inteiro = '0', centavos = '00'] = formatBRLCompact(value).split(',')
   return { cifrao: 'R$', inteiro, centavos }
+}
+
+/** Relação "1 pizza a cada X pessoas", derivada do fator real de pizzas. */
+export function pessoasPorPizzaTexto(): string {
+  return (1 / PIZZAS_POR_CONVIDADO).toFixed(2).replace('.', ',')
+}
+
+export type ResumoUnidade = {
+  convidadosBrutos: number
+  adultosEquivalentes: number
+  pizzas: number
+}
+
+/** Números do plano 4 sem valores: convidados, equivalentes e pizzas sugeridas. */
+export function resumoUnidade(convidados: Convidado, totais: Totais): ResumoUnidade {
+  return {
+    convidadosBrutos:
+      Math.max(0, convidados.adultos) +
+      Math.max(0, convidados.criancas0a4) +
+      Math.max(0, convidados.criancas5a9),
+    adultosEquivalentes: calcularConvidados(convidados),
+    pizzas: totais.pizzas,
+  }
+}
+
+/** Frase de convidados do plano 4: os equivalentes só aparecem quando diferem dos brutos. */
+export function textoFaixaConvidados(resumo: ResumoUnidade): string {
+  const { convidadosBrutos, adultosEquivalentes } = resumo
+  if (convidadosBrutos === adultosEquivalentes) return `${convidadosBrutos} convidados`
+  const equivalentes = new Intl.NumberFormat('pt-BR').format(adultosEquivalentes)
+  return `${convidadosBrutos} convidados (${equivalentes} adultos equivalentes)`
 }
 
 /** Condições de reserva: sinal de 30% e "à vista no Pix" são coisas distintas. */

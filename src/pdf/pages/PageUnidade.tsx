@@ -1,38 +1,43 @@
 import { Page, View, Text } from '@react-pdf/renderer'
 import { PDF_THEME, type PdfTheme } from '../styles'
+import { contarSabores, pessoasPorPizzaTexto, resumoUnidade, textoFaixaConvidados } from '../utils'
 import { PLANO_POR_ID } from '@/services/planos'
-import { itensPorGrupo } from '@/services/ilha'
-import {
-  GRUPOS_ILHA,
-  NOTA_DESLOCAMENTO_ILHA,
-  linhasDeslocamentoIlha,
-  precoTextoItemIlha,
-  regraBebidaLivreTexto,
-} from '@/services/ilhaCatalogo'
 import { PAGE_UNIDADE_STYLES } from './PageUnidade.styles'
+import type { OrcamentoRodizio, TotaisPorPlano } from '@/types/orcamento'
 import type { Config } from '@/types/config'
 
 export type PageUnidadeProps = {
+  orcamento: OrcamentoRodizio
+  totais: TotaisPorPlano
+  validadeISO: string
   config: Config
   theme?: PdfTheme
 }
 
 /**
- * Amostra do orçamento de pizzas individuais: a tabela de preços por item (a
- * mesma da Ilha), sem estimar quantidades nem total. Contratar o plano 4 exige
- * um orçamento próprio, por isso a página não mostra total.
+ * Plano 4 sem valores: a página fala do plano e das pizzas sugeridas, mas não
+ * imprime preço nem total. Contratar o plano 4 exige um orçamento próprio.
  */
-export function PageUnidade({ config, theme = PDF_THEME }: PageUnidadeProps) {
+export function PageUnidade(props: PageUnidadeProps) {
+  const { theme = PDF_THEME } = props
   const styles = PAGE_UNIDADE_STYLES[theme.variant]
-  const precos = config.pdf.ilha.itens
+  const resumo = resumoUnidade(props.orcamento.convidados, props.totais.unidade)
+  const { adultosEquivalentes, pizzas: pizzasSugeridas } = resumo
+  const totalSabores = contarSabores(props.config)
+  const pessoasPorPizza = pessoasPorPizzaTexto()
+  const numero = (valor: number) => new Intl.NumberFormat('pt-BR').format(valor)
+  const faixaConvidados = textoFaixaConvidados(resumo)
 
   return (
     <Page size="A4" style={styles.page}>
       <View style={styles.hero}>
         <Text style={styles.kicker}>Plano 4 · Por unidade</Text>
-        <Text style={styles.title}>Pizzas individuais, com a equipe e os extras</Text>
+        <Text style={styles.title}>
+          Você controla a quantidade, a gente mantém o forno aceso
+        </Text>
         <Text style={styles.sub}>
-          Mesa fixa de self service. Veja como cada item é cobrado.
+          Mesa fixa de self service, ideal pra listas abertas,
+          eventos com outras comidas ou quando você quer pagar só pelo que sai do forno.
         </Text>
 
         {PLANO_POR_ID.unidade.usoIdeal && (
@@ -40,51 +45,54 @@ export function PageUnidade({ config, theme = PDF_THEME }: PageUnidadeProps) {
             <Text style={styles.usoIdealText}>{PLANO_POR_ID.unidade.usoIdeal}</Text>
           </View>
         )}
+
+        <View style={styles.metaRow}>
+          <View style={styles.metaItem}>
+            <Text style={styles.metaLabel}>Pizzas sugeridas</Text>
+            <Text style={styles.metaValue}>{pizzasSugeridas} pizzas</Text>
+            <Text style={styles.metaCardValue}>
+              {numero(adultosEquivalentes)} adultos equiv.
+            </Text>
+          </View>
+          <View style={styles.metaItem}>
+            <Text style={styles.metaLabel}>Duração</Text>
+            <Text style={styles.metaValue}>{PLANO_POR_ID.unidade.duracao}</Text>
+          </View>
+          <View style={styles.metaItem}>
+            <Text style={styles.metaLabel}>Equipe</Text>
+            <Text style={styles.metaValue}>1 pizzaiolo + garçons</Text>
+          </View>
+        </View>
       </View>
 
-      <View style={styles.tabela}>
-        <Text style={styles.sectionKicker}>Tabela de preços</Text>
-        {GRUPOS_ILHA.map((grupo) => (
-          <View key={grupo.id} style={styles.grupo}>
-            <Text style={styles.grupoTitulo}>{grupo.titulo}</Text>
-            {itensPorGrupo(grupo.id).map((item) => (
-              <View key={item.id} style={styles.linha}>
-                <View style={styles.linhaInfo}>
-                  <Text style={styles.itemTitulo}>{item.rotulo}</Text>
-                  <Text style={styles.itemDescricao}>{item.descricao}</Text>
-                  {item.id === 'bebidaLivre' ? (
-                    <Text style={styles.itemDescricao}>{regraBebidaLivreTexto(precos)}</Text>
-                  ) : null}
-                </View>
-                <Text style={styles.preco}>{precoTextoItemIlha(item, precos)}</Text>
-              </View>
-            ))}
-          </View>
-        ))}
-
-        <View style={styles.grupo}>
-          <Text style={styles.grupoTitulo}>Deslocamento no plano 4</Text>
-          {linhasDeslocamentoIlha(config.pdf.ilha.deslocamento).map((linha) => (
-            <View key={linha.rotulo} style={styles.linha}>
-              <Text style={styles.itemTitulo}>{linha.rotulo}</Text>
-              <Text style={styles.preco}>{linha.texto}</Text>
-            </View>
-          ))}
-          <Text style={styles.nota}>{NOTA_DESLOCAMENTO_ILHA}</Text>
-        </View>
-
-        <Text style={styles.nota}>
-          Lanchinhos Maná, Açaí Essencial e Açaí Premium estão disponíveis no orçamento do plano 4.
+      <View style={styles.storyBlock}>
+        <Text style={styles.sectionKicker}>Como funciona</Text>
+        <Text style={styles.paragraph}>
+          A gente monta uma mesa de self service na sua casa ou evento, mantém o forno aceso e
+          repõe os sabores conforme a galera consome. Você e seus convidados se servem à vontade,
+          sem fila, sem pressa.
+        </Text>
+        <Text style={styles.paragraph}>
+          Cobramos por pizza que sai do forno, não por convidado. A regra é simples:
+          <Text style={styles.paragraphBold}> uma pizza a cada {pessoasPorPizza} pessoas </Text>
+          garante fartura sem desperdício. Para {faixaConvidados}, sugerimos{' '}
+          <Text style={styles.paragraphBold}>{pizzasSugeridas} pizzas</Text>, mas você paga só o
+          que sair do forno.
+        </Text>
+        <Text style={styles.paragraph}>
+          Os {totalSabores} sabores do cardápio (veja na página anterior) ficam expostos com nome e
+          ingredientes. Quem tem restrição vê antes de pegar. Reposição contínua durante as{' '}
+          {PLANO_POR_ID.unidade.duracao} de serviço.
         </Text>
       </View>
 
       <View style={styles.aviso} wrap={false}>
         <Text style={styles.avisoTitulo}>Quer o plano 4?</Text>
         <Text style={styles.avisoTexto}>
-          Os valores acima são uma referência. Para contratar o plano 4, peça um orçamento próprio à
-          equipe da Maná, com o valor para a sua data e o seu local.
+          Para contratar o plano 4, peça um orçamento próprio à equipe da Maná, com o valor para a
+          sua data e o seu local.
         </Text>
-        <Text style={styles.avisoContato}>{config.empresa.whatsapp}</Text>
+        <Text style={styles.avisoContato}>{props.config.empresa.whatsapp}</Text>
       </View>
     </Page>
   )

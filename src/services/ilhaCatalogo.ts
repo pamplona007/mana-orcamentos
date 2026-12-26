@@ -24,7 +24,7 @@ export function regraBebidaLivreTexto(precos: ConfigPdfIlha['itens']): string {
   return `Até ${precos.bebidaLivreMinimoConvidados} convidados. Cada convidado a mais: ${formatBRL(precos.bebidaLivrePorConvidado)}.`
 }
 
-/** Nota de cobrança do deslocamento, a mesma no catálogo da Ilha e na página do plano 4. */
+/** Nota de cobrança do deslocamento do catálogo da Ilha. */
 export const NOTA_DESLOCAMENTO_ILHA = 'Cobrado uma vez por evento, cobrindo todo o serviço.'
 
 /** Regiões cobradas no deslocamento, com o rótulo do catálogo e o valor já formatado. */
