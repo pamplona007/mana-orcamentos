@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { Desconto, IlhaPayload, IlhaPacoteId } from '@/types/orcamento'
+import type { Deslocamento, Desconto, IlhaPayload, IlhaPacoteId } from '@/types/orcamento'
 import { calcularTotaisIlha } from '@/utils/calculoIlha'
 import { formatBRL } from '@/utils/money'
 import { ILHA_VAZIA } from '@/services/ilha'
@@ -8,12 +8,12 @@ import { makeConfig } from '../../helpers'
 function payload(
   itens: Partial<IlhaPayload['itens']> = {},
   pacotes: Partial<Record<IlhaPacoteId, number>> = {},
-  regiao: IlhaPayload['regiaoDeslocamento'] = 'nenhuma',
+  deslocamento: Deslocamento = { ativo: false, valor: 0 },
 ): IlhaPayload {
   return {
     itens: { ...ILHA_VAZIA.itens, ...itens },
     pacotes: { ...ILHA_VAZIA.pacotes, ...pacotes },
-    regiaoDeslocamento: regiao,
+    deslocamento,
   }
 }
 
@@ -96,7 +96,7 @@ describe('calcularTotaisIlha', () => {
 
   it('aplica o deslocamento antes do desconto manual', () => {
     const totais = calcular(
-      payload({ pizza: 10 }, {}, 'fortaleza'),
+      payload({ pizza: 10 }, {}, { ativo: true, valor: 60 }),
       { tipo: 'percentual', valor: 10 },
     )
     expect(totais.subtotal).toBe(350)
@@ -106,8 +106,18 @@ describe('calcularTotaisIlha', () => {
     expect(totais.totalAvista).toBe(369)
   })
 
-  it('cobra o deslocamento de Eusébio/Caucaia', () => {
-    expect(calcular(payload({ pizza: 1 }, {}, 'eusebio')).deslocamento).toBe(100)
+  it('cobra o valor digitado no deslocamento quando ele está ativo', () => {
+    expect(calcular(payload({ pizza: 1 }, {}, { ativo: true, valor: 85 })).deslocamento).toBe(85)
+  })
+
+  it('não cobra deslocamento quando ele está desativado, mesmo com valor preenchido', () => {
+    const totais = calcular(payload({ pizza: 1 }, {}, { ativo: false, valor: 85 }))
+    expect(totais.deslocamento).toBe(0)
+    expect(totais.total).toBe(35)
+  })
+
+  it('não cobra deslocamento negativo', () => {
+    expect(calcular(payload({ pizza: 1 }, {}, { ativo: true, valor: -20 })).deslocamento).toBe(0)
   })
 
   it('nunca deixa o total abaixo de zero', () => {
@@ -117,14 +127,14 @@ describe('calcularTotaisIlha', () => {
 
   // PAMP-329: o valor calculado já é o valor à vista — nada de desconto em cima.
   it('não aplica desconto à vista sobre o total', () => {
-    const totais = calcular(payload({ pizza: 3 }, {}, 'fortaleza'))
+    const totais = calcular(payload({ pizza: 3 }, {}, { ativo: true, valor: 60 }))
     expect(totais.total).toBe(165)
     expect(totais.totalAvista).toBe(totais.total)
     expect(totais.totalAvista).not.toBe(Math.round(totais.total * 0.85 * 100) / 100)
   })
 
   it('não devolve mais nenhum campo de parcelamento', () => {
-    const totais = calcular(payload({ pizza: 3 }, {}, 'fortaleza'))
+    const totais = calcular(payload({ pizza: 3 }, {}, { ativo: true, valor: 60 }))
     expect(totais).not.toHaveProperty('totalParcelado')
     expect(totais).not.toHaveProperty('parcela10x')
     expect(totais).not.toHaveProperty('ultimaParcela')

@@ -45,7 +45,7 @@ function semearIlha(nome: string, id: string): OrcamentoSalvoIlha {
   const config = makeConfig()
   const state = makeIlhaState({
     cliente: { nome },
-    ilha: { itens: { pizza: 2 }, regiaoDeslocamento: 'fortaleza' },
+    ilha: { itens: { pizza: 2 }, deslocamento: { ativo: true, valor: 60 } },
   })
   const doc: OrcamentoSalvoIlha = {
     id,

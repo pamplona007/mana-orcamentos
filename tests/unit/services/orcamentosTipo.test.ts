@@ -42,7 +42,7 @@ describe('normalizarOrcamentoSalvo — discriminante tipo', () => {
         pacotes: { lanchinhos: 1 },
         regiaoDeslocamento: 'fortaleza',
       },
-      totais: { itens: [] },
+      totais: { itens: [], deslocamento: 60 },
     })
 
     expect(normalizado?.tipo).toBe('ilha')
@@ -51,10 +51,25 @@ describe('normalizarOrcamentoSalvo — discriminante tipo', () => {
     expect(normalizado.ilha.itens.garcom).toBe(0)
     expect(normalizado.ilha.pacotes.lanchinhos).toBe(1)
     expect(normalizado.ilha.pacotes.acaiPremium).toBe(0)
-    expect(normalizado.ilha.regiaoDeslocamento).toBe('fortaleza')
   })
 
-  it('cai para "sem deslocamento" quando a região é inválida', () => {
+  it('converte a região antiga no deslocamento cobrado, lido dos totais congelados', () => {
+    const normalizado = normalizarOrcamentoSalvo({
+      id: 'ilha-legado',
+      criadoEm: '2026-12-01T12:00:00.000Z',
+      tipo: 'ilha',
+      cliente: { nome: 'Ana', whatsapp: '' },
+      evento: { data: '', cidadeBairro: '', observacoes: '' },
+      pagamento: 'pix',
+      desconto: { tipo: 'nenhum', valor: 0 },
+      ilha: { itens: { pizza: 2 }, pacotes: {}, regiaoDeslocamento: 'eusebio' },
+      totais: { itens: [], deslocamento: 100 },
+    })
+    if (normalizado?.tipo !== 'ilha') throw new Error('esperava ilha')
+    expect(normalizado.ilha.deslocamento).toEqual({ ativo: true, valor: 100 })
+  })
+
+  it('devolve o deslocamento desligado a um documento antigo sem cobrança congelada', () => {
     const normalizado = normalizarOrcamentoSalvo({
       id: 'ilha-2',
       criadoEm: '2026-12-01T12:00:00.000Z',
@@ -63,11 +78,50 @@ describe('normalizarOrcamentoSalvo — discriminante tipo', () => {
       evento: { data: '', cidadeBairro: '', observacoes: '' },
       pagamento: 'pix',
       desconto: { tipo: 'nenhum', valor: 0 },
-      ilha: { itens: {}, pacotes: {}, regiaoDeslocamento: 'lua' },
-      totais: { itens: [] },
+      ilha: { itens: {}, pacotes: {}, regiaoDeslocamento: 'nenhuma' },
+      totais: { itens: [], deslocamento: 0 },
     })
     if (normalizado?.tipo !== 'ilha') throw new Error('esperava ilha')
-    expect(normalizado.ilha.regiaoDeslocamento).toBe('nenhuma')
+    expect(normalizado.ilha.deslocamento).toEqual({ ativo: false, valor: 0 })
+  })
+
+  it('mantém o deslocamento novo do payload, com o valor digitado', () => {
+    const normalizado = normalizarOrcamentoSalvo({
+      id: 'ilha-3',
+      criadoEm: '2026-12-01T12:00:00.000Z',
+      tipo: 'ilha',
+      cliente: { nome: 'Ana', whatsapp: '' },
+      evento: { data: '', cidadeBairro: '', observacoes: '' },
+      pagamento: 'pix',
+      desconto: { tipo: 'nenhum', valor: 0 },
+      ilha: { itens: {}, pacotes: {}, deslocamento: { ativo: true, valor: 85 } },
+      totais: { itens: [], deslocamento: 85 },
+    })
+    if (normalizado?.tipo !== 'ilha') throw new Error('esperava ilha')
+    expect(normalizado.ilha.deslocamento).toEqual({ ativo: true, valor: 85 })
+  })
+
+  it('normaliza deslocamento malformado: ativo não booleano fica desligado e valor inválido vira zero', () => {
+    const deslocamentoDe = (deslocamento: unknown) => {
+      const normalizado = normalizarOrcamentoSalvo({
+        id: 'ilha-4',
+        criadoEm: '2026-12-01T12:00:00.000Z',
+        tipo: 'ilha',
+        cliente: { nome: 'Ana', whatsapp: '' },
+        evento: { data: '', cidadeBairro: '', observacoes: '' },
+        pagamento: 'pix',
+        desconto: { tipo: 'nenhum', valor: 0 },
+        ilha: { itens: {}, pacotes: {}, deslocamento },
+        totais: { itens: [] },
+      })
+      if (normalizado?.tipo !== 'ilha') throw new Error('esperava ilha')
+      return normalizado.ilha.deslocamento
+    }
+
+    expect(deslocamentoDe({ ativo: 'sim', valor: 60 })).toEqual({ ativo: false, valor: 60 })
+    expect(deslocamentoDe({ ativo: true, valor: -20 })).toEqual({ ativo: true, valor: 0 })
+    expect(deslocamentoDe({ ativo: true, valor: 'abc' })).toEqual({ ativo: true, valor: 0 })
+    expect(deslocamentoDe({ ativo: true, valor: Number.NaN })).toEqual({ ativo: true, valor: 0 })
   })
 
   it('rejeita documentos sem os campos obrigatórios', () => {

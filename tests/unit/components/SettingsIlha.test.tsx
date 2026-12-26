@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { screen } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import { SettingsIlha } from '@/components/SettingsIlha'
+import { obterConfig } from '@/services/config'
 import { renderWithProviders } from '../../helpers'
 
 // Os três campos da bebida livre descrevem a regra que o motor cobra: valor fixo
@@ -28,5 +29,17 @@ describe('SettingsIlha — bebida livre', () => {
     expect(
       screen.queryByLabelText('Bebida livre — mínimo de convidados'),
     ).not.toBeInTheDocument()
+  })
+})
+
+describe('SettingsIlha — valor padrão do deslocamento', () => {
+  it('salva o valor que o orçamento da Ilha sugere ao ativar o deslocamento', async () => {
+    renderWithProviders(<SettingsIlha />, { route: '/settings' })
+
+    fireEvent.change(screen.getByLabelText('Valor padrão do deslocamento (R$)'), {
+      target: { value: '90' },
+    })
+
+    await waitFor(() => expect(obterConfig().pdf.ilha.deslocamentoPadrao.valor).toBe(90))
   })
 })
