@@ -100,6 +100,7 @@ que existia só na página do plano 4 e saiu com a PAMP-339. Estão registradas 
 | 16 | Grafia do badge do Premium: "evendos" (literal do cliente) × "eventos" | PDF / Planos | **aberta** — `bloqueante` (texto impresso no PDF) | Lucas Pamplona |
 | 17 | Chave persistida `config.pdf.precos[plano].parcelado` tem nome legado (o valor é à vista) | Config / Persistência | **aberta** — `melhoria` (exige migração) | Frontend |
 | 18 | Arredondamento do rodízio e da Ilha (subtotal cru e desconto percentual em ponto flutuante) | Cálculo | **aberta** — `decisão pendente` | Lucas Pamplona |
+| 19 | Deslocamento da Ilha virou valor digitado por orçamento, como no rodízio (PAMP-346). A tabela por região continua impressa no catálogo e no plano 4 do PDF, mas não define mais a cobrança | Ilha / PDF | **aberta** — `decisão pendente`: manter a tabela como referência ou tirá-la do PDF; confirmar o valor sugerido ao ativar (hoje R$ 60) | Lucas Pamplona |
 
 > **Há três itens abertos: o #16 (produto), o #17 (técnico) e o #18 (decisão de arredondamento).** Os itens 1–15 foram
 > decididos em 2026-12-01; a coluna aponta a issue que fechou a decisão e, quando houve

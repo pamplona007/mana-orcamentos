@@ -68,17 +68,16 @@ export type IlhaItemId =
 
 export type IlhaPacoteId = 'lanchinhos' | 'acaiEssencial' | 'acaiPremium';
 
-export type IlhaRegiaoDeslocamento = 'nenhuma' | 'fortaleza' | 'eusebio';
-
 /**
  * Quantidade escolhida de cada item/pacote. O objeto é completo (todas as
  * chaves) para o editor nunca lidar com `undefined`; a leitura de documentos
- * antigos preenche o que faltar com zero.
+ * antigos preenche o que faltar com zero. O deslocamento segue o mesmo modelo
+ * do rodízio: ligado/desligado e o valor cobrado no evento.
  */
 export type IlhaPayload = {
   itens: Record<IlhaItemId, number>;
   pacotes: Record<IlhaPacoteId, number>;
-  regiaoDeslocamento: IlhaRegiaoDeslocamento;
+  deslocamento: Deslocamento;
 };
 
 /** Estado completo do editor da Ilha (campos comuns + payload por item). */

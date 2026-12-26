@@ -242,7 +242,7 @@ O app tem **dois tipos de orçamento**, cada um com **uma página única de edi�
 
 **Ilha de pizzas** (orçamento por item + pacotes extras):
 
-4. **Editor** (`/ilha`) — monta o evento item a item (pizzas, entrada, bebida livre, barracas de açaí, bebidas, equipe), escolhe os pacotes extras (Lanchinhos Maná, Açaí Essencial e Premium) e a **região de deslocamento**. Um resumo ao lado mostra o total recalculado a cada mudança.
+4. **Editor** (`/ilha`) — monta o evento item a item (pizzas, entrada, bebida livre, barracas de açaí, bebidas, equipe), escolhe os pacotes extras (Lanchinhos Maná, Açaí Essencial e Premium) e o **deslocamento** (ligado/desligado, com valor editável). Um resumo ao lado mostra o total recalculado a cada mudança.
 5. **Preview e PDF na mesma página** — o mesmo painel de preview, com o **PDF próprio da Ilha** (capa, tabela de itens e página de pacotes); salvar, WhatsApp e os dois PDFs ficam na própria página.
 6. **Histórico** (`/ilha/historico`) — restrito aos orçamentos da Ilha.
 

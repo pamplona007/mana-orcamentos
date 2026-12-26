@@ -337,6 +337,14 @@ describe('sanitizarConfig', () => {
     expect(sanitizada.pdf.capa.promessas).toEqual(CONFIG_DEFAULT.pdf.capa.promessas)
   })
 
+  it('completa o valor padrão do deslocamento da Ilha em configs anteriores a ele', () => {
+    const { deslocamentoPadrao: _semPadrao, ...ilhaAntiga } = CONFIG_DEFAULT.pdf.ilha
+    const sanitizada = sanitizarConfig({ pdf: { ilha: ilhaAntiga } })
+
+    expect(sanitizada.pdf.ilha.deslocamentoPadrao).toEqual(CONFIG_DEFAULT.pdf.ilha.deslocamentoPadrao)
+    expect(sanitizada.pdf.ilha.deslocamento).toEqual(CONFIG_DEFAULT.pdf.ilha.deslocamento)
+  })
+
   it('não compartilha referências com o CONFIG_DEFAULT', () => {
     const sanitizada = sanitizarConfig({ empresa: CONFIG_DEFAULT.empresa })
     expect(sanitizada.empresa).not.toBe(CONFIG_DEFAULT.empresa)

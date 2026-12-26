@@ -37,16 +37,56 @@ describe('Ilha de pizzas — editor', () => {
     expect(screen.getByTestId('ilha-total')).toHaveTextContent(/70,00/)
   })
 
-  it('inclui o deslocamento por região uma vez no total', async () => {
+  it('ativa o deslocamento com o valor padrão da config e recalcula o total', async () => {
     const user = userEvent.setup()
     montar()
 
     await user.click(screen.getByRole('button', { name: 'Aumentar Pizza' }))
-    await user.selectOptions(screen.getByLabelText('Região de deslocamento'), 'fortaleza')
-    expect(screen.getByTestId('ilha-total')).toHaveTextContent(/95,00/)
+    expect(screen.getByTestId('ilha-total')).toHaveTextContent(/35,00/)
 
-    await user.selectOptions(screen.getByLabelText('Região de deslocamento'), 'eusebio')
-    expect(screen.getByTestId('ilha-total')).toHaveTextContent(/135,00/)
+    await user.click(screen.getByRole('button', { name: /^Deslocamento/ }))
+    expect(screen.getByTestId('ilha-total')).toHaveTextContent(/95,00/)
+  })
+
+  it('permite alterar o valor do deslocamento quando ele está ativo', async () => {
+    const user = userEvent.setup()
+    montar()
+
+    await user.click(screen.getByRole('button', { name: 'Aumentar Pizza' }))
+    await user.click(screen.getByRole('button', { name: /^Deslocamento/ }))
+
+    const valor = screen.getByLabelText('Valor do deslocamento (R$)')
+    await user.clear(valor)
+    await user.type(valor, '85')
+    expect(screen.getByTestId('ilha-total')).toHaveTextContent(/120,00/)
+
+    await user.click(screen.getByRole('button', { name: /^Deslocamento/ }))
+    expect(screen.queryByLabelText('Valor do deslocamento (R$)')).not.toBeInTheDocument()
+    expect(screen.getByTestId('ilha-total')).toHaveTextContent(/35,00/)
+  })
+
+  it('ao ligar de novo, usa o valor padrão atual da config e não o último valor digitado', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<Ilha />, {
+      config: { pdf: { ilha: { deslocamentoPadrao: { valor: 90 } } } },
+    })
+
+    await user.click(screen.getByRole('button', { name: 'Aumentar Pizza' }))
+    await user.click(screen.getByRole('button', { name: /^Deslocamento/ }))
+    const valor = screen.getByLabelText('Valor do deslocamento (R$)')
+    await user.clear(valor)
+    await user.type(valor, '85')
+    await user.click(screen.getByRole('button', { name: /^Deslocamento/ }))
+    await user.click(screen.getByRole('button', { name: /^Deslocamento/ }))
+
+    expect(screen.getByLabelText('Valor do deslocamento (R$)')).toHaveValue(90)
+    expect(screen.getByTestId('ilha-total')).toHaveTextContent(/125,00/)
+  })
+
+  it('não tem mais a escolha de região de deslocamento', () => {
+    montar()
+
+    expect(screen.queryByLabelText('Região de deslocamento')).not.toBeInTheDocument()
   })
 
   it('mostra os pacotes extras com imagem e soma o preço fechado', async () => {

@@ -96,9 +96,14 @@ export type ConfigPdfIlha = {
     ajudante: number
     garcom: number
   }
+  /** Tabela de referência por região, impressa no catálogo do PDF. */
   deslocamento: {
     fortaleza: number
     eusebio: number
+  }
+  /** Valor sugerido ao ativar o deslocamento em um orçamento da Ilha. */
+  deslocamentoPadrao: {
+    valor: number
   }
   pacotes: {
     lanchinhos: number
@@ -205,6 +210,7 @@ export const CONFIG_DEFAULT: Config = {
     ilha: {
       itens: { ...PRECOS_ILHA.itens },
       deslocamento: { ...PRECOS_ILHA.deslocamento },
+      deslocamentoPadrao: { valor: PRECOS_ILHA.deslocamento.fortaleza },
       pacotes: { ...PRECOS_ILHA.pacotes },
       imagens: {},
     },

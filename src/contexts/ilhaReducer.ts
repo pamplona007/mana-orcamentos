@@ -1,11 +1,11 @@
 import type { Config } from '@/types/config'
 import type {
   Cliente,
+  Deslocamento,
   Desconto,
   Evento,
   IlhaItemId,
   IlhaPacoteId,
-  IlhaRegiaoDeslocamento,
   IlhaState,
   Pagamento,
 } from '@/types/orcamento'
@@ -19,7 +19,7 @@ export type IlhaAction =
   | { type: 'setDesconto'; desconto: Partial<Desconto> }
   | { type: 'setItemQtd'; id: IlhaItemId; quantidade: number }
   | { type: 'setPacoteQtd'; id: IlhaPacoteId; quantidade: number }
-  | { type: 'setRegiao'; regiao: IlhaRegiaoDeslocamento }
+  | { type: 'setDeslocamento'; deslocamento: Partial<Deslocamento> }
   | { type: 'reset'; config: Config }
   | { type: 'load'; state: IlhaState }
 
@@ -33,7 +33,10 @@ export function buildInitialIlhaState(config: Config): IlhaState {
     ilha: {
       itens: { ...ILHA_VAZIA.itens },
       pacotes: { ...ILHA_VAZIA.pacotes },
-      regiaoDeslocamento: ILHA_VAZIA.regiaoDeslocamento,
+      deslocamento: {
+        ...ILHA_VAZIA.deslocamento,
+        valor: config.pdf.ilha.deslocamentoPadrao.valor,
+      },
     },
   }
 }
@@ -74,10 +77,13 @@ export function ilhaReducer(state: IlhaState, action: IlhaAction): IlhaState {
           },
         },
       }
-    case 'setRegiao':
+    case 'setDeslocamento':
       return {
         ...state,
-        ilha: { ...state.ilha, regiaoDeslocamento: action.regiao },
+        ilha: {
+          ...state.ilha,
+          deslocamento: { ...state.ilha.deslocamento, ...action.deslocamento },
+        },
       }
     case 'reset':
       return buildInitialIlhaState(action.config)

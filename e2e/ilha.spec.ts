@@ -12,9 +12,9 @@ test.describe('Ilha de pizzas', () => {
 
     await page.getByRole('button', { name: 'Aumentar Pizza', exact: true }).click()
     await page.getByRole('button', { name: 'Aumentar Pizza', exact: true }).click()
-    await page.getByLabel('Região de deslocamento').selectOption('fortaleza')
+    await page.getByRole('button', { name: /^Deslocamento/ }).click()
 
-    // 2 pizzas × R$ 35 + R$ 60 de deslocamento.
+    // 2 pizzas × R$ 35 + R$ 60 de deslocamento (valor padrão da config).
     await expect(page.getByTestId('ilha-total')).toHaveText(/130,00/)
 
     await page.getByRole('button', { name: 'Abrir preview' }).click()

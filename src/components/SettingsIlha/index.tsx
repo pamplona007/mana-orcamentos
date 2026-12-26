@@ -52,6 +52,8 @@ export function SettingsIlha() {
     salvar({ ...ilha, deslocamento: { ...ilha.deslocamento, [key]: valor } })
   const updatePacote = (key: PacoteKey, valor: number) =>
     salvar({ ...ilha, pacotes: { ...ilha.pacotes, [key]: valor } })
+  const updateDeslocamentoPadrao = (valor: number) =>
+    salvar({ ...ilha, deslocamentoPadrao: { valor } })
 
   return (
     <>
@@ -83,9 +85,14 @@ export function SettingsIlha() {
       <SettingsSection
         icon={<IconPizza size={18} aria-hidden="true" />}
         title="Ilha de pizzas — deslocamento e pacotes"
-        helper="Deslocamento por região, cobrado uma vez por evento, e os três pacotes extras de preço fechado."
+        helper="Valor sugerido ao ativar o deslocamento de um orçamento. As regiões abaixo são a referência do catálogo no PDF. Os pacotes extras têm preço fechado."
       >
         <SettingsGrid>
+          <PriceField
+            label="Valor padrão do deslocamento (R$)"
+            value={ilha.deslocamentoPadrao.valor}
+            onChange={updateDeslocamentoPadrao}
+          />
           {CAMPOS_REGIOES.map((campo) => (
             <PriceField
               key={campo.key}

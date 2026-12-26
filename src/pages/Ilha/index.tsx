@@ -18,7 +18,7 @@ const PreviewPanel = lazy(() =>
 
 /**
  * Editor do tipo "Ilha de pizzas": montagem item a item com pacotes extras e
- * deslocamento por região. O resumo ao lado recalcula a cada mudança — o total
+ * deslocamento com valor editável. O resumo ao lado recalcula a cada mudança — o total
  * nunca é digitado. Preview e download do PDF acontecem sem sair desta página.
  */
 export function Ilha() {

@@ -18,10 +18,9 @@ function linha(
   return { rotulo, quantidade, valorUnitario, total }
 }
 
-function valorDeslocamento(ilha: IlhaPayload, precos: ConfigPdfIlha): number {
-  if (ilha.regiaoDeslocamento === 'fortaleza') return precos.deslocamento.fortaleza
-  if (ilha.regiaoDeslocamento === 'eusebio') return precos.deslocamento.eusebio
-  return 0
+function valorDeslocamento(ilha: IlhaPayload): number {
+  if (!ilha.deslocamento.ativo) return 0
+  return Math.max(0, ilha.deslocamento.valor)
 }
 
 function convidadosAlemDoLimite(quantidade: number, precos: ConfigPdfIlha['itens']): number {
@@ -58,7 +57,7 @@ function calcularDesconto(base: number, desconto: Desconto): number {
 /**
  * Motor do tipo "Ilha de pizzas". Puro e independente do motor do rodízio:
  * tabela de itens + pacotes (soma de quantidade × valor unitário) e o
- * deslocamento por região, cobrado uma vez, entrando antes do desconto. O
+ * deslocamento do evento, cobrado uma vez, entrando antes do desconto. O
  * preço de tabela já é o preço à vista: não há desconto à vista nem
  * parcelamento — o valor parcelado é informado pelo atendente.
  */
@@ -100,7 +99,7 @@ export function calcularTotaisIlha(
   const somar = (lista: TotaisIlhaItem[]) =>
     Math.round(lista.reduce((soma, l) => soma + l.total, 0) * 100) / 100
   const subtotal = Math.round((somar(linhasItens) + somar(linhasPacotes)) * 100) / 100
-  const deslocamento = valorDeslocamento(ilha, precos)
+  const deslocamento = valorDeslocamento(ilha)
   const baseComDeslocamento = Math.round((subtotal + deslocamento) * 100) / 100
   const descontoAplicado = calcularDesconto(baseComDeslocamento, desconto)
   const total = Math.max(0, Math.round((baseComDeslocamento - descontoAplicado) * 100) / 100)

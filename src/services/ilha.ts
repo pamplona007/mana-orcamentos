@@ -1,8 +1,8 @@
 import type {
+  Deslocamento,
   IlhaItemId,
   IlhaPacoteId,
   IlhaPayload,
-  IlhaRegiaoDeslocamento,
 } from '@/types/orcamento'
 import type { ConfigPdfIlha } from '@/types/config'
 import lanchinhosImg from '@/pdf/assets/pacotes/lanchinhos-mana.jpg'
@@ -141,13 +141,13 @@ export const PACOTES_ILHA: readonly IlhaPacoteDef[] = [
 ] as const
 
 export type IlhaRegiaoDef = {
-  id: IlhaRegiaoDeslocamento
+  id: keyof ConfigPdfIlha['deslocamento']
   rotulo: string
   descricao: string
 }
 
+/** Regiões da tabela de referência do catálogo no PDF. O valor cobrado é digitado em cada orçamento. */
 export const REGIOES_ILHA: readonly IlhaRegiaoDef[] = [
-  { id: 'nenhuma', rotulo: 'Sem deslocamento', descricao: 'Evento sem cobrança de deslocamento.' },
   { id: 'fortaleza', rotulo: 'Fortaleza / Messejana', descricao: 'Cobrado uma vez por evento.' },
   { id: 'eusebio', rotulo: 'Eusébio / Caucaia', descricao: 'Cobrado uma vez por evento.' },
 ] as const
@@ -171,7 +171,7 @@ export const ILHA_VAZIA: IlhaPayload = {
     acaiEssencial: 0,
     acaiPremium: 0,
   },
-  regiaoDeslocamento: 'nenhuma',
+  deslocamento: { ativo: false, valor: 0 },
 }
 
 export function itensPorGrupo(grupo: GrupoIlha): readonly IlhaItemDef[] {
@@ -197,22 +197,30 @@ export function pacotePorId(id: IlhaPacoteId): IlhaPacoteDef {
 }
 
 
-const REGIOES_VALIDAS: readonly IlhaRegiaoDeslocamento[] = [
-  'nenhuma',
-  'fortaleza',
-  'eusebio',
-]
+/** Documentos antigos guardavam só a região: o valor vem da cobrança congelada no salvamento. */
+function lerDeslocamento(obj: Record<string, unknown>, cobradoNoSalvamento: number): Deslocamento {
+  const atual = obj.deslocamento
+  if (typeof atual === 'object' && atual !== null) {
+    const { ativo, valor } = atual as Record<string, unknown>
+    return {
+      ativo: ativo === true,
+      valor: typeof valor === 'number' && Number.isFinite(valor) ? Math.max(0, valor) : 0,
+    }
+  }
+  const valorLegado = Number.isFinite(cobradoNoSalvamento) ? Math.max(0, cobradoNoSalvamento) : 0
+  return { ativo: valorLegado > 0, valor: valorLegado }
+}
 
 /**
  * Normaliza um payload de Ilha vindo de documento antigo/parcial: preenche
- * quantidades ausentes com zero e cai para "sem deslocamento" quando a região
- * não é reconhecida. Nunca lança — o histórico não pode quebrar por dado velho.
+ * quantidades ausentes com zero e lê o deslocamento. Nunca lança — o histórico
+ * não pode quebrar por dado velho.
  */
-export function normalizarIlha(bruto: unknown): IlhaPayload {
+export function normalizarIlha(bruto: unknown, cobradoNoSalvamento = 0): IlhaPayload {
   const base: IlhaPayload = {
     itens: { ...ILHA_VAZIA.itens },
     pacotes: { ...ILHA_VAZIA.pacotes },
-    regiaoDeslocamento: ILHA_VAZIA.regiaoDeslocamento,
+    deslocamento: { ...ILHA_VAZIA.deslocamento },
   }
   if (typeof bruto !== 'object' || bruto === null) return base
   const obj = bruto as Record<string, unknown>
@@ -235,9 +243,6 @@ export function normalizarIlha(bruto: unknown): IlhaPayload {
       }
     }
   }
-  const regiao = obj.regiaoDeslocamento
-  if (typeof regiao === 'string' && REGIOES_VALIDAS.includes(regiao as IlhaRegiaoDeslocamento)) {
-    base.regiaoDeslocamento = regiao as IlhaRegiaoDeslocamento
-  }
+  base.deslocamento = lerDeslocamento(obj, cobradoNoSalvamento)
   return base
 }
