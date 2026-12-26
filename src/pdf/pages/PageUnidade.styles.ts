@@ -82,6 +82,7 @@ function makeStyles(theme: PdfTheme) {
     storyBlock: {
       marginTop: 16,
       marginBottom: 16,
+      flexGrow: 1,
     },
     paragraph: {
       fontFamily: 'Fraunces',

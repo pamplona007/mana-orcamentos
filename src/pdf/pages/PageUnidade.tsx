@@ -56,7 +56,7 @@ export function PageUnidade(props: PageUnidadeProps) {
           </View>
           <View style={styles.metaItem}>
             <Text style={styles.metaLabel}>Duração</Text>
-            <Text style={styles.metaValue}>3 horas</Text>
+            <Text style={styles.metaValue}>{PLANO_POR_ID.unidade.duracao}</Text>
           </View>
           <View style={styles.metaItem}>
             <Text style={styles.metaLabel}>Equipe</Text>
@@ -81,8 +81,8 @@ export function PageUnidade(props: PageUnidadeProps) {
         </Text>
         <Text style={styles.paragraph}>
           Os {totalSabores} sabores do cardápio (veja na página anterior) ficam expostos com nome e
-          ingredientes. Quem tem restrição vê antes de pegar. Reposição contínua durante
-          as 3 horas de serviço.
+          ingredientes. Quem tem restrição vê antes de pegar. Reposição contínua durante as{' '}
+          {PLANO_POR_ID.unidade.duracao} de serviço.
         </Text>
       </View>
 
