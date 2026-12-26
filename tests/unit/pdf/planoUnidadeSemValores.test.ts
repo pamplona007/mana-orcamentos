@@ -1,6 +1,41 @@
 import { describe, expect, it } from 'vitest'
+import { isValidElement, type ReactNode } from 'react'
 import pageUnidade from '@/pdf/pages/PageUnidade.tsx?raw'
 import pageUnidadeStyles from '@/pdf/pages/PageUnidade.styles.ts?raw'
+import { PageUnidade } from '@/pdf/pages/PageUnidade'
+import { PAGE_UNIDADE_STYLES } from '@/pdf/pages/PageUnidade.styles'
+import { PLANO_POR_ID } from '@/services/planos'
+import type { Convidado, State, TotaisPorPlano } from '@/types/orcamento'
+import { calcularTotais } from '@/utils/calculo'
+import { makeConfig, makeOrcamento, makeState } from '../../helpers'
+
+function textosRenderizados(no: ReactNode): string[] {
+  if (typeof no === 'string' || typeof no === 'number') return [String(no)]
+  if (Array.isArray(no)) return no.flatMap(textosRenderizados)
+  if (isValidElement<{ children?: ReactNode }>(no)) return textosRenderizados(no.props.children)
+  return []
+}
+
+function totaisDoEstado(state: State): TotaisPorPlano {
+  return {
+    premium: calcularTotais('premium', state),
+    livreBebida: calcularTotais('livre-bebida', state),
+    livreSemBebida: calcularTotais('livre-sem-bebida', state),
+    unidade: calcularTotais('unidade', state),
+  }
+}
+
+/** Texto da página do plano 4 como o gerador de PDF o receberia: a árvore de elementos, sem ler o código-fonte. */
+function renderizarPlano4(convidados: Convidado, whatsapp?: string): string {
+  const state = makeState({ convidados })
+  const arvore = PageUnidade({
+    orcamento: makeOrcamento({ convidados }),
+    totais: totaisDoEstado(state),
+    validadeISO: '2026-11-13T12:00:00.000Z',
+    config: makeConfig(whatsapp ? { empresa: { whatsapp } } : {}),
+  })
+  return textosRenderizados(arvore).join('')
+}
 
 // PAMP-344: a página do plano 4 volta ao texto de antes do PAMP-339 (história,
 // pizzas sugeridas e uso ideal), sem nenhum valor em reais. A orientação é
@@ -36,5 +71,41 @@ describe('página do plano 4 sem valores', () => {
     expect(pageUnidadeStyles).not.toMatch(/\bcallout|metaPixValue|tabela|grupo|linha|preco\b/)
     expect(pageUnidadeStyles).toContain('aviso')
     expect(pageUnidadeStyles).toContain('metaRow')
+  })
+})
+
+describe('texto renderizado da página do plano 4', () => {
+  const convidados: Convidado = { adultos: 10, criancas0a4: 1, criancas5a9: 2 }
+
+  it('não renderiza valor em reais, total nem selo de Pix', () => {
+    const texto = renderizarPlano4(convidados)
+
+    expect(texto).not.toMatch(/R\$/)
+    expect(texto).not.toMatch(/Total estimado|À vista|Preço por pizza|Pix/)
+  })
+
+  it('mostra convidados, adultos equivalentes e pizzas sugeridas do orçamento', () => {
+    const texto = renderizarPlano4(convidados)
+
+    expect(texto).toContain('7 pizzas')
+    expect(texto).toContain('11 adultos equiv.')
+    expect(texto).toContain('13 convidados (11 adultos equivalentes)')
+  })
+
+  it('mostra a duração do plano que vem de planos.ts', () => {
+    expect(renderizarPlano4(convidados)).toContain(PLANO_POR_ID.unidade.duracao)
+  })
+
+  it('pede orçamento próprio e mostra o WhatsApp da configuração', () => {
+    const texto = renderizarPlano4(convidados, '(85) 90000-0000')
+
+    expect(texto).toContain('Quer o plano 4?')
+    expect(texto).toContain('peça um orçamento próprio')
+    expect(texto).toContain('(85) 90000-0000')
+  })
+
+  it('ancora o bloco de orçamento próprio no fim da página', () => {
+    expect(PAGE_UNIDADE_STYLES.color.storyBlock.flexGrow).toBe(1)
+    expect(PAGE_UNIDADE_STYLES.print.storyBlock.flexGrow).toBe(1)
   })
 })
