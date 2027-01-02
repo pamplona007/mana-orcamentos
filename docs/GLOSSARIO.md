@@ -108,7 +108,7 @@ de config ou um trecho de código correspondente, ele é citado.
 | **PDF P&B / preto e branco** | Versão para impressão econômica, fundo branco, cards contornados, sem imagens. Gerado por `OrcamentoPDFPrint` (`src/pdf/OrcamentoPDFPrint.tsx`), que reusa as mesmas páginas de `src/pdf/pages/` com o tema de impressão (`PRINT_THEME`). |
 | **Capa** | Primeira página do PDF: cliente, data, local, convidados, validade, texto "Sobre a Maná" e promessas. |
 | **Condições** | Última página do PDF: reserva, quitação, horário máximo, validade e contato. |
-| **Página do plano 4 / Unidade** | Página do PDF dedicada ao plano por unidade. É uma amostra: mostra a tabela de preços por item (mesma da Ilha, sem estimar pizzas nem total) e pede orçamento próprio para contratar o plano 4. |
+| **Página do plano 4 / Unidade** | Página do PDF dedicada ao plano por unidade. Não exibe valores em reais (PAMP-344): fala do plano, mostra as pizzas sugeridas e pede orçamento próprio para contratar o plano 4. |
 | **Template de WhatsApp** | Texto com variáveis que vira a mensagem enviada junto com o PDF. |
 | **Variáveis do template** | `{nome}`, `{empresa}`, `{deData}`, `{emCidade}`, `{condicao}`, `{validadeHoras}`. |
 | **Config** | Conjunto completo de configurações da pizzaria, salvo em `localStorage` sob `mana-config:v1` (inclui as URLs das imagens dos pacotes em `config.pdf.ilha.imagens`). Exportável/importável como JSON. |

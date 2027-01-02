@@ -17,8 +17,8 @@ function itemPorId(id: IlhaItemDef['id']): IlhaItemDef {
   return item
 }
 
-// PAMP-339: o catálogo da Ilha e a página do plano 4 usam os mesmos textos de regra,
-// preço e deslocamento. Estes testes travam o conteúdo que o cliente lê no PDF.
+// PAMP-339: os textos de regra, preço e deslocamento vêm de um só módulo. Estes testes
+// travam o conteúdo que o cliente lê no PDF da Ilha.
 describe('apresentação compartilhada da Ilha', () => {
   describe('regraBebidaLivreTexto', () => {
     it('explica até o mínimo de convidados e o adicional por convidado, vindos da config', () => {

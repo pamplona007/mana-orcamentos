@@ -15,8 +15,7 @@ describe('valor à vista direto no PDF', () => {
     expect(pageComparativo).not.toMatch(/parcela10x|totalParcelado|ultimaParcela/)
   })
 
-  it('a página do plano 4 é uma tabela de preços sem preço por pizza nem total estimado', () => {
-    expect(pageUnidade).toContain('Tabela de preços')
+  it('a página do plano 4 não exibe valores, nem preço por pizza nem total estimado', () => {
     expect(pageUnidade).not.toMatch(/fmtPizza/)
     expect(pageUnidade).not.toMatch(/Cartão:/)
     expect(pageUnidade).not.toMatch(/% de desconto/)

@@ -123,7 +123,7 @@ pizzasSugeridas = ceil(adultosEquivalentes × 0,6)
 **Exemplo:** 25 equivalentes → `ceil(25 × 0,6) = ceil(15) = 15` pizzas.
 
 A função é usada em `calcularSubtotal` do plano por unidade (`src/utils/calculo.ts`).
-Desde a PAMP-339 a página do plano 4 do PDF não mostra mais pizzas sugeridas nem total.
+Desde a PAMP-344 a página do plano 4 do PDF mostra as pizzas sugeridas, mas nenhum valor em reais (nem total).
 
 ✅ **Fonte única desde o estágio 10 (PAMP-232):** o `GuestBreakdown` passou a chamar
 `calcularPizzasSugeridas`, sem repetir `Math.ceil(total * 0.6)`.
@@ -253,7 +253,7 @@ um **valor único digitado pelo vendedor**, somado a **todos os planos** e só q
 está ativo. Não há cálculo por km, e o bônus "até 25 km" (§15) é só promessa comercial. A
 pendência 4 está resolvida.
 
-⚠️ **Atualização PAMP-339:** a página do plano 4 do PDF não imprime mais o deslocamento do Editor. No lugar, mostra o valor por região da Ilha (Fortaleza/Messejana e Eusébio/Caucaia), cobrado uma vez por evento. Por isso o mesmo PDF do rodízio passa a trazer dois valores de deslocamento: o do Editor (página 3) e o da Ilha (página do plano 4). Decisão pendente com o Lucas (ver também o bloco de desconto em §8).
+⚠️ **Atualização PAMP-344:** a página do plano 4 do PDF não imprime valor de deslocamento, nem o do Editor nem o da Ilha. O PDF do rodízio traz um único valor de deslocamento, o do comparativo (página 3).
 
 ---
 
@@ -285,10 +285,8 @@ se tipo == 'absoluto':
 o desconto vale para cada plano, e o PDF imprime a linha "Desconto negociado" no comparativo
 e na página do plano 4.
 
-⚠️ **Atualização PAMP-339:** a página do plano 4 virou amostra da tabela de preços por item
-(sem total) e deixou de imprimir o desconto negociado e o deslocamento do Editor (ver §7). O
-desconto continua impresso no comparativo e no cálculo do app. Decisão pendente com o Lucas:
-confirmar se a página do plano 4 pode omitir o desconto e o deslocamento.
+⚠️ **Atualização PAMP-344:** a página do plano 4 não imprime valor algum, nem desconto nem deslocamento (ver §7). O
+desconto continua impresso no comparativo e no cálculo do app.
 
 ✅ **Escopo confirmado pelo cliente em 2026-12-01** (PAMP-275 — "Mantemos como está"): o
 desconto manual vale para **todos os 4 planos** e é impresso em cada um deles. A pendência 3
@@ -310,8 +308,8 @@ totalAvista = total
   o campo `config.pdf.adicionais.descontoAvista`, o `applyDescontoAvista` e a constante
   `DESCONTO_AVISTA` saíram do código na PAMP-330.
 - A fonte do preço por pessoa/pizza é `config.pdf.precos[plano].parcelado` (nome legado;
-  o valor é à vista, §4). A página do plano 4 não imprime mais preço por pizza (PAMP-339);
-  a tabela usa os preços unitários da Ilha (`config.pdf.ilha.itens`).
+  o valor é à vista, §4). A página do plano 4 não imprime preço por pizza nem total (PAMP-344);
+  ela só cita a quantidade de pizzas sugeridas.
 
 **Exemplos (25 adultos, preços padrão):** 2.940,00 → **2.940,00**; 1.650,00 →
 **1.650,00**; 1.177,50 → **1.177,50**.
@@ -497,7 +495,7 @@ A lista canônica é `src/services/cardapio.ts:8-37` (`SABORES`), com as listas 
 |---|---|---|---|---|
 | Lista canônica | 21 | 6 | **27** | `src/services/cardapio.ts` |
 | Título do cardápio | — | — | derivado (`contarSabores`) | `src/pdf/pages/PageCardapio.tsx` |
-| Página do plano 4 | — | — | não exibida (PAMP-339) | `src/pdf/pages/PageUnidade.tsx` |
+| Página do plano 4 | — | — | pizzas sugeridas, sem valores (PAMP-344) | `src/pdf/pages/PageUnidade.tsx` |
 | `planos.ts` (inclusos) | — | — | placeholder substituído pela contagem real no PDF (`renderizarSabores`) | `src/services/planos.ts` |
 | Tela de Configurações (placeholders) | derivado | derivado | derivado | `src/components/SettingsCardapio` (`SABORES_SALGADOS.length` / `SABORES_DOCES.length`) |
 
@@ -528,13 +526,12 @@ dizem 12h/12 horas. Nenhum material remanescente fala em 48h.
 
 ### 17.3 Estimativa de pizza no plano 4
 
-⚠️ **Substituído na PAMP-339:** a página do plano 4 não estima mais pizzas nem total. Ela é
-uma amostra da tabela de preços por item (mesma da Ilha) e pede orçamento próprio para o plano 4.
-Os helpers `resumoUnidade`, `textoCalculoUnidade` e `pessoasPorPizzaTexto` foram removidos de
-`src/pdf/utils.ts`. A estimativa de pizzas do app (`calcularSubtotal`) continua valendo no
+⚠️ **Substituído na PAMP-344:** a página do plano 4 volta a mostrar as pizzas sugeridas, mas não exibe nenhum valor em reais (nem preço por pizza, nem total, nem a tabela da Ilha). Ela pede orçamento próprio para contratar o plano 4.
+`resumoUnidade` (convidados, equivalentes e pizzas, sem preço) e `pessoasPorPizzaTexto` estão em
+`src/pdf/utils.ts`; `textoCalculoUnidade` não existe mais. A estimativa de pizzas do app (`calcularSubtotal`) continua valendo no
 Editor e no cálculo.
 
-**Exemplo** (cálculo do Editor, não impresso no PDF do plano 4): 20 adultos + 10 crianças de
+**Exemplo** (o PDF do plano 4 imprime estes números): 20 adultos + 10 crianças de
 5–9 → 30 convidados, 25 equivalentes, **15 pizzas**.
 
 ---
